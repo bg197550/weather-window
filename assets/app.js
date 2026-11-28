@@ -645,7 +645,7 @@ function insightsHourlyChart(periods, zone, hours, width) {
     bars += known ? `<rect x="${x(i)-step*.32}" y="${285-bh}" width="${step*.64}" height="${bh}" rx="1" fill="#79d7e5"><title>${escapeHTML(fmt(q.startTime))}: ${pop}% chance</title></rect>` : `<text x="${x(i)}" y="278" text-anchor="middle" class="axis-label">?</text>`;
     if (i % tick === 0) {
       labels += `<text x="${x(i)}" y="174" text-anchor="middle" class="axis-label">${escapeHTML(fmt(q.startTime))}</text>`;
-      winds += `<text x="${x(i)}" y="335" text-anchor="middle" class="axis-label">${escapeHTML((q.windDirection || "")+" "+(q.windSpeed || "–"))}</text>`;
+      winds += `<text x="${x(i)}" y="335" text-anchor="middle" class="axis-label">${escapeHTML((q.windDirection || "")+" "+(q.windSpeed || "–"))}</text>${q.gustMph > 0 ? `<text x="${x(i)}" y="349" text-anchor="middle" class="axis-label">G ${q.gustMph} mph</text>` : ""}`;
     }
     if (/snow|sleet|freezing/i.test(q.shortForecast || "")) bars += `<text x="${x(i)}" y="307" text-anchor="middle" class="snow-lbl">❄</text>`;
     else if (/rain|shower|drizzle|thunder/i.test(q.shortForecast || "")) bars += `<text x="${x(i)}" y="307" text-anchor="middle" class="rain-lbl">•</text>`;
@@ -653,7 +653,7 @@ function insightsHourlyChart(periods, zone, hours, width) {
   const freeze = unit === "C" ? 0 : 32;
   const freezing = freeze >= low && freeze <= high ? `<line x1="${left}" y1="${y(freeze)}" x2="${w-right}" y2="${y(freeze)}" stroke="#a9c2cd" stroke-dasharray="4 4"/><text x="${w-right}" y="${y(freeze)-5}" text-anchor="end" class="axis-label">${freeze}° freezing</text>` : "";
   const popGrid = [0,50,100].map(v=>`<line x1="${left}" y1="${285-v*.65}" x2="${w-right}" y2="${285-v*.65}" stroke="#294958"/><text x="${left-7}" y="${289-v*.65}" text-anchor="end" class="axis-label">${v}%</text>`).join("");
-  return `<div class="insights-chart"><svg viewBox="0 0 ${w} 350" width="${w}" height="350" role="img" aria-label="Hourly temperature and precipitation probability on separate aligned scales"><text x="${left}" y="14" class="axis-label">TEMPERATURE · °${escapeHTML(unit)}</text>${grid}${freezing}<path d="${line}" fill="none" stroke="#f2c780" stroke-width="3"/>${labels}<text x="${left}" y="203" class="axis-label">PRECIPITATION CHANCE · %</text>${popGrid}${bars}<text x="0" y="335" class="axis-label">Wind</text>${winds}</svg><p class="source">Precipitation chance, not accumulation · ? = unavailable · ❄ snow/ice · • rain · times ${escapeHTML(zone)}</p></div>`;
+  return `<div class="insights-chart"><svg viewBox="0 0 ${w} 365" width="${w}" height="365" role="img" aria-label="Hourly temperature and precipitation probability on separate aligned scales"><text x="${left}" y="14" class="axis-label">TEMPERATURE · °${escapeHTML(unit)}</text>${grid}${freezing}<path d="${line}" fill="none" stroke="#f2c780" stroke-width="3"/>${labels}<text x="${left}" y="203" class="axis-label">PRECIPITATION CHANCE · %</text>${popGrid}${bars}<text x="0" y="335" class="axis-label">Wind</text>${winds}</svg><p class="source">Precipitation chance, not accumulation · ? = unavailable · ❄ snow/ice · • rain · times ${escapeHTML(zone)}</p></div>`;
 }
 
 async function loadDiscussion(place, section) {
@@ -1337,7 +1337,23 @@ async function hourly(p) {
   if (e && Date.now() - e.time < 10 * 60000) return e.promise;
   const promise = (async () => {
     const point = await pointMeta(p);
-    return (await getJSON(point.forecastHourly)).properties;
+    const data = (await getJSON(point.forecastHourly)).properties;
+    try {
+      const gust = (await getJSON(point.forecastGridData)).properties.windGust;
+      const factor = /km_h$/.test(gust?.uom || "") ? 0.621371 : /m_s$/.test(gust?.uom || "") ? 2.23694 : /mi_h$/.test(gust?.uom || "") ? 1 : null;
+      if (factor !== null) for (const q of data.periods || []) {
+        const t = Date.parse(q.startTime);
+        const v = (gust.values || []).find(x => {
+          const [s, duration] = x.validTime.split("/");
+          const m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(duration);
+          const start = Date.parse(s);
+          const ms = m ? ((+(m[1] || 0)*24 + +(m[2] || 0))*3600 + +(m[3] || 0)*60 + +(m[4] || 0))*1000 : 0;
+          return t >= start && t < start + ms;
+        });
+        if (Number.isFinite(v?.value) && v.value > 0) q.gustMph = Math.round(v.value * factor);
+      }
+    } catch { /* Keep hourly forecast available if grid gust data fails. */ }
+    return data;
   })();
   hourlyCache.set(key, { time: Date.now(), promise });
   promise.catch(() => hourlyCache.delete(key));
@@ -1360,7 +1376,7 @@ async function loadPeriodHourly(p, period, section, el) {
           hour: "numeric",
           timeZoneName: undefined,
         });
-    el.innerHTML = `<p class="hourly-period-caption">${escapeHTML(p[2])} · ${escapeHTML(fmt(period.startTime))}–${escapeHTML(regionTime(period.endTime, section, { hour: "numeric", timeZoneName: undefined }))}</p>${rows.length ? `<table class="period-hourly-table"><caption class="sr-only">NOAA hourly forecast for ${escapeHTML(period.name)} at ${escapeHTML(p[2])}</caption><thead><tr><th scope="col">Hour</th><th scope="col">Weather</th><th scope="col">Temp</th><th scope="col">Precip. chance</th><th scope="col">Wind</th></tr></thead><tbody>${rows.map((q) => `<tr><th scope="row">${escapeHTML(regionTime(q.startTime, section, { weekday: "short", hour: "numeric", timeZoneName: undefined }))}</th><td data-label="Weather">${escapeHTML(q.shortForecast || "–")}</td><td data-label="Temp">${q.temperature ?? "–"}°${escapeHTML(q.temperatureUnit || "F")}</td><td data-label="Precip. chance">${q.probabilityOfPrecipitation?.value != null ? q.probabilityOfPrecipitation.value + "%" : "–"}</td><td data-label="Wind">${escapeHTML(q.windDirection || "")} ${escapeHTML(q.windSpeed || "–")}</td></tr>`).join("")}</tbody></table>` : '<p class="muted">NOAA has not provided hourly data for this period yet.</p>'}<p class="source">NOAA / National Weather Service · issued ${escapeHTML(regionTime(d.updateTime, section, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: undefined }))} · <a href="${link}" target="_blank" rel="noopener">Open NWS point forecast ↗</a></p>`;
+    el.innerHTML = `<p class="hourly-period-caption">${escapeHTML(p[2])} · ${escapeHTML(fmt(period.startTime))}–${escapeHTML(regionTime(period.endTime, section, { hour: "numeric", timeZoneName: undefined }))}</p>${rows.length ? `<table class="period-hourly-table"><caption class="sr-only">NOAA hourly forecast for ${escapeHTML(period.name)} at ${escapeHTML(p[2])}</caption><thead><tr><th scope="col">Hour</th><th scope="col">Weather</th><th scope="col">Temp</th><th scope="col">Precip. chance</th><th scope="col">Wind</th></tr></thead><tbody>${rows.map((q) => `<tr><th scope="row">${escapeHTML(regionTime(q.startTime, section, { weekday: "short", hour: "numeric", timeZoneName: undefined }))}</th><td data-label="Weather">${escapeHTML(q.shortForecast || "–")}</td><td data-label="Temp">${q.temperature ?? "–"}°${escapeHTML(q.temperatureUnit || "F")}</td><td data-label="Precip. chance">${q.probabilityOfPrecipitation?.value != null ? q.probabilityOfPrecipitation.value + "%" : "–"}</td><td data-label="Wind">${escapeHTML(q.windDirection || "")} ${escapeHTML(q.windSpeed || "–")}${q.gustMph > 0 ? ` · gusts ${q.gustMph} mph` : ""}</td></tr>`).join("")}</tbody></table>` : '<p class="muted">NOAA has not provided hourly data for this period yet.</p>'}<p class="source">NOAA / National Weather Service · issued ${escapeHTML(regionTime(d.updateTime, section, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: undefined }))} · <a href="${link}" target="_blank" rel="noopener">Open NWS point forecast ↗</a></p>`;
   } catch {
     if (el?.isConnected)
       el.innerHTML = `<p class="error">NOAA hourly data is temporarily unavailable.</p><a href="${link}" target="_blank" rel="noopener">Open NWS point forecast ↗</a>`;
