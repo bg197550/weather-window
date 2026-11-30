@@ -5,6 +5,7 @@ const RESORTS = [
     area: "Park City",
     source: "https://www.deervalley.com/explore-the-mountain/webcams",
     cams: [
+      { name: "Stein Eriksen Lodge", embed: "https://www.youtube.com/embed/Y2VfyLoTO0c?autoplay=1&mute=1&playsinline=1&rel=0", watch: "https://www.youtube.com/watch?v=Y2VfyLoTO0c" },
       { name: "Empire Express", embed: "https://www.youtube.com/embed/r8qiPv9XCOM?autoplay=1&mute=1&playsinline=1&rel=0", watch: "https://www.youtube.com/watch?v=r8qiPv9XCOM" },
       { name: "Revelator Express", embed: "https://www.youtube.com/embed/XZjubaPbamE?autoplay=1&mute=1&playsinline=1&rel=0", watch: "https://www.youtube.com/watch?v=XZjubaPbamE" },
       { name: "Sterling Express", embed: "https://www.youtube.com/embed/iNdfTLilLlU?autoplay=1&mute=1&playsinline=1&rel=0", watch: "https://www.youtube.com/watch?v=iNdfTLilLlU" },
