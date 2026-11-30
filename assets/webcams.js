@@ -1,4 +1,58 @@
+const UDOT_MAP = "https://www.udottraffic.utah.gov/map";
+
+function udotCamera(name, id) {
+  const snapshot = `${UDOT_MAP}/Cctv/${id}`;
+  return { name, snapshot, source: snapshot };
+}
+
+const UDOT_GROUPS = [
+  {
+    name: "Little Cottonwood Canyon (SR-210)",
+    cams: [
+      udotCamera("Canyon entrance at SR-209", 171387),
+      udotCamera("Powerhouse · EB MP 5.67", 170639),
+      udotCamera("White Pine · MP 8.7", 171134),
+    ],
+  },
+  {
+    name: "Big Cottonwood Canyon (SR-190)",
+    cams: [
+      udotCamera("Canyon entrance at Wasatch Boulevard", 171933),
+      udotCamera("Dogwood · MP 4.1", 170563),
+      udotCamera("S-Curves · MP 6.38", 171447),
+      udotCamera("Butler · MP 10", 170406),
+      udotCamera("Solitude · MP 14.53", 171063),
+    ],
+  },
+  {
+    name: "I-80 / Parleys Canyon",
+    cams: [
+      udotCamera("Parleys Canyon · EB MP 132.53", 171324),
+      udotCamera("Parleys Summit · EB MP 139.24", 170903),
+      udotCamera("Summit Park · WB MP 141.04", 170908),
+    ],
+  },
+  {
+    name: "Park City (SR-224)",
+    cams: [
+      udotCamera("Ute Boulevard", 171570),
+      udotCamera("Olympic Parkway / Newpark Boulevard", 172000),
+      udotCamera("Bobsled Boulevard / Cutter Lane", 171571),
+      udotCamera("Canyons Resort Drive", 171179),
+      udotCamera("Holiday Ranch Loop Road / Payday Drive", 170644),
+    ],
+  },
+];
+
 const RESORTS = [
+  {
+    id: "udot",
+    name: "UDOT",
+    region: "utah",
+    source: UDOT_MAP,
+    groups: UDOT_GROUPS,
+    cams: UDOT_GROUPS.flatMap((group) => group.cams),
+  },
   {
     id: "deer-valley",
     name: "Deer Valley",
@@ -615,18 +669,18 @@ function camera(r, c) {
     return `<div class="cam"><div class="cam-failure"><strong>${safe(c.name)} only plays on ${safe(r.name)}'s website</strong><a href="${safe(r.source)}" target="_blank" rel="noopener">Watch it on ${safe(r.name)}'s webcam page ↗</a></div></div>`;
   if (c.offline)
     return `<div class="cam"><div class="cam-failure"><strong>${safe(c.name)} is currently offline</strong><a href="${safe(r.source)}" target="_blank" rel="noopener">Check resort camera updates ↗</a></div></div>`;
-  return `<div class="cam">${c.hls ? `<video data-hls="${safe(c.hls)}" data-fallback="${safe(c.snapshot)}" poster="${safe(c.snapshot)}" muted autoplay playsinline controls aria-label="${safe(r.name + " · " + c.name + " webcam")}"></video>` : c.snapshot ? `${c.watch ? `<a class="cam-watch" href="${safe(c.watch)}" target="_blank" rel="noopener" aria-label="Watch ${safe(c.name)} live on YouTube">` : ""}<img data-snapshot="${safe(c.snapshot)}" src="${safe(snapshotURL(c.snapshot))}" alt="${safe(r.name + " · " + c.name + " webcam")}" loading="lazy" referrerpolicy="no-referrer">${c.watch ? `<span class="cam-play" aria-hidden="true">▶ Live</span></a>` : ""}` : `<iframe ${c.embed.includes("{W}") ? "data-sized" : "src"}="${safe(c.embed)}"${c.wetmet ? ' class="crop" scrolling="no"' : ""} title="${safe(r.name + " · " + c.name + " webcam")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="${cameraLoading(c)}" referrerpolicy="strict-origin-when-cross-origin"></iframe>`}<span class="badge" data-state="loading" role="status"${c.snapshot && !c.hls ? "" : " hidden"}>${safe(cameraStatus(c))}</span><div class="cam-failure" hidden><strong>Camera feed unavailable</strong><a href="${safe(r.source)}" target="_blank" rel="noopener">Open resort webcams ↗</a></div></div>`;
+  return `<div class="cam">${c.hls ? `<video data-hls="${safe(c.hls)}" data-fallback="${safe(c.snapshot)}" poster="${safe(c.snapshot)}" muted autoplay playsinline controls aria-label="${safe(r.name + " · " + c.name + " webcam")}"></video>` : c.snapshot ? `${c.watch ? `<a class="cam-watch" href="${safe(c.watch)}" target="_blank" rel="noopener" aria-label="Watch ${safe(c.name)} live on YouTube">` : ""}<img data-snapshot="${safe(c.snapshot)}" src="${safe(snapshotURL(c.snapshot))}" alt="${safe(r.name + " · " + c.name + " webcam")}" loading="lazy" referrerpolicy="no-referrer">${c.watch ? `<span class="cam-play" aria-hidden="true">▶ Live</span></a>` : ""}` : `<iframe ${c.embed.includes("{W}") ? "data-sized" : "src"}="${safe(c.embed)}"${c.wetmet ? ' class="crop" scrolling="no"' : ""} title="${safe(r.name + " · " + c.name + " webcam")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="${cameraLoading(c)}" referrerpolicy="strict-origin-when-cross-origin"></iframe>`}<span class="badge" data-state="loading" role="status"${c.snapshot && !c.hls ? "" : " hidden"}>${safe(cameraStatus(c))}</span><div class="cam-failure" hidden><strong>Camera feed unavailable</strong><a href="${safe(c.source || r.source)}" target="_blank" rel="noopener">Open camera source ↗</a></div></div>`;
 }
 function footer(r, c) {
   const link = c.watch
     ? `<a class="watch-live" href="${safe(c.watch)}" target="_blank" rel="noopener">▶ Watch live ↗</a>`
-    : `<a href="${safe(r.source)}" target="_blank" rel="noopener">Resort feed ↗</a>`;
+    : `<a href="${safe(c.source || r.source)}" target="_blank" rel="noopener">${c.source ? "UDOT still" : "Resort feed"} ↗</a>`;
   return `<div class="cam-footer"><span>${safe(c.name)}</span>${link}</div>`;
 }
 const REGIONS = {
   utah: {
     name: "Utah",
-    title: "Utah resort webcams",
+    title: "Utah webcams",
     sub: "Mountain views, snow stakes, and base areas. Select a resort for more cameras.",
     forecast: "../#utah",
   },
@@ -652,7 +706,7 @@ function pickerHTML() {
   el.innerHTML = Object.entries(REGIONS)
     .map(
       ([k, R]) =>
-        `<section><h4>${safe(R.name)}</h4><div class="chips"><a href="#${k}" ${k === active ? 'aria-current="true"' : ""}>All ${safe(R.name)} resorts</a>${RESORTS.filter((x) => x.region === k)
+        `<section><h4>${safe(R.name)}</h4><div class="chips"><a href="#${k}" ${k === active ? 'aria-current="true"' : ""}>All ${safe(R.name)} webcams</a>${RESORTS.filter((x) => x.region === k)
           .map((x) => `<a href="#${x.id}" ${x.id === active ? 'aria-current="true"' : ""}>${safe(x.name)}</a>`)
           .join("")}</div></section>`,
     )
@@ -684,12 +738,16 @@ function render() {
   if (r && webcamResortId(WW.place().cam) === r.id) {
     // Already following this resort (e.g. Snyderville → Park City cams): keep the place.
   } else if (r?.forecast) WW.setPlace({ section: r.region, slug: r.forecast, name: FORECAST_NAMES[r.forecast] || r.name, cam: r.id });
-  else if (r) {
+  else if (r && !r.groups) {
     const c = WW.place();
     if (c.section === r.region) WW.setPlace({ ...c, cam: r.id });
   }
   pickerHTML();
-  if (r) {
+  if (r?.groups) {
+    content.innerHTML = `<div class="toolbar"><p class="muted">${r.cams.length} traffic camera views</p><div class="resort-links"><a class="xlink" href="${safe(r.source)}" target="_blank" rel="noopener">UDOT Traffic map ↗</a></div></div>${
+      r.groups.map((group) => `<section aria-label="${safe(group.name)}"><h2>${safe(group.name)}</h2><div class="grid">${group.cams.map((c) => cameraCard(r, c)).join("")}</div></section>`).join("")
+    }`;
+  } else if (r) {
     content.innerHTML = `<div class="toolbar"><p class="muted">${r.cams.length} camera view${r.cams.length === 1 ? "" : "s"}</p><div class="resort-links"><a class="xlink" href="${forecastLink(r)}">☀ ${r.forecast ? "Forecast" : R.name + " forecasts"} ›</a>${r.region === "utah" ? `<a class="xlink" href="../snow/">❄ Snow report ›</a>${r.id !== "park-city" ? `<a class="xlink" href="${safe(`https://utahavalanchecenter.org/forecast/${r.id === "snowbasin" ? "ogden" : r.id === "sundance" ? "provo" : "salt-lake"}`)}" target="_blank" rel="noopener">Avalanche forecast ↗</a>` : ""}` : ""}</div></div><div class="grid" aria-label="${safe(r.name)} cameras">${r.cams.map(c=>cameraCard(r,c)).join("")}</div>`;
   } else {
     content.innerHTML = groupedResorts(list);
@@ -821,7 +879,7 @@ window.suiteContext = () => ({
   app: REGIONS[regionOf(active)].title,
   view: active,
   text: content.innerText,
-  note: "Camera images and video are resort feeds, not a weather forecast. Still images refresh every 30 seconds; embedded camera timestamps indicate image freshness.",
+  note: "Camera images and video come from resorts and UDOT. Still images refresh every 30 seconds; embedded camera timestamps indicate image freshness.",
 });
 WW.init({ base: "../", group: "snow", active: "cams" });
 readHash();
