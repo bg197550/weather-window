@@ -46,14 +46,6 @@ const UDOT_GROUPS = [
 
 const RESORTS = [
   {
-    id: "udot",
-    name: "UDOT",
-    region: "utah",
-    source: UDOT_MAP,
-    groups: UDOT_GROUPS,
-    cams: UDOT_GROUPS.flatMap((group) => group.cams),
-  },
-  {
     id: "deer-valley",
     name: "Deer Valley",
     area: "Park City",
@@ -332,6 +324,14 @@ const RESORTS = [
     ],
     region: "utah",
     forecast: "",
+  },
+  {
+    id: "udot",
+    name: "UDOT",
+    region: "utah",
+    source: UDOT_MAP,
+    groups: UDOT_GROUPS,
+    cams: UDOT_GROUPS.flatMap((group) => group.cams),
   },
   {
     id: "killington",
@@ -745,7 +745,7 @@ function render() {
   pickerHTML();
   if (r?.groups) {
     content.innerHTML = `<div class="toolbar"><p class="muted">${r.cams.length} traffic camera views</p><div class="resort-links"><a class="xlink" href="${safe(r.source)}" target="_blank" rel="noopener">UDOT Traffic map ↗</a></div></div>${
-      r.groups.map((group) => `<section aria-label="${safe(group.name)}"><h2>${safe(group.name)}</h2><div class="grid">${group.cams.map((c) => cameraCard(r, c)).join("")}</div></section>`).join("")
+      r.groups.map((group) => `<section class="camera-area" aria-label="${safe(group.name)}"><div class="area-heading"><h2>${safe(group.name)}</h2></div><div class="grid">${group.cams.map((c) => cameraCard(r, c)).join("")}</div></section>`).join("")
     }`;
   } else if (r) {
     content.innerHTML = `<div class="toolbar"><p class="muted">${r.cams.length} camera view${r.cams.length === 1 ? "" : "s"}</p><div class="resort-links"><a class="xlink" href="${forecastLink(r)}">☀ ${r.forecast ? "Forecast" : R.name + " forecasts"} ›</a>${r.region === "utah" ? `<a class="xlink" href="../snow/">❄ Snow report ›</a>${r.id !== "park-city" ? `<a class="xlink" href="${safe(`https://utahavalanchecenter.org/forecast/${r.id === "snowbasin" ? "ogden" : r.id === "sundance" ? "provo" : "salt-lake"}`)}" target="_blank" rel="noopener">Avalanche forecast ↗</a>` : ""}` : ""}</div></div><div class="grid" aria-label="${safe(r.name)} cameras">${r.cams.map(c=>cameraCard(r,c)).join("")}</div>`;
