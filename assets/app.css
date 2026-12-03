@@ -2306,6 +2306,44 @@ p {
   flex: 1;
 }
 
+/* Place chips: one tap to any place in the region; one sideways-scrolling row. */
+.place-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 4px 0 14px; padding: 2px 0 4px; -webkit-overflow-scrolling: touch; }
+.place-chips::-webkit-scrollbar { display: none; }
+.place-chips button { flex: 0 0 auto; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #3d6273; background: transparent; color: #cfe3ea; font-weight: 600; white-space: nowrap; }
+.place-chips button:hover { border-color: #70d9de; color: #eaf6f8; }
+.place-chips button[aria-current="true"] { background: #eaf6f8; border-color: #eaf6f8; color: #071d2b; }
+.place-chips button:focus-visible { outline: 2px solid #70d9de; outline-offset: 2px; }
+
+/* Sky strip: condition blocks named in words; more weather = lighter block. */
+.sky-strip { margin: 14px 0 4px; }
+.sky-strip-title { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: #b8ccd4; }
+.sky-blocks { display: flex; gap: 2px; height: 52px; }
+.sky-block { min-width: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 6px 8px; border-radius: 4px; background: #24465a; color: #eaf6f8; }
+.sky-block b, .sky-block small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+.sky-block b { font-size: 14px; }
+.sky-block small { font-size: 12px; opacity: .9; }
+.sky-clear { background: transparent; box-shadow: inset 0 0 0 1px #3d6273; color: #b8ccd4; }
+.sky-partly-cloudy { background: #24465a; color: #eaf6f8; }
+.sky-cloudy, .sky-fog { background: #4b6878; color: #f4fbfc; }
+.sky-rain, .sky-storms { background: repeating-linear-gradient(135deg, rgba(7,29,43,.22) 0 2px, transparent 2px 7px), #a9c0ca; color: #071d2b; }
+.sky-mix { background: repeating-linear-gradient(90deg, rgba(7,29,43,.18) 0 2px, transparent 2px 8px), #cddbe0; color: #071d2b; }
+.sky-snow { background: #eef7f9; color: #071d2b; }
+.sky-chance { box-shadow: inset 0 0 0 2px #071d2b; background-color: transparent; }
+.sky-chance.sky-snow { background: repeating-linear-gradient(90deg, #eef7f9 0 6px, #cfe0e6 6px 8px); }
+.sky-ticks { position: relative; height: 18px; margin-top: 4px; font-size: 12px; color: #b8ccd4; }
+.sky-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.sky-list { display: none; list-style: none; margin: 10px 0 0; padding: 0; }
+.sky-list li { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 15px; color: #eaf6f8; }
+.sky-key { flex: 0 0 auto; width: 26px; height: 18px; border-radius: 3px; }
+.sky-when { flex: 0 0 74px; color: #b8ccd4; font-variant-numeric: tabular-nums; }
+@media (min-width: 761px) { .place-chips { flex-wrap: wrap; overflow: visible; } }
+@media (max-width: 760px) {
+  .sky-blocks { height: 30px; }
+  .sky-block { padding: 0; }
+  .sky-block b, .sky-block small { display: none; }
+  .sky-list { display: block; }
+}
+
 /* Forecast + Insights: desktop hierarchy with a compact phone layout. */
 .forecast-observation { margin: 20px 0 26px; padding: 16px 20px; background: #173a4b; border: 1px solid #294958; border-radius: 12px; }
 .forecast-day-groups { display: grid; gap: 24px; margin: 24px 0; }

@@ -294,6 +294,18 @@ function placeOptions(section, selected, mode) {
       : ""
   }`;
 }
+/* One-tap place chips for the current region (all widths; scrolls sideways on phones). */
+function placeChips(section, mode, selected) {
+  if (mode !== "forecast" && mode !== "insights") return "";
+  const list = section === "utah" ? utah : ne;
+  return `<nav class="place-chips" aria-label="${section === "utah" ? "Utah" : "New England"} places">${list
+    .map((p, i) =>
+      p.searched
+        ? ""
+        : `<button type="button" data-place-chip="${i}" aria-current="${i === selected}">${escapeHTML(p.name)}</button>`,
+    )
+    .join("")}</nav>`;
+}
 function forecastView() {
   const section = tab,
     mode = view[section],
@@ -326,7 +338,7 @@ function forecastView() {
   const back = ["afd", "models", "mountain", "snow"].includes(mode)
     ? `<button type="button" class="back-link" data-view="${mode === "afd" || mode === "models" ? "insights" : "forecast"}">‹ ${mode === "afd" || mode === "models" ? "Insights" : "Forecast"}</button>`
     : "";
-  content.innerHTML = `${back}<div class="fc-head"><div class="fc-title"><button type="button" class="place-switch" id="place-switch" aria-expanded="false" aria-controls="place-search" title="Change place"><span class="fc-name">${escapeHTML(place.name)}</span><span class="ps-caret" aria-hidden="true">▾</span></button>${mode !== "forecast" ? `<p class="fc-sub"><span class="fc-kind">${escapeHTML(section === "utah" ? "Utah" : "New England")}${kind ? " · " + escapeHTML(kind) : ""}</span><span class="fc-note"> — ${escapeHTML(VIEW_NOTES[mode] || "")}</span></p>` : ""}</div><div class="fc-actions"><button type="button" class="icon-btn nearby" id="locate" title="Closest forecast to me" aria-label="Show the closest forecast to my location">⌖</button><button type="button" class="icon-btn" id="refresh" title="Refresh" aria-label="Refresh forecasts">↻</button></div></div><div class="place-search" id="place-search" hidden></div><div class="place-links">${placeLinks(place, section)}</div>${body}${
+  content.innerHTML = `${back}<div class="fc-head"><div class="fc-title"><button type="button" class="place-switch" id="place-switch" aria-expanded="false" aria-controls="place-search" title="Change place"><span class="fc-name">${escapeHTML(place.name)}</span><span class="ps-caret" aria-hidden="true">▾</span></button>${mode !== "forecast" ? `<p class="fc-sub"><span class="fc-kind">${escapeHTML(section === "utah" ? "Utah" : "New England")}${kind ? " · " + escapeHTML(kind) : ""}</span><span class="fc-note"> — ${escapeHTML(VIEW_NOTES[mode] || "")}</span></p>` : ""}</div><div class="fc-actions"><button type="button" class="icon-btn nearby" id="locate" title="Closest forecast to me" aria-label="Show the closest forecast to my location">⌖</button><button type="button" class="icon-btn" id="refresh" title="Refresh" aria-label="Refresh forecasts">↻</button></div></div><div class="place-search" id="place-search" hidden></div>${placeChips(section, mode, selected)}<div class="place-links">${placeLinks(place, section)}</div>${body}${
     (mode === "forecast" || mode === "insights") && more.length
       ? `<nav class="more-views" aria-label="More for ${escapeHTML(place.name)}"><h3>More for ${escapeHTML(place.name)}</h3>${more
           .map(([k, n, href]) =>
@@ -361,6 +373,8 @@ function forecastView() {
     btn.setAttribute("aria-expanded", String(!host.hidden));
   };
   content.querySelector("#place-switch").onclick = openPicker;
+  content.querySelectorAll("[data-place-chip]").forEach((b) => (b.onclick = () => show(section, +b.dataset.placeChip)));
+  content.querySelector('.place-chips [aria-current="true"]')?.scrollIntoView({ block: "nearest", inline: "center" });
   content.querySelectorAll("[data-view]").forEach(
     (b) =>
       (b.onclick = () => {
@@ -656,6 +670,75 @@ function insightsHourlyChart(periods, zone, hours, width) {
   return `<div class="insights-chart"><svg viewBox="0 0 ${w} 365" width="${w}" height="365" role="img" aria-label="Hourly temperature and precipitation probability on separate aligned scales"><text x="${left}" y="14" class="axis-label">TEMPERATURE · °${escapeHTML(unit)}</text>${grid}${freezing}<path d="${line}" fill="none" stroke="#f2c780" stroke-width="3"/>${labels}<text x="${left}" y="203" class="axis-label">PRECIPITATION CHANCE · %</text>${popGrid}${bars}<text x="0" y="335" class="axis-label">Wind</text>${winds}</svg><p class="source">Precipitation chance, not accumulation · ? = unavailable · ❄ snow/ice · • rain · times ${escapeHTML(zone)}</p></div>`;
 }
 
+/* ---------- Sky strip: next 48 NWS hours as labeled condition blocks (words + lightness, no hue coding) ---------- */
+function skyKind(q) {
+  const s = String(q?.shortForecast || "").toLowerCase(),
+    chance = /chance/.test(s) && !(q?.probabilityOfPrecipitation?.value >= 60);
+  let k;
+  if (/thunder|t-storm/.test(s)) k = "Storms";
+  else if (/snow|flurr|blizzard/.test(s) && /rain|sleet|freezing|mix/.test(s)) k = "Mix";
+  else if (/snow|flurr|blizzard/.test(s)) k = "Snow";
+  else if (/sleet|freezing|ice pellet/.test(s)) k = "Mix";
+  else if (/rain|shower|drizzle/.test(s)) k = "Rain";
+  else if (/fog|haze|smoke/.test(s)) k = "Fog";
+  else if (/cloudy|overcast/.test(s) && !/partly/.test(s)) k = "Cloudy";
+  else if (/partly/.test(s)) k = "Partly cloudy";
+  else k = "Clear";
+  const wet = ["Storms", "Mix", "Snow", "Rain"].includes(k);
+  return { kind: k, label: wet && chance ? "Chance " + k.toLowerCase() : k, chance: wet && chance };
+}
+function skyRuns(periods, hours = 48) {
+  const list = (periods || []).slice(0, hours), runs = [];
+  list.forEach((q, i) => {
+    const s = skyKind(q), last = runs[runs.length - 1];
+    if (last && last.label === s.label) last.n++;
+    else runs.push({ ...s, start: i, n: 1 });
+  });
+  return { runs, list };
+}
+function skyHour(value, section) {
+  return regionTime(value, section, { hour: "numeric", timeZoneName: undefined }).replace(/\s?AM$/, "a").replace(/\s?PM$/, "p");
+}
+function skyStripHTML(periods, section) {
+  const { runs, list } = skyRuns(periods);
+  if (!list.length) return "";
+  const total = list.length,
+    endTime = (i) => (list[i] ? list[i].startTime : list[total - 1].endTime),
+    range = (r) => `${skyHour(list[r.start].startTime, section)}–${skyHour(endTime(r.start + r.n), section)}`,
+    blocks = runs
+      .map(
+        (r) =>
+          /* Desktop text only where it fits (~24 px per hour at full width); phones use the list below. */
+          `<span class="sky-block sky-${slug(r.kind)}${r.chance ? " sky-chance" : ""}" style="flex:${r.n} 1 0" title="${escapeHTML(r.label)}, ${range(r)}"><b>${r.n * 24 >= r.label.length * 7.5 + 16 ? escapeHTML(r.label) : ""}</b><small>${r.n * 24 >= Math.max(range(r).length * 6.5, r.label.length * 7.5) + 16 ? range(r) : ""}</small></span>`,
+      )
+      .join(""),
+    rows = runs
+      .map(
+        (r) =>
+          `<li><span class="sky-key sky-${slug(r.kind)}${r.chance ? " sky-chance" : ""}" aria-hidden="true"></span><span class="sky-when">${range(r)}</span><b>${escapeHTML(r.label)}</b></li>`,
+      )
+      .join(""),
+    ticks = list
+      .map((q, i) => ({ i, h: +regionTime(q.startTime, section, { hour: "numeric", hourCycle: "h23", timeZoneName: undefined }) }))
+      .filter((t) => t.i > 0 && t.h % 6 === 0)
+      .map(
+        (t) =>
+          `<span style="left:${((t.i / total) * 100).toFixed(2)}%">${t.h === 0 ? escapeHTML(regionTime(list[t.i].startTime, section, { weekday: "short", timeZoneName: undefined })) : skyHour(list[t.i].startTime, section)}</span>`,
+      )
+      .join(""),
+    summary = runs.map((r) => `${r.label} ${range(r)}`).join("; ");
+  return `<div class="sky-strip"><p class="sky-strip-title">Next ${total} hours</p><div class="sky-blocks" role="img" aria-label="${escapeHTML(summary)}">${blocks}</div><div class="sky-ticks" aria-hidden="true">${ticks}</div><ol class="sky-list" aria-hidden="true">${rows}</ol></div>`;
+}
+async function loadSkyStrip(p, el, section) {
+  if (!el) return;
+  try {
+    const d = await hourly(p);
+    if (el.isConnected) el.innerHTML = skyStripHTML(d.periods, section);
+  } catch {
+    if (el.isConnected) el.innerHTML = "";
+  }
+}
+
 async function loadDiscussion(place, section) {
   const wrap = document.querySelector("#discussion");
   let pts;
@@ -682,9 +765,11 @@ async function loadDiscussion(place, section) {
       const periods = data.forecast.periods || [];
       el.innerHTML =
         `<h3>${escapeHTML(pt.label)}</h3>${pointDetail(pt, gridFeet(data))}` +
+        '<div class="sky-strip-slot"></div>' +
         '<div class="forecast-observation"><div class="obs-slot" role="status">Loading current observation…</div></div>' +
         detailedPeriods(periods, k, section) +
         issuedLine(data, p, section);
+      loadSkyStrip(p, el.querySelector(".sky-strip-slot"), section);
       loadObs(p, el.querySelector(".obs-slot"));
       el.querySelectorAll("[data-period-hourly]").forEach(
         (button) =>
