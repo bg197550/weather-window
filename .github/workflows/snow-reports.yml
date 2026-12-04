@@ -1,6 +1,10 @@
 name: Refresh resort snow reports
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/collect_snow_reports.py'
+      - '.github/workflows/snow-reports.yml'
   schedule:
     - cron: '17 * * * *'
 permissions:
