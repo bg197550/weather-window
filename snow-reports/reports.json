@@ -1,0 +1,190 @@
+{
+  "Deer Valley": {
+    "url": "https://www.deervalley.com/explore-the-mountain/mountain-report",
+    "checked": "2026-12-04T15:59:31.390136+00:00",
+    "lifts": null,
+    "trails": null,
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "status": "unparsed"
+  },
+  "Park City": {
+    "url": "https://www.parkcitymountain.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx",
+    "checked": "2026-12-04T15:59:32.510883+00:00",
+    "lifts": null,
+    "trails": null,
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "status": "unparsed"
+  },
+  "Alta": {
+    "url": "https://www.alta.com/weather",
+    "checked": "2026-12-04T15:59:31.415353+00:00",
+    "lifts": null,
+    "trails": null,
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "status": "unparsed"
+  },
+  "Snowbird": {
+    "url": "https://www.snowbird.com/the-mountain/mountain-report/current-conditions-weather/",
+    "checked": "2026-12-04T15:59:31.718101+00:00",
+    "lifts": null,
+    "trails": null,
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "status": "unparsed"
+  },
+  "Solitude": {
+    "url": "https://www.solitudemountain.com/mountain-and-village/conditions-and-weather",
+    "status": "unavailable"
+  },
+  "Brighton": {
+    "url": "https://www.brightonresort.com/conditions",
+    "checked": "2026-12-04T15:59:32.189275+00:00",
+    "lifts": null,
+    "trails": null,
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "status": "unparsed"
+  },
+  "Snowbasin": {
+    "url": "https://www.snowbasin.com/the-mountain/mountain-report",
+    "checked": "2026-12-04T15:59:32.001772+00:00",
+    "lifts": "5 / 13",
+    "trails": "19 / 115",
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "status": "ok"
+  },
+  "Sundance": {
+    "url": "https://www.sundanceresort.com/mountain-report/",
+    "checked": "2026-12-04T15:59:31.663157+00:00",
+    "lifts": null,
+    "trails": null,
+    "snow": "0 \"",
+    "season": null,
+    "updates": [],
+    "status": "ok"
+  },
+  "Killington": {
+    "url": "https://killington.com/mountain-report",
+    "checked": "2026-12-04T15:59:32.478097+00:00",
+    "lifts": "5/19",
+    "trails": "12/155",
+    "snow": "0\"",
+    "season": "10\"",
+    "updates": [
+      "Now for the exciting part of the report: terrain expansion! With help from our grooming, snowmaking, and patrol teams, we’re opening the Snowdon Six for its season debut today, adding Lower Chute to the mix and providing easier access to Mouse Run, which just opened yesterday.",
+      "Additionally, we have connected Middle Great Northern from Rime to Killink for an improved top-to-bottom skiing and riding experience. This will be opening up this morning, but please note that snow is limited and areas of thin cover exist. Our alternative top-to-bottom route will remain open, accessible by skating past the bottom of the North Ridge Quad and onto Great Northern after it merges with Killink.",
+      "As a friendly reminder, early-season conditions still exist, and thin cover may be present, especially along trail edges. Please stay within open terrain, respect all closures, and remember that uphill travel is not permitted. Lastly, December 10th is your last chance to score your Beast 365 Pass for winter 2026/27 and it's the last day to save on your College Pass , eligible for undergraduate and graduate students ages 29 and under."
+    ],
+    "status": "ok"
+  },
+  "Stratton": {
+    "url": "https://www.stratton.com/the-mountain/mountain-report",
+    "checked": "2026-12-04T15:59:32.113945+00:00",
+    "lifts": null,
+    "trails": null,
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "status": "unparsed"
+  },
+  "Stowe": {
+    "url": "https://www.stowe.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx",
+    "checked": "2026-12-04T15:59:32.567605+00:00",
+    "lifts": null,
+    "trails": null,
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "status": "unparsed"
+  },
+  "Jay Peak": {
+    "url": "https://jaypeakresort.com/skiing-riding/snow-report-maps/snow-report",
+    "checked": "2026-12-04T15:59:32.239663+00:00",
+    "lifts": null,
+    "trails": null,
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "status": "unparsed"
+  },
+  "Bromley": {
+    "url": "https://bromley.com/snow-report",
+    "checked": "2026-12-04T15:59:33.169179+00:00",
+    "lifts": "0 / 8",
+    "trails": "0 / 48",
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "status": "ok"
+  },
+  "Gunstock": {
+    "url": "https://www.gunstock.com/mountain/conditions/",
+    "status": "unavailable"
+  },
+  "Loon": {
+    "url": "https://www.loonmtn.com/mountain-report",
+    "checked": "2026-12-04T15:59:33.094222+00:00",
+    "lifts": null,
+    "trails": null,
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "status": "unparsed"
+  },
+  "Sunday River": {
+    "url": "https://www.sundayriver.com/mountain-report",
+    "checked": "2026-12-04T15:59:33.283637+00:00",
+    "lifts": null,
+    "trails": null,
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "status": "unparsed"
+  },
+  "Sugarloaf": {
+    "url": "https://www.sugarloaf.com/mountain-report",
+    "checked": "2026-12-04T15:59:33.063756+00:00",
+    "lifts": null,
+    "trails": null,
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "status": "unparsed"
+  },
+  "Wachusett": {
+    "url": "https://www.wachusett.com/the-mountain/conditions/",
+    "status": "unavailable"
+  },
+  "Ski Sundown": {
+    "url": "https://skisundown.com/the-mountain/mountain-information/conditions-report/",
+    "checked": "2026-12-04T15:59:35.047453+00:00",
+    "lifts": null,
+    "trails": null,
+    "snow": null,
+    "season": null,
+    "updates": [
+      "Scroll down for a full trail-by-trail breakdown, including which runs are currently open, available for night skiing, or featuring freestyle terrain and moguls."
+    ],
+    "status": "unparsed"
+  },
+  "Mohawk Mountain": {
+    "url": "https://www.mohawkmtn.com/",
+    "checked": "2026-12-04T15:59:37.281712+00:00",
+    "lifts": null,
+    "trails": null,
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "status": "unparsed"
+  }
+}
