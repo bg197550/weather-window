@@ -2,25 +2,39 @@ name: Refresh resort snow reports
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - 'scripts/collect_snow_reports.py'
       - '.github/workflows/snow-reports.yml'
   schedule:
     - cron: '17 * * * *'
+
 permissions:
   contents: write
+concurrency:
+  group: data-branch
+  cancel-in-progress: false
+
 jobs:
   collect:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install requests beautifulsoup4
-      - run: python scripts/collect_snow_reports.py
-      - run: |
+      - run: pip install requests lxml
+      - run: python -m unittest discover -s tests -p test_collect_snow_reports.py
+      - run: python scripts/collect_snow_reports.py --output "$RUNNER_TEMP/resort-reports.json"
+      - name: Publish the report snapshot
+        run: |
+          git fetch --depth 1 origin data
+          git worktree add --detach "$RUNNER_TEMP/data" FETCH_HEAD
+          cd "$RUNNER_TEMP/data"
+          cp "$RUNNER_TEMP/resort-reports.json" resort-reports.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add snow-reports/reports.json
-          git diff --cached --quiet || (git commit -m "Refresh resort snow reports" && git push)
+          git add resort-reports.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh resort snow reports"
+          git push origin HEAD:refs/heads/data
