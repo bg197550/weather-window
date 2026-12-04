@@ -45,6 +45,7 @@ window.WW = (function () {
       { key: "mountain", label: "Snow forecast", short: "Forecast", icon: "❄", href: (b, c, m) => `${b}snow/#mountain/${m.section}/${m.slug}` },
       { key: "cams", label: "Cams", icon: "▣", href: (b, c, m) => `${b}webcams/#${m.cam || regionOf(m, c)}` },
       { key: "snowreport", label: "All mountains", short: "Mountains", icon: "▤", href: (b, c, m) => `${b}snow/#forecast/${regionOf(m, c)}` },
+      { key: "resortreports", label: "Snow Reports", short: "Reports", icon: "▤", href: (b) => `${b}snow-reports/` },
       { key: "snowmap", label: "Snow map", short: "Map", icon: "◈", href: (b, c, m) => `${b}snow/#map/${regionOf(m, c)}` },
       { key: "snowpack", label: "Snowpack", icon: "≈", href: (b, c, m) => `${b}snow/#snowpack/${regionOf(m, c)}` },
     ],
