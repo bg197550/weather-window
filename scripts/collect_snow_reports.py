@@ -23,12 +23,12 @@ URLS = {'Deer Valley': 'https://www.deervalley.com/explore-the-mountain/mountain
  'Stowe': 'https://www.stowe.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx',
  'Jay Peak': 'https://jaypeakresort.com/skiing-riding/snow-report-maps/snow-report',
  'Bromley': 'https://www.bromley.com/snow-report/',
- 'Gunstock': 'https://www.gunstock.com/mountain/conditions/',
+ 'Gunstock': 'https://www.gunstock.com/winter/snow-report/',
  'Loon': 'https://www.loonmtn.com/mountain-report',
  'Sunday River': 'https://www.sundayriver.com/mountain-report',
  'Sugarloaf': 'https://www.sugarloaf.com/mountain-report',
  'Wachusett': 'https://www.wachusett.com/the-mountain/your-visit/snow-report/',
- 'Ski Sundown': 'https://skisundown.com/conditions/',
+ 'Ski Sundown': 'https://skisundown.com/the-mountain/mountain-information/conditions-report/',
  'Mohawk Mountain': 'https://www.mohawkmtn.com/'}
 ALIASES = {
     "Alta Ski Area": "Alta", "Brighton Resort": "Brighton", "Solitude Mountain Resort": "Solitude",
@@ -38,12 +38,12 @@ ALIASES = {
     "Bromley Mountain": "Bromley", "Loon Mountain": "Loon", "Wachusett Mountain Ski Area": "Wachusett",
 }
 FIELDS = ("lifts", "trails", "snow", "season")
-SNOW = r'\d+(?:\.\d+)?\s*(?:["”″]|inches\b|in\b)'
+SNOW = r'\d+(?:\.\d+)?\s*(?:["”″]|inch(?:es)?\b|in\b)'
 FRACTION = r"\d+\s*(?:/|of)\s*\d+"
 RELEVANT = re.compile(r"\b(?:snowfall|fresh snow|new snow|snowmaking|wind holds?|powder|"
                       r"(?:trail|terrain|lift|gondola|quad|mountain|season).{0,45}(?:open|clos)|"
                       r"(?:open|clos).{0,45}(?:trail|terrain|lift|gondola|quad))", re.I)
-PROMOTION = re.compile(r"purchase|discount|book now|pass sale|college pass|last chance|scroll down", re.I)
+PROMOTION = re.compile(r"purchase|discount|book now|pass sale|college pass|last chance|scroll down|download the app|measurements are taken|description of how|historical snowfall|watch the mountain", re.I)
 YOUTUBE_CHANNEL = re.compile(
     r"https?://(?:www\.)?youtube\.com/(?:channel/UC[\w-]{22}|@[\w.-]+|user/[\w.-]+)(?:/|$)", re.I
 )
@@ -117,6 +117,10 @@ def parse_official(name, page, markup):
         entry = {"text": announcement, "url": url}
         if entry not in updates:
             updates.append(entry)
+    if name == "Ski Sundown":
+        trail_states = document.xpath('//*[@data-header="Currently Open"]/img/@alt')
+        if trail_states and set(trail_states) <= {"yes", "no"}:
+            result["trails"] = f'{trail_states.count("yes")} / {len(trail_states)}'
     result["updates"] = sorted(updates, key=lambda item: item["url"] == page)[:3]
     result["_youtube"] = next((link for link in document.xpath("//a/@href") if YOUTUBE_CHANNEL.match(link)), None)
     return result
@@ -163,6 +167,8 @@ def fetch_official(item):
     if channel:
         try:
             announcements = youtube_updates(channel)
+            if name == "Killington":
+                announcements = [item for item in announcements if not re.search(r"\bPico\b", item["text"], re.I)]
             result["updates"] = (announcements + result.get("updates", []))[:3]
         except (requests.RequestException, ElementTree.ParseError, ValueError) as error:
             print(f"{name} YouTube: {error}")
@@ -258,6 +264,38 @@ def regional_table(data, page, markup):
                 report["projected_opening"] = {"date": opening, "url": page}
 
 
+def ski_vermont(data, page, markup):
+    document = html.fromstring(markup)
+    for name in ("Killington", "Stowe", "Jay Peak", "Stratton", "Bromley"):
+        links = document.xpath('//div[@class="name"]/a[@data-resort=$name]', name=name)
+        if not links:
+            continue
+        card = links[0].getparent().getparent()
+        report = data[name]
+        for item in card.xpath('.//div[@class="item"][span]'):
+            label = " ".join(item.xpath("./text()")).strip()
+            value = clean(item.xpath("./span")[0])
+            if label == "Last 24hr Snowfall" and re.fullmatch(SNOW, value, re.I):
+                add_field(report, "snow", snow_value(value), page, period="24h")
+            elif label in ("Lifts", "Trails"):
+                add_field(report, label.lower(), ratio(value), page)
+
+
+def ski_new_hampshire(data, page, markup):
+    document = html.fromstring(markup)
+    for name, label in (("Gunstock", "Gunstock Mountain Resort"), ("Loon", "Loon Mountain Resort")):
+        heading = document.xpath('//h3/a[normalize-space(.)=$label]', label=label)
+        if not heading:
+            continue
+        card = heading[0].getparent().getparent().getparent()
+        content = clean(card)
+        if "Opening Soon for Snow Sports" in content:
+            data[name]["opening_status"] = {"text": "Opening soon", "url": page}
+        for field, noun in (("lifts", "Lifts"), ("trails", "Trails")):
+            value = search(rf"({FRACTION})\s+{noun}\b", content)
+            add_field(data[name], field, ratio(value), page)
+
+
 def collect():
     with ThreadPoolExecutor(max_workers=10) as pool:
         data = dict(pool.map(fetch_official, URLS.items()))
@@ -265,6 +303,8 @@ def collect():
         ("https://www.skiutah.com/snowreport", ski_utah),
         ("https://www.onthesnow.com/utah/skireport", regional_table),
         ("https://www.onthesnow.com/new-england/skireport", regional_table),
+        ("https://skivermont.com/conditions", ski_vermont),
+        ("https://www.skinh.com/conditions", ski_new_hampshire),
     ]
     for page, parser in supplemental:
         try:
@@ -295,6 +335,8 @@ def collect():
         except (requests.RequestException, ValueError) as error:
             print(f"{name} supplemental resort page: {error}")
 
+    if data["Gunstock"].get("opening_status"):
+        data["Gunstock"].pop("projected_opening", None)
     checked = datetime.now(timezone.utc).isoformat()
     for name, report in data.items():
         report["checked"] = checked
