@@ -1,0 +1,219 @@
+{
+  "generatedAt": "2026-12-05T11:52:15.128Z",
+  "checkedAt": "2026-12-05T11:52:15.128Z",
+  "sources": {
+    "medium": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html",
+    "extended": "https://www.cpc.ncep.noaa.gov/products/predictions/WK34/"
+  },
+  "periods": [
+    {
+      "name": "Days 6–10",
+      "start": 5,
+      "end": 10,
+      "source": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html",
+      "utah": {
+        "temperature": "The temperature outlook across the CONUS is based on the automated and consolidated temperature tools and favors above-normal temperatures from the Pacific Northwest eastward across the Northern Intermountain region, Northern Rockies, Northern and Central Plains, eastern sections of the Southern Plains, the Mississippi Valley, and continuing from there to the Atlantic Coast.",
+        "precipitation": "This enhanced westerly surface flow favors increased chances of above-normal precipitation over the Northwest (as the moisture gets wrung out upon crossing the coastal ranges, Cascades, and Northern Rockies), and increased chances of below-normal precipitation (partly due to downslope winds off the Northern Rockies) from the Northern High Plains eastward across the Upper Mississippi Valley and Upper Great Lakes region."
+      },
+      "ne": {
+        "temperature": "The greatest chances for above-normal temperatures (>80%) extends from North Dakota eastward across much of the Upper Mississippi Valley and Upper Great Lakes region.",
+        "precipitation": "Across the southern CONUS, there are increased odds of wetter-than-normal conditions - from the Southern Rockies and Southern Plains eastward across the Gulf Coast and Southeast Coast states, with marginally enhanced odds of above-normal precipitation extending a bit to the north of those areas, including the Tennessee Valley, most of the Upper Mid-Atlantic region, and Northeast."
+      },
+      "stale": true
+    },
+    {
+      "name": "Days 8–14",
+      "start": 7,
+      "end": 14,
+      "source": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html",
+      "utah": {
+        "temperature": "Slight adjustments include the reduction in probabilities of favored above-normal temperatures over the central and eastern Gulf Coast states and Southeast, as a mid-level trough advances (in the weekly mean) from the Southwest into the south-central CONUS, and negative height anomalies begin to work their way into this region.",
+        "precipitation": "The largest change in the week-2 precipitation outlook over the CONUS relative to the 6-10 day period is the expected rapid disappearance of the below-normal precipitation area favored from the northern half of the Great Plains eastward to the eastern Great Lakes region."
+      },
+      "ne": {
+        "temperature": "Over the Northeast, the probabilities favoring above-normal temperatures are slightly increased as the anomalous warmth over the Upper Mississippi Valley and Great Lakes region shifts eastward with time.",
+        "precipitation": "The largest change in the week-2 precipitation outlook over the CONUS relative to the 6-10 day period is the expected rapid disappearance of the below-normal precipitation area favored from the northern half of the Great Plains eastward to the eastern Great Lakes region."
+      },
+      "stale": true
+    },
+    {
+      "name": "Weeks 3–4",
+      "start": 14,
+      "end": 28,
+      "source": "https://www.cpc.ncep.noaa.gov/products/predictions/WK34/",
+      "utah": {
+        "temperature": "The Temperature Outlook for Weeks 3-4 indicates enhanced probabilities of warmer-than-normal temperatures along the West Coast of CONUS, and extending across the northern tier of CONUS, with maximum probabilities exceeding 70% over New England.",
+        "precipitation": "Enhanced probabilities of above-normal precipitation is forecast over the Southwest, and for most of the southern and eastern tier of CONUS, with the highest probabilities over Florida and the coastal regions of Georgia and South Carolina."
+      },
+      "ne": {
+        "temperature": "The Temperature Outlook for Weeks 3-4 indicates enhanced probabilities of warmer-than-normal temperatures along the West Coast of CONUS, and extending across the northern tier of CONUS, with maximum probabilities exceeding 70% over New England.",
+        "precipitation": "Enhanced probabilities of above-normal precipitation is forecast over the Southwest, and for most of the southern and eastern tier of CONUS, with the highest probabilities over Florida and the coastal regions of Georgia and South Carolina."
+      }
+    }
+  ],
+  "guidance": {
+    "utah": [
+      {
+        "period": "Days 6–10",
+        "models": [
+          {
+            "name": "GEFS",
+            "values": {
+              "temp": 21.3,
+              "precip": 0.86
+            }
+          },
+          {
+            "name": "ECMWF ENS",
+            "values": {
+              "temp": 20.7,
+              "precip": 0.4
+            }
+          },
+          {
+            "name": "GEM ENS",
+            "values": {
+              "temp": 21.5,
+              "precip": 0.57
+            }
+          }
+        ]
+      },
+      {
+        "period": "Days 8–14",
+        "models": [
+          {
+            "name": "GEFS",
+            "values": {
+              "temp": 20.3,
+              "precip": 0.89
+            }
+          },
+          {
+            "name": "ECMWF ENS",
+            "values": {
+              "temp": 20.9,
+              "precip": 0.38
+            }
+          },
+          {
+            "name": "GEM ENS",
+            "values": {
+              "temp": 21.6,
+              "precip": 0.73
+            }
+          }
+        ]
+      },
+      {
+        "period": "Weeks 3–4",
+        "models": [
+          {
+            "name": "GEFS",
+            "values": {
+              "temp": 21.3,
+              "precip": 1.86
+            }
+          },
+          {
+            "name": "ECMWF ENS",
+            "values": null
+          },
+          {
+            "name": "GEM ENS",
+            "values": {
+              "temp": 21.4,
+              "precip": 2.13
+            }
+          }
+        ]
+      }
+    ],
+    "ne": [
+      {
+        "period": "Days 6–10",
+        "models": [
+          {
+            "name": "GEFS",
+            "values": {
+              "temp": 43.2,
+              "precip": 1.01
+            }
+          },
+          {
+            "name": "ECMWF ENS",
+            "values": {
+              "temp": 40.5,
+              "precip": 0.96
+            }
+          },
+          {
+            "name": "GEM ENS",
+            "values": {
+              "temp": 40,
+              "precip": 1.39
+            }
+          }
+        ]
+      },
+      {
+        "period": "Days 8–14",
+        "models": [
+          {
+            "name": "GEFS",
+            "values": {
+              "temp": 43.1,
+              "precip": 1.69
+            }
+          },
+          {
+            "name": "ECMWF ENS",
+            "values": {
+              "temp": 39.4,
+              "precip": 1.43
+            }
+          },
+          {
+            "name": "GEM ENS",
+            "values": {
+              "temp": 37.7,
+              "precip": 2.09
+            }
+          }
+        ]
+      },
+      {
+        "period": "Weeks 3–4",
+        "models": [
+          {
+            "name": "GEFS",
+            "values": {
+              "temp": 37.4,
+              "precip": 2.55
+            }
+          },
+          {
+            "name": "ECMWF ENS",
+            "values": null
+          },
+          {
+            "name": "GEM ENS",
+            "values": {
+              "temp": 34.7,
+              "precip": 2.91
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "modelNote": null,
+  "warnings": [
+    "Days 6–10 CPC text (showing previous)",
+    "Days 8–14 CPC text (showing previous)"
+  ],
+  "places": {
+    "utah": "Park City, UT",
+    "ne": "Boston, MA"
+  }
+}

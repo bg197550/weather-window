@@ -1,0 +1,327 @@
+{
+  "Deer Valley": {
+    "url": "https://www.deervalley.com/explore-the-mountain/mountain-report",
+    "official_status": "unparsed",
+    "lifts": "3 / 32",
+    "trails": "4 / 209",
+    "snow": "7\"",
+    "season": "43\"",
+    "updates": [],
+    "sources": {
+      "snow": "https://www.skiutah.com/snowreport",
+      "season": "https://www.skiutah.com/members/deer-valley/snowreport",
+      "lifts": "https://www.onthesnow.com/utah/skireport",
+      "trails": "https://www.onthesnow.com/utah/skireport"
+    },
+    "snow_period": "24h",
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "ok"
+  },
+  "Park City": {
+    "url": "https://www.parkcitymountain.com/the-mountain/mountain-conditions/weather-report.aspx",
+    "official_status": "unparsed",
+    "lifts": "7 / 41",
+    "trails": "6 / 349",
+    "snow": "8\"",
+    "season": "63\"",
+    "updates": [],
+    "sources": {
+      "snow": "https://www.skiutah.com/snowreport",
+      "season": "https://www.skiutah.com/members/park-city-mountain/snowreport",
+      "lifts": "https://www.onthesnow.com/utah/skireport",
+      "trails": "https://www.onthesnow.com/utah/skireport"
+    },
+    "snow_period": "24h",
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "ok"
+  },
+  "Alta": {
+    "url": "https://www.alta.com/weather",
+    "official_status": "ok",
+    "lifts": "5 / 8",
+    "trails": "83 / 118",
+    "snow": "11.0\"",
+    "season": "90.0\"",
+    "updates": [],
+    "sources": {
+      "lifts": "https://www.onthesnow.com/utah/skireport",
+      "trails": "https://www.onthesnow.com/utah/skireport"
+    },
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "ok"
+  },
+  "Snowbird": {
+    "url": "https://www.snowbird.com/the-mountain/mountain-report/current-conditions-weather/",
+    "official_status": "ok",
+    "lifts": "5 / 14",
+    "trails": "52 / 149",
+    "snow": "13\"",
+    "season": "102\"",
+    "updates": [],
+    "sources": {
+      "snow": "https://api.snowbird.com/api/v1/dor/agent-friendly/snow-reports",
+      "season": "https://api.snowbird.com/api/v1/dor/agent-friendly/snow-reports",
+      "lifts": "https://www.onthesnow.com/utah/skireport",
+      "trails": "https://www.onthesnow.com/utah/skireport"
+    },
+    "snow_period": "24h",
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "ok"
+  },
+  "Solitude": {
+    "url": "https://www.solitudemountain.com/mountain-and-village/conditions-and-maps",
+    "official_status": "unparsed",
+    "lifts": "4 / 8",
+    "trails": "15 / 82",
+    "snow": "11\"",
+    "season": "80\"",
+    "updates": [],
+    "sources": {
+      "snow": "https://www.skiutah.com/snowreport",
+      "season": "https://www.skiutah.com/members/solitude/snowreport",
+      "lifts": "https://www.onthesnow.com/utah/skireport",
+      "trails": "https://www.onthesnow.com/utah/skireport"
+    },
+    "snow_period": "24h",
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "ok"
+  },
+  "Brighton": {
+    "url": "https://www.brightonresort.com/conditions",
+    "official_status": "unparsed",
+    "lifts": "6 / 9",
+    "trails": "33 / 67",
+    "snow": "16\"",
+    "season": "108\"",
+    "updates": [],
+    "sources": {
+      "snow": "https://www.skiutah.com/snowreport",
+      "season": "https://www.skiutah.com/members/brighton/snowreport",
+      "lifts": "https://www.onthesnow.com/utah/skireport",
+      "trails": "https://www.onthesnow.com/utah/skireport"
+    },
+    "snow_period": "24h",
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "ok"
+  },
+  "Snowbasin": {
+    "url": "https://www.snowbasin.com/the-mountain/mountain-report",
+    "official_status": "ok",
+    "lifts": "5 / 13",
+    "trails": "23 / 115",
+    "snow": "18\"",
+    "season": "51\"",
+    "updates": [],
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "ok"
+  },
+  "Sundance": {
+    "url": "https://www.sundanceresort.com/mountain-report/",
+    "official_status": "ok",
+    "lifts": "4 / 10",
+    "trails": "2 / 85",
+    "snow": "9\"",
+    "season": "23\"",
+    "updates": [
+      {
+        "text": "Yesterday was just the beginning, and fresh snow makes today even better! Take a break at Mountain Camp Cafe and try their new Baked Ziti. Winter is here. Come play!",
+        "url": "https://www.sundanceresort.com/mountain-report/"
+      }
+    ],
+    "sources": {
+      "season": "https://www.skiutah.com/members/sundance/snowreport"
+    },
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "ok"
+  },
+  "Killington": {
+    "url": "https://killington.com/mountain-report",
+    "official_status": "ok",
+    "lifts": "5 / 19",
+    "trails": "17 / 155",
+    "snow": "0\"",
+    "season": "10\"",
+    "updates": [
+      {
+        "text": "Conditions Update: We're Open Top to Bottom With More Terrain on the Way!",
+        "url": "https://www.youtube.com/watch?v=zOZlDvFLgZs"
+      },
+      {
+        "text": "Snowmaking operations are temporarily on pause due to warmer temperatures, but we're hoping to take advantage of a short window tonight into Sunday. Snowmaking will return to Upper Double Dipper, Full House, Caper, and sections of Great Northern that have yet to open as we look to expand our terrain offering. We're also aiming to resurface Upper Mouse Run and Middle Great Northern to ensure we've got base depths to last.",
+        "url": "https://killington.com/mountain-report"
+      },
+      {
+        "text": "Current Lift Operations:K-1 Gondola, North Ridge Quad, Snowdon Quad, and Progression Carpet I are open daily.",
+        "url": "https://killington.com/mountain-report"
+      }
+    ],
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "ok"
+  },
+  "Stratton": {
+    "url": "https://www.stratton.com/the-mountain/mountain-report",
+    "official_status": "unparsed",
+    "lifts": "3 / 14",
+    "trails": "11 / 99",
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "sources": {
+      "lifts": "https://www.onthesnow.com/new-england/skireport",
+      "trails": "https://www.onthesnow.com/new-england/skireport"
+    },
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "ok"
+  },
+  "Stowe": {
+    "url": "https://www.stowe.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx",
+    "official_status": "ok",
+    "lifts": "4 / 12",
+    "trails": "8 / 126",
+    "snow": null,
+    "season": "14\"",
+    "updates": [],
+    "sources": {
+      "lifts": "https://www.onthesnow.com/new-england/skireport",
+      "trails": "https://www.onthesnow.com/new-england/skireport"
+    },
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "ok"
+  },
+  "Jay Peak": {
+    "url": "https://jaypeakresort.com/skiing-riding/snow-report-maps/snow-report",
+    "official_status": "unparsed",
+    "lifts": "1 / 9",
+    "trails": "5 / 82",
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "sources": {
+      "lifts": "https://www.onthesnow.com/new-england/skireport",
+      "trails": "https://www.onthesnow.com/new-england/skireport"
+    },
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "ok"
+  },
+  "Bromley": {
+    "url": "https://bromley.com/snow-report",
+    "official_status": "ok",
+    "lifts": "0 / 8",
+    "trails": "0 / 48",
+    "snow": null,
+    "season": "4\"",
+    "updates": [],
+    "projected_opening": {
+      "date": "Dec 11",
+      "url": "https://www.onthesnow.com/new-england/skireport"
+    },
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "ok"
+  },
+  "Gunstock": {
+    "url": "https://www.gunstock.com/winter/snow-report/",
+    "official_status": "unavailable",
+    "opening_status": {
+      "text": "Opening soon",
+      "url": "https://www.skinh.com/conditions"
+    },
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "unavailable"
+  },
+  "Loon": {
+    "url": "https://www.loonmtn.com/mountain-report",
+    "official_status": "unparsed",
+    "lifts": "3 / 14",
+    "trails": "13 / 73",
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "sources": {
+      "lifts": "https://www.onthesnow.com/new-england/skireport",
+      "trails": "https://www.onthesnow.com/new-england/skireport"
+    },
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "ok"
+  },
+  "Sunday River": {
+    "url": "https://www.sundayriver.com/mountain-report",
+    "official_status": "unparsed",
+    "lifts": "1 / 19",
+    "trails": "6 / 140",
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "sources": {
+      "lifts": "https://www.onthesnow.com/new-england/skireport",
+      "trails": "https://www.onthesnow.com/new-england/skireport"
+    },
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "ok"
+  },
+  "Sugarloaf": {
+    "url": "https://www.sugarloaf.com/mountain-report",
+    "official_status": "unparsed",
+    "lifts": "3 / 15",
+    "trails": "3 / 176",
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "sources": {
+      "lifts": "https://www.onthesnow.com/new-england/skireport",
+      "trails": "https://www.onthesnow.com/new-england/skireport"
+    },
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "ok"
+  },
+  "Wachusett": {
+    "url": "https://www.wachusett.com/the-mountain/your-visit/snow-report/",
+    "official_status": "ok",
+    "lifts": "0 / 8",
+    "trails": "0 / 27",
+    "snow": "0\"",
+    "season": null,
+    "updates": [
+      {
+        "text": "Snowmaking101, Episode 1",
+        "url": "https://www.youtube.com/watch?v=FDgW-AjNBY8"
+      }
+    ],
+    "sources": {
+      "lifts": "https://axiom-api.wachusett.com/api/SnowReport/Status",
+      "trails": "https://axiom-api.wachusett.com/api/SnowReport/Status",
+      "snow": "https://axiom-api.wachusett.com/api/SnowReport/Status"
+    },
+    "snow_period": "24h",
+    "projected_opening": {
+      "date": "Dec 11",
+      "url": "https://www.onthesnow.com/new-england/skireport"
+    },
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "ok"
+  },
+  "Ski Sundown": {
+    "url": "https://skisundown.com/the-mountain/mountain-information/conditions-report/",
+    "official_status": "unavailable",
+    "projected_opening": {
+      "date": "Dec 18",
+      "url": "https://www.onthesnow.com/connecticut/ski-sundown/skireport"
+    },
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "unavailable"
+  },
+  "Mohawk Mountain": {
+    "url": "https://www.mohawkmtn.com/",
+    "official_status": "ok",
+    "lifts": "0 / 8",
+    "trails": "0 / 27",
+    "snow": null,
+    "season": null,
+    "updates": [],
+    "projected_opening": {
+      "date": "Dec 18",
+      "url": "https://www.onthesnow.com/new-england/skireport"
+    },
+    "checked": "2026-12-05T14:21:04.059245+00:00",
+    "status": "ok"
+  }
+}
