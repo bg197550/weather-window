@@ -931,7 +931,7 @@ function summaryCard(storms, data, section) {
     const k = n.keys[0];
     items.push(`<b>NWS forecasters:</b> “${escapeHTML(k.length > 180 ? k.slice(0, 175).replace(/\s\S*$/, "") + "…" : k)}”`);
   }
-  const pat = patternLine();
+  const pat = patternLine(section);
   if (pat) items.push(`<b>Pattern:</b> ${pat}`);
   const link = `<button type="button" class="linkish" data-view="afd">NWS forecast discussion ›</button>`;
   return `<article class="card afd-card ins-summary"><div class="ins-head"><h3>The short version</h3>${link}</div><ul>${items
@@ -940,7 +940,7 @@ function summaryCard(storms, data, section) {
 }
 /* The pattern in one line ("Wed: warming (~10°F warmer) → Fri: cold front (~15°F colder)."), shared by the
    short version and the story's "Beyond the snow". */
-function patternLine() {
+function patternLine(section) {
   const ev = insEvents
     .filter((e) => e.t > Date.now() - 6 * H && e.kind !== "trough")
     .sort((a, b) => a.t - b.t)
@@ -1018,7 +1018,7 @@ function impactsLines(data, section) {
     const fog = (body.match(/[^.!?]+[.!?]+/g) || []).map((x) => x.trim()).find((x) => /\b(fog|stratus|inversion)\b/i.test(x) && x.length < 260);
     if (fog) out.push(`NWS on fog and low clouds: “${fog}”`);
   }
-  const pat = patternLine();
+  const pat = patternLine(section);
   if (pat) out.push(`Pattern: ${pat}`);
   return out;
 }
