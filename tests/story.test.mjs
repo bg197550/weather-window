@@ -286,7 +286,7 @@ test("Climate Prediction Center reasoning for the region, in plain words", () =>
   assert.equal(l.length, 2);
   assert.equal(l[0].label, "6–10 days (Dec 13–17)");
   assert.match(l[0].text, /features broad troughing over the Bering Sea and North Pacific, ridging \(higher-than-normal pressure aloft\) over the West Coast/);
-  assert.match(l[0].text, /Ridging \(higher-than-normal pressure aloft\) over the California coast/);
+  assert.match(l[0].text, /Ridging \(higher-than-normal pressure aloft\) over the California coast is likely to focus/);
   assert.doesNotMatch(l[0].text, /Alaska|CONUS/);
   assert.equal(l[1].label, "8–14 days (Dec 15–21)");
   assert.match(l[1].text, /^Ridging is forecast to strengthen over the West Coast in week 2/);

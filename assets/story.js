@@ -823,6 +823,7 @@ const ForecastStory = (() => {
   const plain = (x) =>
     JARGON.reduce((t, [re, r]) => t.replace(re, r), x)
       .replace(/\bUS\b/g, "U.S.")
+      .replace(/((?:ridging|troughing) \([^)]*\)[^.,;]*?) are\b/gi, "$1 is")
       .replace(/\s+/g, " ")
       .trim()
       .replace(/^[a-z]/, (ch) => ch.toUpperCase());
