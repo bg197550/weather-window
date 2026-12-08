@@ -765,7 +765,8 @@ const ForecastStory = (() => {
     p.push(`Here, ${ms.map((m) => `${m.name} ${sn(m.liq) < 1 ? "under 1″" : `about ${sn(m.liq)}″`}`).join(", ")} (${water(dry.liq)}–${water(wet.liq)} of water).`);
     if (topsDiffer || tops.size > 1) {
       const groups = [...tops.entries()].sort((a, b) => b[1].length - a[1].length);
-      if (groups.length > 1) p.push(`${groups.map(([where, names]) => `${names.join(" and ")} ${names.length > 1 ? "center" : "centers"} the heaviest on ${where}`).join("; ")}.`);
+      if (groups.length >= 3) p.push(`They scatter the heaviest snow: ${groups.map(([where, names]) => `${names.join(" and ")} on ${where}`).join(", ")}, so where the band sets up is still unsettled.`);
+      else if (groups.length > 1) p.push(`${groups.map(([where, names]) => `${names.join(" and ")} ${names.length > 1 ? "center" : "centers"} the heaviest on ${where}`).join("; ")}.`);
     }
     if (spreadWide || topsDiffer) {
       const why = [];
@@ -776,6 +777,9 @@ const ForecastStory = (() => {
       else if (spreadWide && dz <= -40) why.push(`${b.name} digs the trough deeper but sends its moisture elsewhere`);
       const dLat = fin(a.cLat) && fin(b.cLat) ? b.cLat - a.cLat : 0;
       if (Math.abs(dLat) >= 0.6) why.push(`${b.name} tracks the storm's core farther ${dLat > 0 ? "north" : "south"}${b.top ? ` (heaviest on ${b.top})` : ""}`);
+      const zs = ms.map((m) => m.zMin).filter(fin);
+      if (!why.length && zs.length >= 3 && Math.max(...zs) - Math.min(...zs) <= 30)
+        why.push("every model has the upper-level trough at about the same strength, so the difference is where its band of snow sets up rather than how strong the storm is");
       if (why.length) p.push(`Why: ${why.join(", while ")}.`);
     }
     if (hr) {
@@ -811,19 +815,24 @@ const ForecastStory = (() => {
     [/\bpositive (?:500-hPa |mid-level |upper-level )?height anomalies\b/gi, "ridging (higher-than-normal pressure aloft)"],
     [/\bnegative (?:500-hPa |mid-level |upper-level )?height anomalies\b/gi, "troughing (lower-than-normal pressure aloft)"],
     [/\b500-hPa\b/g, "upper-level"],
-    [/\bCONUS\b/g, "U.S."],
+    [/\bCONUS\b/g, "US"],
     [/\benhanced baroclinicity\b/gi, "strong temperature contrasts"],
     [/\bbaroclinicity\b/gi, "temperature contrast"],
     [/\bmanual height blend\b/gi, "forecast blend"],
   ];
-  const plain = (x) => JARGON.reduce((t, [re, r]) => t.replace(re, r), x).replace(/\s+/g, " ").trim();
+  const plain = (x) => JARGON.reduce((t, [re, r]) => t.replace(re, r), x).replace(/\bUS\b/g, "U.S.").replace(/\s+/g, " ").trim();
   const REGION_WORDS = {
-    utah: /Great Basin|Intermountain|Rockies|Rocky Mountains|Four Corners|Utah|Wasatch|Southwest|southwestern (?:CONUS|U\.S\.)|West Coast|western (?:CONUS|U\.S\.)|\bthe West\b|California/i,
-    ne: /Northeast|New England|Eastern Seaboard|East Coast|eastern (?:CONUS|U\.S\.)|Mid-Atlantic|Great Lakes|Maritimes|\bthe East\b/i,
+    utah: /Great Basin|Intermountain|Rockies|Rocky Mountains|Four Corners|Utah|Wasatch|Southwest|southwestern (?:CONUS|US)|West Coast|western (?:CONUS|US)|\bthe West\b|California/i,
+    ne: /Northeast|New England|Eastern Seaboard|East Coast|eastern (?:CONUS|US)|Mid-Atlantic|Great Lakes|Maritimes|\bthe East\b/i,
   };
   /* The Climate Prediction Center's 6–10 and 8–14 day reasoning for this region, in plain words. */
   function outlookLines(mrd, section = "utah") {
-    const txt = String(mrd || "").replace(/\r/g, "").replace(/\n(?!\n)/g, " ").replace(/ +/g, " ");
+    const txt = String(mrd || "")
+      .replace(/\r/g, "")
+      .replace(/\n(?!\n)/g, " ")
+      .replace(/ +/g, " ")
+      .replace(/\bContiguous U\.S\. \(CONUS\)/g, "CONUS")
+      .replace(/\bU\.S\./g, "US");
     const words = REGION_WORDS[section] || REGION_WORDS.utah;
     const out = [];
     for (const [label, re] of [
@@ -859,7 +868,17 @@ const ForecastStory = (() => {
     if (!pattern) return [];
     const out = [];
     const words = REGIME[pattern.section] || REGIME.utah;
-    const rg = (pattern.regimes || []).filter((r) => words[r.cls]);
+    let rg = (pattern.regimes || []).filter((r) => words[r.cls]).map((r) => ({ ...r }));
+    // A one-day blip between two longer stretches is noise in the pattern: fold it into the day before.
+    for (let i = 1; i < rg.length; i++) {
+      if (rg[i].toMs - rg[i].fromMs < 12 * H && i < rg.length - 1) {
+        rg[i - 1].toMs = rg[i].toMs;
+        rg.splice(i, 1);
+        if (rg[i] && rg[i - 1].cls === rg[i].cls) (rg[i - 1].toMs = rg[i].toMs), rg.splice(i, 1);
+        i--;
+      }
+    }
+    rg = rg.slice(0, 4);
     if (rg.length) {
       const nm = (ms) => (c.dayName(ms).includes(",") ? c.dateName(ms) : c.local(ms).weekday.slice(0, 3));
       const parts = rg.map((r, i) => {

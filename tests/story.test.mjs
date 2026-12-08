@@ -331,3 +331,29 @@ test("recent snow: no recap when no site gained an inch of depth", () => {
   const real = { stations: [{ triplet: "814:UT:SNTL", name: "Thaynes", hourly: hourly(0.6, 7) }, { triplet: "684:UT:SNTL", name: "Snyderville", hourly: hourly(0.4, 4) }] };
   assert.ok(Story.recap(real, { now }));
 });
+test("scattered models: says the band placement is unsettled and why", () => {
+  const scattered = {
+    ...TRACK,
+    models: [
+      { name: "ECMWF", liq: 0.19, top: "the Tetons", cLat: 42.5, cLon: -111, zMin: 5444 },
+      { name: "GFS", liq: 0.15, top: "the Uintas", cLat: 41.6, cLon: -111.2, zMin: 5423 },
+      { name: "GEM", liq: 0.08, top: "the Cottonwoods", cLat: 41.0, cLon: -111.5, zMin: 5429 },
+      { name: "ICON", liq: 0.37, top: "far northern Utah", cLat: 41.5, cLon: -111.6, zMin: 5433 },
+    ],
+    hrrr: null,
+  };
+  const m = Story.trackNotes(scattered, { ratio: 16 }).find((x) => x.label === "Models").text;
+  assert.match(m, /They scatter the heaviest snow: ECMWF on the Tetons, GFS on the Uintas, GEM on the Cottonwoods, ICON on far northern Utah, so where the band sets up is still unsettled\./);
+  assert.match(m, /Why: every model has the upper-level trough at about the same strength/);
+});
+test("CPC text keeps U.S. intact and a one-day blip folds into the pattern", () => {
+  const l = Story.outlookLines(MRD, "utah");
+  assert.match(l[0].text, /another trough over the central U\.S\. and moderate/);
+  const o = outlook();
+  const t0 = Date.parse(o.built), D = 86400e3;
+  const big = Story.bigPicture(
+    { section: "utah", regimes: [{ cls: "ridge", fromMs: t0, toMs: t0 + 3 * D }, { cls: "nw", fromMs: t0 + 4 * D, toMs: t0 + 4 * D }, { cls: "ridge", fromMs: t0 + 5 * D, toMs: t0 + 9 * D }] },
+    { dayName: () => "Fri", dateName: () => "Fri", local: () => ({ weekday: "Friday" }) },
+  );
+  assert.equal((big[0].text.match(/high pressure overhead/g) || []).length, 1);
+});
