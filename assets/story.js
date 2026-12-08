@@ -731,7 +731,10 @@ const ForecastStory = (() => {
     const dy = c.lat - t.home.lat,
       dx = (c.lon - t.home.lon) * Math.cos((t.home.lat * Math.PI) / 180);
     const off = Math.hypot(dx, dy);
-    const dir = DIRS[Math.round(((Math.atan2(dx, dy) * 180) / Math.PI + 360) / 45) % 8];
+    // Direction to the heaviest point itself, which matches the place named (the weighted core can sit between).
+    const tx = (top.lon - t.home.lon) * Math.cos((t.home.lat * Math.PI) / 180),
+      ty = top.lat - t.home.lat;
+    const dir = DIRS[Math.round(((Math.atan2(tx, ty) * 180) / Math.PI + 360) / 45) % 8];
     const share = homeR.liq / top.liq;
     // Worth a line when the storm is sizable or its core misses us.
     const second = regs[1] && regs[1].liq >= 0.85 * top.liq && regs[1] !== homeR ? ` and ${regs[1].name}` : "";

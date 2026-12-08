@@ -63,6 +63,8 @@ test("storm track: heaviest point per model, core position, trough depth and HRR
   assert.equal(m.GFS.top, "the Cottonwoods");
   assert.ok(m.ECMWF.cLat > m.GFS.cLat);
   assert.equal(m.ECMWF.zMin - m.GFS.zMin, 80);
+  // Each model's amount here comes from the nearest transect point (the Park City side).
+  assert.ok(Math.abs(m.GFS.liq - 0.24) < 1e-9 && Math.abs(m.ECMWF.liq - 0.12) < 1e-9);
   assert.ok(tr.hrrr && tr.hrrr.cover > 0.7 && tr.hrrr.cover < 0.9);
   assert.equal(tr.regions.length, 10);
 });

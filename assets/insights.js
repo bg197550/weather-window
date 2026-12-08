@@ -226,7 +226,8 @@ function stormTrack(reg, home, a, b) {
       z = near?.hourly?.[`geopotential_height_500hPa_${id}`] || [];
     let zMin = null;
     for (let i = 0; i < t.length; i++) if (t[i] >= a - 6 * H && t[i] < b + 6 * H && zMeters(z[i]) != null) zMin = zMin == null ? zMeters(z[i]) : Math.min(zMin, zMeters(z[i]));
-    return { name: nm, top: max >= 0.1 ? top.name : null, cLat: core.reduce((x, r, i) => x + r.lat * w[i], 0) / W, cLon: core.reduce((x, r, i) => x + r.lon * w[i], 0) / W, zMin };
+    const mine = regions[reg.track.indexOf(near)]?.byModel?.[nm];
+    return { name: nm, liq: Number.isFinite(mine) ? mine : null, top: max >= 0.1 ? top.name : null, cLat: core.reduce((x, r, i) => x + r.lat * w[i], 0) / W, cLon: core.reduce((x, r, i) => x + r.lon * w[i], 0) / W, zMin };
   }).filter(Boolean);
   const hr = tot(near, "ncep_hrrr_conus");
   const hrrr = hr && hr.n >= 3 ? { liq: hr.s, cover: hr.n / Math.max(1, hours), throughMs: hr.last } : null;
@@ -987,7 +988,7 @@ function stormStory(x, data, section) {
   if (!ne) {
     if (d == null) from = "";
     else if (d >= 290 || d < 20) from = "dropping in from the Gulf of Alaska and the Pacific Northwest";
-    else if (d >= 245) from = "coming straight in off the Pacific";
+    else if (d >= 245) from = "on a straight west-to-east track";
     else if (d >= 195) from = "coming up from the southwest, off California";
     else from = "coming up from the south, out of Baja and Arizona";
     if (water != null && water >= 18 && d != null && d >= 195 && d < 270) moisture = "a long plume of subtropical Pacific moisture — a wet one";
