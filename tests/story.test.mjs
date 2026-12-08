@@ -358,3 +358,14 @@ test("CPC text keeps U.S. intact and a one-day blip folds into the pattern", () 
   );
   assert.equal((big[0].text.match(/high pressure overhead/g) || []).length, 1);
 });
+test("overlapping storm windows read as one storm in the summary", () => {
+  const o = outlook();
+  const t0 = Date.parse(o.built), H = 3600e3;
+  const kinds = [
+    { start: t0 + 72 * H, end: t0 + 84 * H, win: [t0 + 66 * H, t0 + 90 * H] },
+    { start: t0 + 86 * H, end: t0 + 102 * H, win: [t0 + 80 * H, t0 + 108 * H] },
+  ];
+  const st = Story.build(o, { section: "utah", kinds, now: t0 + 1800e3 });
+  assert.equal(st.short.length, 1);
+  assert.doesNotMatch(st.summary, /After that/);
+});

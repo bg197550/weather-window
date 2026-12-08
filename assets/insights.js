@@ -416,6 +416,18 @@ function findStorms(det) {
   }
   return merged.filter((s) => s.total >= 0.05 && s.end > now).slice(0, 4);
 }
+/* Storms less than 12 hours apart, or overlapping once the NWS timing is applied, are one storm to anyone
+   reading the forecast: join them so the list and the story never show "Friday into Saturday" twice. */
+function joinClose(storms) {
+  const out = [];
+  for (const s of [...storms].sort((a, b) => a.start - b.start)) {
+    const p = out[out.length - 1];
+    if (p && s.start - p.end < 12 * H) {
+      Object.assign(p, { b: Math.max(p.b ?? 0, s.b ?? 0), end: Math.max(p.end, s.end), total: (p.total || 0) + (s.total || 0), merged: p.merged || s.merged || null });
+    } else out.push({ ...s });
+  }
+  return out;
+}
 /* Storm timing from the official NWS grid where it covers (about 7 days), so the storm list and the story
    match the NWS forecast and discussion; the model average only finds the storms and times the later ones.
    Each storm takes the NWS hours with measurable rain or snow (0.005″/h or more) within 12 hours of its model
@@ -1536,7 +1548,7 @@ async function loadInsights(pt, section) {
     const place = (section === "utah" ? utah : ne).find((x) => x.p.some((q) => q[0] === lat && q[1] === lon));
     insKind = place?.searched ? (wasatch ? "utah" : "other") : section;
     insHigh = insKind === "utah" || (elevFt ?? 0) > 4500;
-    const storms = nwsTiming(findStorms(data.det), data.nws?.grid)
+    const storms = joinClose(nwsTiming(findStorms(data.det), data.nws?.grid))
       .map((s) => analyzeStorm(s, data, section, elevFt))
       .filter((x) => (x.liqRange[1] ?? 0) >= 0.03 || x.models.filter((m) => m.liquid >= 0.05).length >= 2);
     if (o)

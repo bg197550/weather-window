@@ -358,7 +358,14 @@ const ForecastStory = (() => {
       base = o.base ?? elev;
     // Storms: the storm list's windows when Insights passes them (so both show the same storms and numbers),
     // otherwise the outlook's own wet stretches.
-    const listed = kinds.filter((k) => k.win).slice(0, 6);
+    // Windows that overlap describe one storm; keep them as one so the summary never names a span twice.
+    const listed = [];
+    for (const k of [...kinds].filter((q) => q.win).sort((a, b) => a.win[0] - b.win[0])) {
+      const p = listed[listed.length - 1];
+      if (p && k.win[0] < p.win[1] - 6 * H) listed[listed.length - 1] = { ...p, end: Math.max(p.end, k.end), win: [p.win[0], Math.max(p.win[1], k.win[1])], track: (k.track?.regions?.length && !p.track) ? k.track : p.track };
+      else listed.push(k);
+    }
+    listed.splice(6);
     const S = (listed.length ? listed.map((k) => ({ k, f: facts(o, k.win[0], k.win[1]) })) : findStorms(o, 8 * 24).slice(0, 3).map((x) => ({ k: null, f: facts(o, c.at(x.a), c.at(x.b)) })))
       .filter((x) => x.f)
       .map(({ k, f }, i) => {

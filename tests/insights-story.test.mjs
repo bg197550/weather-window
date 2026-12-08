@@ -85,3 +85,17 @@ test("pattern regimes: ridge offshore with northwest flow, then a trough, then a
   assert.deepEqual([...new Set(seq.filter((x) => x !== "zonal"))], ["nw", "trough", "ridge"]);
   assert.ok(p.ridgeDays >= 3);
 });
+test("storms under 12 hours apart are joined into one", () => {
+  const s = { Date, Intl, Number, Math, Map, Set, URL, console, window: {}, regionZone: () => "America/Denver" };
+  vm.createContext(s);
+  vm.runInContext(body + "\n;globalThis.__j = joinClose;", s);
+  const t = Date.parse("2026-12-11T18:00:00Z");
+  const j = s.__j([
+    { start: t, end: t + 10 * H, total: 0.2 },
+    { start: t + 18 * H, end: t + 30 * H, total: 0.15 },
+    { start: t + 60 * H, end: t + 70 * H, total: 0.1 },
+  ]);
+  assert.equal(j.length, 2);
+  assert.equal(j[0].end, t + 30 * H);
+  assert.ok(Math.abs(j[0].total - 0.35) < 1e-9);
+});
