@@ -2672,4 +2672,8 @@ p {
 .ins-story h4 { margin: 0 0 6px; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: #9fb1bc; }
 .ins-story p { margin: 0 0 10px; line-height: 1.6; }
 .ins-story .ins-quote { color: #cfe2e8; border-left: 3px solid #3c6475; padding-left: 10px; }
+.ins-story .ins-headline { margin: 4px 0 12px; padding: 10px 12px; border-radius: 10px; background: #13293a; border: 1px solid #3c6475; color: #eef6f9; font-weight: 600; line-height: 1.5; }
+.ins-story .ins-notes { margin: -4px 0 12px; padding-left: 18px; line-height: 1.55; }
+.ins-story .ins-notes li { margin: 0 0 4px; }
+.ins-story .ins-notes b { color: #cfe2e8; }
 .ins-avy { margin: 12px 0 10px; padding: 10px 12px; border: 1px solid #355464; border-left: 4px solid #d4f4ee; border-radius: 8px; background: #0d2633; line-height: 1.55; }

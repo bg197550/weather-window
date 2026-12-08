@@ -209,10 +209,24 @@ function findStorms(det) {
     }
     split.push({ a: from, b: s.b });
   }
-  return split
-    .map((s) => ({ ...s, start: t[s.a], end: t[s.b] + H, total: pr.slice(s.a, s.b + 1).reduce((x, y) => x + (y || 0), 0) }))
-    .filter((s) => s.total >= 0.05 && s.end > now)
-    .slice(0, 4);
+  const found = split.map((s) => ({ ...s, start: t[s.a], end: t[s.b] + H, total: pr.slice(s.a, s.b + 1).reduce((x, y) => x + (y || 0), 0) }));
+  // Merge storms the model average splits but one model keeps going between (0.15″+ of water in a gap of
+  // 36 hours or less): forecasters treat those as one storm, and the story shouldn't call that gap dry.
+  // Otherwise remember the wettest model in the gap so the story can qualify "mostly dry".
+  const models = series(det, "precipitation");
+  const merged = [];
+  for (const s of found) {
+    const prev = merged[merged.length - 1];
+    if (prev && s.start > prev.end) {
+      const gaps = models.map((m) => ({ name: m.name, inches: sumWindow(t, m.values, prev.end, s.start) || 0 })).sort((x, y) => y.inches - x.inches);
+      if ((s.start - prev.end) / H <= 36 && gaps[0]?.inches >= 0.15) {
+        Object.assign(prev, { b: s.b, end: s.end, total: pr.slice(prev.a, s.b + 1).reduce((x, y) => x + (y || 0), 0), merged: gaps[0] });
+        continue;
+      }
+      merged.push({ ...s, gap: gaps[0] || null });
+    } else merged.push({ ...s });
+  }
+  return merged.filter((s) => s.total >= 0.05 && s.end > now).slice(0, 4);
 }
 /* Storm timing from the official NWS grid where it covers (about 7 days), so the storm list and the story
    match the NWS forecast and discussion; the model average only finds the storms and times the later ones.
@@ -822,7 +836,7 @@ function stormStory(x, data, section) {
         ? "Atmospheric rivers carry the most water but run warm: heavy, wet snow up high and rain lower down."
         : kind.includes("cutoff")
           ? "Cutoff lows are cut off from the jet stream, drift slowly and are hard to time, so forecasts often shift."
-          : kind.includes("northwest")
+          : d != null && d >= 290
             ? "Cold northwest storms bring light, dry snow and favor the Cottonwoods; totals depend on how long the northwest flow lasts."
             : d != null && d >= 195 && d < 245
               ? "Southwest storms carry more moisture but run warmer, with higher snow levels until the cold front passes."
@@ -917,7 +931,16 @@ function summaryCard(storms, data, section) {
     const k = n.keys[0];
     items.push(`<b>NWS forecasters:</b> “${escapeHTML(k.length > 180 ? k.slice(0, 175).replace(/\s\S*$/, "") + "…" : k)}”`);
   }
-  // Pattern in one line.
+  const pat = patternLine();
+  if (pat) items.push(`<b>Pattern:</b> ${pat}`);
+  const link = `<button type="button" class="linkish" data-view="afd">NWS forecast discussion ›</button>`;
+  return `<article class="card afd-card ins-summary"><div class="ins-head"><h3>The short version</h3>${link}</div><ul>${items
+    .map((t) => `<li>${t}</li>`)
+    .join("")}</ul>${learn ? `<p class="ins-learn"><b>Good to know:</b> ${escapeHTML(learn)}</p>` : ""}</article>`;
+}
+/* The pattern in one line ("Wed: warming (~10°F warmer) → Fri: cold front (~15°F colder)."), shared by the
+   short version and the story's "Beyond the snow". */
+function patternLine() {
   const ev = insEvents
     .filter((e) => e.t > Date.now() - 6 * H && e.kind !== "trough")
     .sort((a, b) => a.t - b.t)
@@ -934,11 +957,70 @@ function summaryCard(storms, data, section) {
     .slice(0, 3);
   if (insTrend === "colder") ev.push("late next week turns colder and stormier");
   if (insTrend === "warmer") ev.push("late next week turns warmer and drier");
-  if (ev.length) items.push(`<b>Pattern:</b> ${ev.join(" → ")}.`);
-  const link = `<button type="button" class="linkish" data-view="afd">NWS forecast discussion ›</button>`;
-  return `<article class="card afd-card ins-summary"><div class="ins-head"><h3>The short version</h3>${link}</div><ul>${items
-    .map((t) => `<li>${t}</li>`)
-    .join("")}</ul>${learn ? `<p class="ins-learn"><b>Good to know:</b> ${escapeHTML(learn)}</p>` : ""}</article>`;
+  return ev.length ? `${ev.join(" → ")}.` : "";
+}
+/* Weather beyond the snow for the story: temperature swings, the coldest night, wind, and valley fog or
+   inversions when the NWS discussion mentions them. Plain text (the story escapes it). */
+function impactsLines(data, section) {
+  const out = [];
+  const det = data.det;
+  const zone = regionZone(section);
+  const now = Date.now();
+  const dayKey = (ms) => new Date(ms).toLocaleDateString("en-CA", { timeZone: zone });
+  const weekday = (ms) => new Date(ms).toLocaleDateString("en-US", { weekday: "long", timeZone: zone });
+  const hourOf = (ms) => +new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", hour12: false, timeZone: zone }) % 24;
+  if (det?.hourly) {
+    const t = det.hourly.time.map(insT);
+    const temps = series(det, "temperature_2m");
+    const tm = meanSeries(det, "temperature_2m");
+    const days = new Map();
+    t.forEach((ms, i) => {
+      if (ms < now - 3 * H || ms > now + 7 * 24 * H || !Number.isFinite(tm[i])) return;
+      const k = dayKey(ms);
+      const d = days.get(k) || { k, ms, n: 0, hi: -Infinity, lo: Infinity, loMs: ms, idx: [] };
+      d.n++;
+      d.idx.push(i);
+      if (tm[i] > d.hi) d.hi = tm[i];
+      if (tm[i] < d.lo) Object.assign(d, { lo: tm[i], loMs: ms });
+      days.set(k, d);
+    });
+    const full = [...days.values()].filter((d) => d.n >= 20);
+    if (full.length >= 3) {
+      const warm = full.reduce((m, d) => (d.hi > m.hi ? d : m)),
+        cold = full.reduce((m, d) => (d.hi < m.hi ? d : m));
+      if (warm.hi - cold.hi >= 12) {
+        const W = `about ${Math.round(warm.hi)}°F ${weekday(warm.ms)}`,
+          C = `about ${Math.round(cold.hi)}°F ${weekday(cold.ms)}`;
+        out.push(warm.ms < cold.ms ? `Highs climb to ${W}, then drop to ${C}.` : `Highs fall to ${C}, then recover to ${W}.`);
+      }
+      const coldest = full.reduce((m, d) => (d.lo < m.lo ? d : m));
+      const limit = section === "ne" ? 15 : 10;
+      if (coldest.lo <= limit) {
+        const lows = temps.map((m) => Math.min(...coldest.idx.map((i) => m.values[i]).filter(Number.isFinite))).filter(Number.isFinite);
+        const spread = lows.length > 1 ? Math.max(...lows) - Math.min(...lows) : 0;
+        const when = hourOf(coldest.loMs) < 12 ? `${weekday(coldest.loMs)} morning` : `${weekday(coldest.loMs)} night`;
+        out.push(`Coldest night: about ${Math.round(coldest.lo)}°F ${when}${spread >= 8 ? ` (models range ${Math.round(Math.min(...lows))}°F to ${Math.round(Math.max(...lows))}°F)` : ""}.`);
+      }
+    }
+    const wind = meanSeries(det, "wind_speed_10m");
+    let wi = -1;
+    t.forEach((ms, i) => {
+      if (ms >= now && ms <= now + 5 * 24 * H && Number.isFinite(wind[i]) && (wi < 0 || wind[i] > wind[wi])) wi = i;
+    });
+    if (wi >= 0 && wind[wi] >= 20) out.push(`Windiest: ${partOfDay(t[wi], section)}, around ${Math.round(wind[wi])} mph sustained (gusts run higher).`);
+  }
+  const n = afdNotes(data.afd);
+  const body = String(data.afd?.afd?.productText || "")
+    .replace(/\r/g, "")
+    .split(/\n\.AVIATION/i)[0]
+    .replace(/\s+/g, " ");
+  if (n) {
+    const fog = (body.match(/[^.!?]+[.!?]+/g) || []).map((x) => x.trim()).find((x) => /\b(fog|stratus|inversion)\b/i.test(x) && x.length < 260);
+    if (fog) out.push(`NWS on fog and low clouds: “${fog}”`);
+  }
+  const pat = patternLine();
+  if (pat) out.push(`Pattern: ${pat}`);
+  return out;
 }
 
 /* ---------- Wasatch storm cycle (Utah): every storm in the next 10 days, the 10-day total at this
@@ -1284,7 +1366,7 @@ function avyLine(o) {
 function storyCard(o, kinds, data, section, sum, pt) {
   if (!o || typeof ForecastStory === "undefined") return "";
   try {
-    const st = ForecastStory.build(o, { section, sum, kinds, afdQuote: "" }); // NWS key messages have their own card below
+    const st = ForecastStory.build(o, { section, sum, kinds, afdQuote: "", afdText: data.afd?.afd?.productText || "", impacts: data.det?.hourly ? impactsLines(data, section) : [] }); // NWS key messages have their own card below
     const rc = section === "utah" && insSnotel && ForecastStory.recap ? ForecastStory.recap(insSnotel, { slug: o.slug, tz: o.tz }) : null;
     if (section === "utah" && insScore) st.score = ForecastStory.scorecard(insScore);
     if (rc) st.recap = [rc.text, ForecastStory.verify(rc, insPrevFc, data.afd?.afd?.productText), rc.note].filter(Boolean).join(" ");
@@ -1346,7 +1428,15 @@ async function loadInsights(pt, section) {
         }
       }
     updatePatternSignals(data, section);
-    const story = storyCard(o, storms.map((x) => ({ start: x.start, end: x.end, win: o ? stormWindow(x) : null, current: x.current, nwsLiq: x.nws?.liquid?.inches, ...stormStory(x, data, section) })), data, section, sum, pt);
+    const trendOf = (x) => ({ before: prevTotal(data.prev, x.current ? Date.now() : x.start - 6 * H, x.end + 6 * H), now: mean(x.models.map((m) => m.liquid)) });
+    const story = storyCard(
+      o,
+      storms.map((x) => ({ start: x.start, end: x.end, win: o ? stormWindow(x) : null, current: x.current, nwsLiq: x.nws?.liquid?.inches, merged: x.merged || null, gap: x.gap || null, trend: trendOf(x), ...stormStory(x, data, section) })),
+      data,
+      section,
+      sum,
+      pt,
+    );
     html += story;
     if (storms.length) {
       const which = place && !place.searched ? `${place.name}${place.p.length > 1 ? ` ${pt.p[2]?.split(" · ")[0]?.toLowerCase() || ""}` : ""}` : "";

@@ -56,4 +56,11 @@ The app bar (Weather / Surf / Snow and Ask AI) comes from the shared `suite.css`
 - Model comparison aligns model guidance by date, retains missing-data gaps, uses consistent GFS / ECMWF / GEM colors, adds snowfall comparison in Utah, and shows selected-day ranges and data retrieval context. Retrieval time is not a model run timestamp.
 - Mountain profile aligns mid/peak periods, retains wind-range maxima and unavailable values, and shows grid elevations, forecast issue times, selected-period freezing context, and the lowest snow level during snowfall in the next 72 hours when provided.
 - Webcam directories group resorts by area and support search and feed-type filters without reloading feeds. A resort player is unverified until playback can be observed; HLS video is labeled playing only on a playback event. Still-image labels report load time, not camera capture time, and recover after a successful reload.
+## Forecast story (Insights)
+
+- A headline states the stakes when the outcome is wide open (the NWS discussion describes a much snowier scenario than the models at this point, or a meaningful share of ensemble runs reach a higher threshold) or the storm is big.
+- Each storm lists scenarios from every ensemble run (low / most likely / high, and how many runs reach 1, 3, 6 or 12″), a confidence rating, the trend since yesterday's model runs, and — from the NWS Area Forecast Discussion — the forecasters' scenario sentences, the sentence on what decides the outcome, and a heads-up when their amounts are well above the models here.
+- "Beyond the snow" adds temperature swings, the coldest night (with model spread), the windiest period, valley fog or low clouds when the NWS mentions them, and the pattern line.
+- Storms the model average splits but one model keeps wet in between (0.15″+ of water in 36 hours or less) are treated as one storm; a gap a model shows some precipitation in is never called simply dry.
+
 - Run regression checks with `node --test tests/*.test.mjs`.

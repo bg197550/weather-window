@@ -86,3 +86,120 @@ test("rain storms use the NWS water total the storm list passes", () => {
   assert.match(st.short[0].text, /About 1\.7″ of rain in the NWS forecast\./);
   assert.match(st.short[1].text, /About 1\.25″ of rain\./); // no NWS figure: outlook water
 });
+
+/* A Salt Lake City discussion with a two-scenario storm on Friday–Saturday (from the Dec 7, 2026 AFD). */
+const AFD = `000
+FXUS65 KSLC 072116
+AFDSLC
+
+.KEY MESSAGES...
+
+- A potentially impactful winter storm will move into the region
+  on Friday.
+
+&&
+
+.DISCUSSION...Weak high pressure remains well established over the
+region, bringing a few areas of fog and low stratus across Utah.
+
+Thereafter, we'll find the northern portions of the forecast area on
+the periphery of another storm system passing to our north on
+Wednesday morning. No significant impacts appear evident.
+
+The focus of the forecast then shifts toward a potential winter storm
+that would bring impacts across the northern half of the forecast area
+from Friday into late Saturday. Ensemble guidance is in overall good
+agreement on the large scale pattern introducing a deep, longwave
+trough into the western U.S. That said, there are subtle differences
+in the guidance that would support very different impacts. The current
+ensemble mean from the GEFS and EPS both place this trough just far
+enough north and east to produce a glancing blow, with limited snowfall
+in the mountains and valleys of northern Utah. That said, about a third
+of model solutions favor a deeper trough which would introduce a
+greater amount of cold air and moisture into the region, in turn
+favoring upwards of 9-12 inches in the northern Utah mountains and
+upwards of 5-7 inches of snowfall in the Salt Lake Valley. On the lower
+end of the model spectrum (25th percentile), only about 2-5 inches of
+snowfall would fall in the northern mountains, with less than a half
+inch in the Wasatch Front.
+
+There is plenty of uncertainty to work through with this storm.
+
+&&
+
+.AVIATION...
+KSLC...VFR conditions will prevail.
+`;
+
+test("reads the NWS scenarios, odds, zone amounts and what decides it", () => {
+  const H = 3600e3;
+  const local = (ms) => ({ weekday: new Date(ms).toLocaleDateString("en-US", { weekday: "long", timeZone: "America/Denver" }) });
+  const fri = Date.parse("2026-11-20T18:00:00Z");
+  const mtn = Story.nwsView(AFD, { fromMs: fri, toMs: fri + 30 * H, local, ski: true });
+  assert.equal(mtn.maxIn, 12);
+  assert.equal(mtn.zone, "mountains");
+  assert.equal(mtn.odds, "about 1 in 3");
+  assert.ok(mtn.unsure);
+  assert.match(mtn.why, /glancing blow/);
+  assert.match(mtn.scen[0], /about a third of model solutions/);
+  const town = Story.nwsView(AFD, { fromMs: fri, toMs: fri + 30 * H, local, ski: false });
+  assert.equal(town.maxIn, 7);
+  assert.equal(town.zone, "valleys");
+  // A day the discussion only mentions without amounts gives no scenario.
+  const wed = Story.nwsView(AFD, { fromMs: Date.parse("2026-11-18T15:00:00Z"), toMs: Date.parse("2026-11-18T20:00:00Z"), local, ski: true });
+  assert.equal(wed?.maxIn ?? null, null);
+});
+
+/* A small town storm that the models keep light while the NWS sees a snowier path. */
+function lightTown() {
+  const o = outlook();
+  Object.assign(o, { name: "Snyderville", ski: false, elev: 6500, base: 6500 });
+  const k0 = 72; // Friday's storm
+  o.mid = o.h.map((k) => (k < k0 ? 0 : k < 102 ? ((k - k0) / 30) * 0.6 : 0.6));
+  o.members = Array.from({ length: 20 }, (_, m) => ({ cum: o.mid.map((v) => v * (0.2 + m * 0.1)) }));
+  o.blocks.forEach((b) => {
+    const w = b.a >= 72 && b.a < 102;
+    Object.assign(b, { chance: w ? 0.9 : 0.1, liq: w ? 0.05 : 0, med: 2700 });
+  });
+  return o;
+}
+test("headline, scenarios, confidence and the NWS view when the models and the discussion disagree", () => {
+  const o = lightTown();
+  const t0 = Date.parse(o.built), H = 3600e3;
+  const kinds = [{ start: t0 + 72 * H, end: t0 + 102 * H, win: [t0 + 66 * H, t0 + 108 * H], kind: "a cold storm", trend: { before: 0.05, now: 0.12 } }];
+  const st = Story.build(o, { section: "utah", kinds, afdText: AFD, now: t0 + 1800e3, impacts: ["Coldest night: about 0°F Sunday morning."] });
+  assert.match(st.headline, /^Friday–Saturday storm: wide range\. Most likely under an inch here, but NWS forecasters see about 1 in 3 odds of a snowier path with up to 7″ in the valleys\./);
+  const s = st.short[0];
+  assert.match(s.text, /Snow levels stay well below this elevation, so it's all snow\./);
+  assert.doesNotMatch(s.text, /2,700 ft|a trace″|up to 1″/);
+  const lab = Object.fromEntries(s.notes.map((n) => [n.label, n.text]));
+  assert.match(lab.Scenarios, /^Low 0″, most likely under 1″, high \d″ here across 20 ensemble runs/);
+  assert.match(lab.Confidence, /^Low — NWS forecasters call this storm uncertain/);
+  assert.match(lab.Trend, /^Wetter than yesterday's model runs \(about 0\.05″ → 0\.1″ of water\)/);
+  assert.match(lab["What decides it"], /glancing blow/);
+  assert.match(lab["Heads up"], /up to 7″ in the valleys \(about 1 in 3 odds\)/);
+  assert.match(lab["What to watch"], /snowier scenario/);
+  assert.deepEqual(st.impacts, ["Coldest night: about 0°F Sunday morning."]);
+  const html = Story.html(st);
+  assert.match(html, /<p class="ins-headline">/);
+  assert.match(html, /<h4>Beyond the snow<\/h4>/);
+  assert.match(html, /<li><b>Heads up:<\/b>/);
+});
+test("a merged storm says why, and a gap a model keeps wet isn't called simply dry", () => {
+  const o = outlook();
+  const t0 = Date.parse(o.built), H = 3600e3;
+  const kinds = [
+    { start: t0 + 5 * H, end: t0 + 23 * H, win: [t0 - H, t0 + 29 * H], merged: { name: "GFS", inches: 0.39 } },
+    { start: t0 + 72 * H, end: t0 + 102 * H, win: [t0 + 66 * H, t0 + 108 * H], gap: { name: "GFS", inches: 0.08 } },
+  ];
+  const st = Story.build(o, { section: "utah", kinds, now: t0 + 1800e3 });
+  assert.match(st.short[0].text, /Some models break this into two waves, but GFS keeps precipitation going in between \(about 0\.4″\), so it's treated here as one storm\./);
+  assert.match(st.short[1].text, /^Thursday looks mostly dry between storms, though GFS shows about 0\.1″ of water then\./);
+});
+test("no 'heaviest around midday' repeat when the peak falls in the arrival's part of the day", () => {
+  const o = outlook();
+  const t0 = Date.parse(o.built), H = 3600e3;
+  // Friday 12:00 local arrival; the 6-hour block holding the peak starts at Friday 11:00 local.
+  const st = Story.build(o, { section: "utah", kinds: [{ start: t0 + 78 * H, end: t0 + 90 * H, win: [t0 + 77 * H, t0 + 96 * H] }], now: t0 + 1800e3 });
+  assert.doesNotMatch(st.short[0].text, /around midday, heaviest around midday/);
+});
