@@ -233,7 +233,7 @@ const TRACK = {
 test("track and models: where the core goes, how the models differ and why", () => {
   const n = Story.trackNotes(TRACK, { ratio: 15, when: () => "Saturday morning" });
   const lab = Object.fromEntries(n.map((x) => [x.label, x.text]));
-  assert.match(lab.Track, /^The storm's core tracks north of here: heaviest on the Tetons \(about 0\.8″ of water\); the Park City side gets about 0\.25″, a glancing blow\.$/);
+  assert.equal(lab.Track, "The storm's core tracks north of here, over the Tetons (about 0.8″ of water); the Park City side gets about 0.25″, a glancing blow.");
   assert.match(lab.Models, /^Here, ECMWF about 2″, GFS about 8″, GEM about 4″, ICON about 3″ \(0\.15″–0\.5″ of water\)\./);
   assert.match(lab.Models, /ECMWF and GEM and ICON center the heaviest on the Tetons; GFS centers the heaviest on the Cottonwoods\./);
   assert.match(lab.Models, /Why: GFS digs the upper-level trough about 80 m deeper over us, which brings colder air and more lift, while ECMWF tracks the storm's core farther north \(heaviest on the Tetons\)\./);
@@ -376,4 +376,18 @@ test("a sentence quoted as the forecasters' view isn't repeated as what decides 
   const v = Story.nwsView(afd, { fromMs: fri, toMs: fri + 30 * 3600e3, local });
   assert.match(v.scen[0], /40% of members favoring a deeper trough/);
   assert.ok(!v.scen.includes(v.why));
+});
+
+test("Alta and Snyderville describe the same heaviest band consistently", () => {
+  const regions = [
+    { name: "the northern Wasatch", lat: 41.22, lon: -111.86, liq: 0.45 },
+    { name: "the Cottonwoods", lat: 40.59, lon: -111.64, liq: 0.44 },
+    { name: "the Park City side", lat: 40.64, lon: -111.52, liq: 0.3 },
+    { name: "the Tetons", lat: 43.59, lon: -110.83, liq: 0.2 },
+    { name: "southern Utah", lat: 37.69, lon: -112.85, liq: 0.05 },
+  ];
+  const alta = Story.trackNotes({ home: { lat: 40.59, lon: -111.64 }, regions, models: [] })[0].text;
+  const town = Story.trackNotes({ home: { lat: 40.7, lon: -111.54 }, regions, models: [] })[0].text;
+  assert.equal(alta, "Aimed right at us: the heaviest band covers the Cottonwoods along with the northern Wasatch (about 0.45″ of water).");
+  assert.equal(town, "The heaviest band sets up just northwest of here, over the northern Wasatch and the Cottonwoods (about 0.45″ of water); the Park City side gets about 0.3″, a bit less.");
 });

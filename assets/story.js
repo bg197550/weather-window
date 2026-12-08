@@ -745,16 +745,26 @@ const ForecastStory = (() => {
       ty = top.lat - t.home.lat;
     const dir = DIRS[Math.round(((Math.atan2(tx, ty) * 180) / Math.PI + 360) / 45) % 8];
     const share = homeR.liq / top.liq;
+    // The heaviest band is the same for every place in the region (points within 15% of the top amount),
+    // so each page names it the same way and then says how this place compares.
+    const band = regs.filter((r) => r.liq >= 0.85 * top.liq).slice(0, 3);
+    const names = (list) => (list.length < 3 ? list.map((r) => r.name).join(" and ") : `${list.slice(0, -1).map((r) => r.name).join(", ")} and ${list.at(-1).name}`);
+    const bLat = mean(band.map((r) => r.lat)),
+      bLon = mean(band.map((r) => r.lon));
+    const bx = (bLon - t.home.lon) * Math.cos((t.home.lat * Math.PI) / 180),
+      by = bLat - t.home.lat;
+    const bandDir = DIRS[Math.round(((Math.atan2(bx, by) * 180) / Math.PI + 360) / 45) % 8];
+    const near = Math.hypot(bx, by) < 1;
+    const amount = `about ${water(top.liq)} of water`;
+    let text;
+    if (band.includes(homeR)) {
+      const others = band.filter((r) => r !== homeR);
+      text = `Aimed right at us: the heaviest band covers ${homeR.name}${others.length ? ` along with ${names(others)}` : ""} (${amount}).`;
+    } else if (share >= 0.6)
+      text = `The heaviest band sets up ${near ? "just " : ""}${bandDir} of here, over ${names(band)} (${amount}); ${homeR.name} gets about ${water(homeR.liq)}, a bit less.`;
+    else text = `The storm's core tracks ${bandDir} of here, over ${names(band)} (${amount}); ${homeR.name} gets about ${water(homeR.liq)}, a glancing blow.`;
     // Worth a line when the storm is sizable or its core misses us.
-    const second = regs[1] && regs[1].liq >= 0.85 * top.liq && regs[1] !== homeR ? ` and ${regs[1].name}` : "";
-    const homeBit = homeR === top ? "" : `; ${homeR.name} gets about ${water(homeR.liq)}${share < 0.5 ? ", a glancing blow" : ""}`;
-    if (top.liq >= 0.4 || share < 0.6) out.push({
-      label: "Track",
-      text:
-        off < 0.6 || homeR === top
-          ? `Aimed right at us: the heaviest precipitation falls on ${top.name}${second} (about ${water(top.liq)} of water)${homeBit}.`
-          : `The storm's core tracks ${dir} of here: heaviest on ${top.name}${second} (about ${water(top.liq)} of water)${homeBit}.`,
-    });
+    if (top.liq >= 0.4 || share < 0.6) out.push({ label: "Track", text });
     // Models: only when they disagree here, or put the heaviest snow in different places.
     const ms = GLOBALS.map((n) => (t.models || []).find((m) => m.name === n)).filter((m) => m && fin(m.liq));
     if (ms.length < 2) return out;
