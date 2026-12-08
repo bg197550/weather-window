@@ -60,7 +60,10 @@ The app bar (Weather / Surf / Snow and Ask AI) comes from the shared `suite.css`
 
 - A headline states the stakes when the outcome is wide open (the NWS discussion describes a much snowier scenario than the models at this point, or a meaningful share of ensemble runs reach a higher threshold) or the storm is big.
 - Each storm lists scenarios from every ensemble run (low / most likely / high, and how many runs reach 1, 3, 6 or 12″), a confidence rating, the trend since yesterday's model runs, and — from the NWS Area Forecast Discussion — the forecasters' scenario sentences, the sentence on what decides the outcome, and a heads-up when their amounts are well above the models here.
-- "Beyond the snow" adds temperature swings, the coldest night (with model spread), the windiest period, valley fog or low clouds when the NWS mentions them, and the pattern line.
+- Storm track: water at a transect of mountain points (Idaho/Tetons through northern, central and southern Utah to western Colorado; Vermont to Cape Cod in New England) says where the storm's core goes. The models line (ECMWF, GFS, GEM, ICON, and the HRRR inside 48 hours) appears only when they disagree here or put the heaviest snow in different places, with the reason when there is a signal (trough depth at 500 mb, core position).
+- "Likely" is the middle half of the ensemble runs; the 10th–90th percentile is shown as the low and high ends.
+- Big picture: the 10-day pattern by day (ridge or trough overhead, northwest, southwest or fast west flow) from 500 mb heights at three points along our latitude, the Climate Prediction Center's 6–10 and 8–14 day reasoning for the region, and the NWS forecasters' pattern sentence.
+- The recent-snow recap only reports a storm when at least one SNOTEL site gained an inch of depth.
 - Storms the model average splits but one model keeps wet in between (0.15″+ of water in 36 hours or less) are treated as one storm; a gap a model shows some precipitation in is never called simply dry.
 
 - Run regression checks with `node --test tests/*.test.mjs`.

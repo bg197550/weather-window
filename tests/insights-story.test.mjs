@@ -8,7 +8,7 @@ const body = src.slice(src.indexOf("(() => {") + 8, src.lastIndexOf("})();"));
 function context() {
   const s = { Date, Intl, Number, Math, Map, Set, URL, console, window: {}, regionZone: (x) => (x === "ne" ? "America/New_York" : "America/Denver") };
   vm.createContext(s);
-  vm.runInContext(body + "\n;globalThis.__f = { findStorms, impactsLines };", s);
+  vm.runInContext(body + "\n;globalThis.__f = { findStorms, stormTrack, patternRegimes, TRACK_PTS };", s);
   return s.__f;
 }
 const H = 3600e3;
@@ -34,19 +34,52 @@ test("storms one model keeps wet in between are merged; a drier gap is kept with
   assert.equal(two[1].gap.name, "GFS");
   assert.ok(two[1].gap.inches > 0.03 && two[1].gap.inches < 0.06);
 });
-test("beyond the snow: temperature swing, coldest night, wind and NWS fog", () => {
-  const { impactsLines } = context();
-  const d = det(200, (id, v, i) => {
-    if (v === "precipitation") return 0;
-    if (v === "wind_speed_10m") return i === 30 ? 28 : 8;
-    const day = Math.floor(i / 24);
-    const base = day === 2 ? 44 : day === 4 ? 18 : 30;
-    return base + (id === "ecmwf_ifs025" && day === 4 ? -10 : 0) - 8 * Math.cos(((i % 24) / 24) * 2 * Math.PI);
+/* Regional data shaped like Open-Meteo's multi-point response: fn(pointIndex, modelId, variable, hour). */
+function regional(fn, n = 10) {
+  const t0 = Math.floor(Date.now() / H) * H;
+  const time = Array.from({ length: 240 }, (_, i) => new Date(t0 + i * H).toISOString().slice(0, 16));
+  const ids = ["gfs_seamless", "ecmwf_ifs025", "gem_seamless", "icon_seamless", "ncep_hrrr_conus"];
+  const pt = (k) => {
+    const hourly = { time };
+    for (const id of ids)
+      for (const v of ["precipitation", "geopotential_height_500hPa", "wind_direction_500hPa", "wind_speed_500hPa"])
+        hourly[`${v}_${id}`] = time.map((_, i) => (id === "ncep_hrrr_conus" && i > 48 ? null : fn(k, id, v, i)));
+    return { hourly };
+  };
+  return { key: "utah", track: Array.from({ length: n }, (_, k) => pt(k)), pattern: [0, 1, 2].map((k) => pt(100 + k)) };
+}
+test("storm track: heaviest point per model, core position, trough depth and HRRR coverage", () => {
+  const { stormTrack } = context();
+  const t0 = Math.floor(Date.now() / H) * H;
+  // ECMWF snows hardest on the Tetons (index 1), GFS on the Cottonwoods (index 4); GFS digs 80 m deeper.
+  const reg = regional((k, id, v, i) => {
+    if (v === "precipitation") return i >= 30 && i < 54 ? (id === "ecmwf_ifs025" ? (k === 1 ? 0.03 : 0.005) : id === "gfs_seamless" ? (k === 4 ? 0.03 : 0.01) : 0.01) : 0;
+    if (v === "geopotential_height_500hPa") return id === "gfs_seamless" ? 5400 : 5480;
+    return v === "wind_direction_500hPa" ? 300 : 50;
   });
-  const afd = { afd: { productText: "\n.DISCUSSION...High pressure holds.\n\nAreas of fog and low stratus remain in the Cache Valley through tomorrow.\n\n&&\n\n.AVIATION...Fog at KLGU.\n" } };
-  const out = impactsLines({ det: d, afd }, "utah");
-  assert.ok(out.some((x) => /^Highs (climb|fall) to about \d+°F \w+, then (drop|recover) to about \d+°F \w+\.$/.test(x)), out.join(" | "));
-  assert.ok(out.some((x) => /^Coldest night: about -?\d+°F \w+ (morning|night) \(models range/.test(x)), out.join(" | "));
-  assert.ok(out.some((x) => /^Windiest: .+ around 28 mph sustained/.test(x)), out.join(" | "));
-  assert.ok(out.some((x) => /^NWS on fog and low clouds: “Areas of fog and low stratus remain in the Cache Valley/.test(x)), out.join(" | "));
+  const tr = stormTrack(reg, { lat: 40.65, lon: -111.5 }, t0 + 30 * H, t0 + 54 * H);
+  const m = Object.fromEntries(tr.models.map((x) => [x.name, x]));
+  assert.equal(m.ECMWF.top, "the Tetons");
+  assert.equal(m.GFS.top, "the Cottonwoods");
+  assert.ok(m.ECMWF.cLat > m.GFS.cLat);
+  assert.equal(m.ECMWF.zMin - m.GFS.zMin, 80);
+  assert.ok(tr.hrrr && tr.hrrr.cover > 0.7 && tr.hrrr.cover < 0.9);
+  assert.equal(tr.regions.length, 10);
+});
+test("pattern regimes: ridge offshore with northwest flow, then a trough, then a ridge overhead", () => {
+  const { patternRegimes } = context();
+  const reg = regional((k, id, v, i) => {
+    const day = Math.floor(i / 24);
+    if (v === "geopotential_height_500hPa") {
+      const [W, C, E] = day < 4 ? [5700, 5600, 5520] : day < 6 ? [5550, 5420, 5560] : [5600, 5720, 5600];
+      return k === 100 ? W : k === 101 ? C : E;
+    }
+    if (v === "wind_direction_500hPa") return 315;
+    return v === "wind_speed_500hPa" ? 50 : 0;
+  });
+  const p = patternRegimes(reg, "utah");
+  const seq = p.regimes.map((r) => r.cls);
+  // A local day straddling a change can read as weak west flow in between.
+  assert.deepEqual([...new Set(seq.filter((x) => x !== "zonal"))], ["nw", "trough", "ridge"]);
+  assert.ok(p.ridgeDays >= 3);
 });

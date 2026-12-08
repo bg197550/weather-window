@@ -60,7 +60,7 @@ test("uses the storm list's windows and shares its numbers", () => {
   const win = [t0 - 6 * 3600000, t0 + 30 * 3600000];
   const st = Story.build(o, { section: "utah", now: t0 + 1800000, kinds: [{ start: t0, end: t0 + 24 * 3600000, win, kind: "a Pacific storm" }] });
   const f = Story.facts(o, ...win);
-  assert.match(st.short[0].text, new RegExp(`about ${Math.round(f.snow.mid)}″ at the summit, likely ${Math.round(f.snow.lo)}–${Math.round(f.snow.hi)}″`));
+  assert.match(st.short[0].text, new RegExp(`about ${Math.round(f.snow.mid)}″ at the summit, likely ${Math.round(f.snow.p25)}–${Math.round(f.snow.p75)}″`));
   assert.ok(f.quality && f.ratio);
 });
 test("a rain storm's summary gives the rain, not 'little or nothing'", () => {
@@ -167,22 +167,20 @@ test("headline, scenarios, confidence and the NWS view when the models and the d
   const o = lightTown();
   const t0 = Date.parse(o.built), H = 3600e3;
   const kinds = [{ start: t0 + 72 * H, end: t0 + 102 * H, win: [t0 + 66 * H, t0 + 108 * H], kind: "a cold storm", trend: { before: 0.05, now: 0.12 } }];
-  const st = Story.build(o, { section: "utah", kinds, afdText: AFD, now: t0 + 1800e3, impacts: ["Coldest night: about 0°F Sunday morning."] });
+  const st = Story.build(o, { section: "utah", kinds, afdText: AFD, now: t0 + 1800e3 });
   assert.match(st.headline, /^Friday–Saturday storm: wide range\. Most likely under an inch here, but NWS forecasters see about 1 in 3 odds of a snowier path with up to 7″ in the valleys\./);
   const s = st.short[0];
   assert.match(s.text, /Snow levels stay well below this elevation, so it's all snow\./);
   assert.doesNotMatch(s.text, /2,700 ft|a trace″|up to 1″/);
   const lab = Object.fromEntries(s.notes.map((n) => [n.label, n.text]));
-  assert.match(lab.Scenarios, /^Low 0″, most likely under 1″, high \d″ here across 20 ensemble runs/);
+  assert.match(lab.Scenarios, /^Most likely under 1″ here; most runs bring under an inch\. Low end 0″, high end \d″ \(1 in 10 runs beyond either\)/);
   assert.match(lab.Confidence, /^Low — NWS forecasters call this storm uncertain/);
   assert.match(lab.Trend, /^Wetter than yesterday's model runs \(about 0\.05″ → 0\.1″ of water\)/);
   assert.match(lab["What decides it"], /glancing blow/);
   assert.match(lab["Heads up"], /up to 7″ in the valleys \(about 1 in 3 odds\)/);
   assert.match(lab["What to watch"], /snowier scenario/);
-  assert.deepEqual(st.impacts, ["Coldest night: about 0°F Sunday morning."]);
   const html = Story.html(st);
   assert.match(html, /<p class="ins-headline">/);
-  assert.match(html, /<h4>Beyond the snow<\/h4>/);
   assert.match(html, /<li><b>Heads up:<\/b>/);
 });
 test("a merged storm says why, and a gap a model keeps wet isn't called simply dry", () => {
@@ -213,4 +211,123 @@ test("without amounts, quotes the NWS odds and trend sentences", () => {
   assert.ok(v.unsure);
   assert.match(v.scen[0], /only about 50% of the members have appreciable moisture/);
   assert.match(v.scen[1], /^The trend has been towards a wetter solution/);
+});
+
+const TRACK = {
+  home: { lat: 40.65, lon: -111.5 },
+  regions: [
+    { name: "the Tetons", lat: 43.59, lon: -110.83, liq: 0.8 },
+    { name: "far northern Utah", lat: 41.92, lon: -111.56, liq: 0.55 },
+    { name: "the Cottonwoods", lat: 40.59, lon: -111.64, liq: 0.3 },
+    { name: "the Park City side", lat: 40.64, lon: -111.52, liq: 0.25 },
+    { name: "southern Utah", lat: 37.69, lon: -112.85, liq: 0.02 },
+  ],
+  models: [
+    { name: "ECMWF", liq: 0.15, top: "the Tetons", cLat: 43.2, cLon: -111, zMin: 5480 },
+    { name: "GFS", liq: 0.5, top: "the Cottonwoods", cLat: 41.0, cLon: -111.5, zMin: 5400 },
+    { name: "GEM", liq: 0.25, top: "the Tetons", cLat: 42.8, cLon: -111.2, zMin: 5460 },
+    { name: "ICON", liq: 0.22, top: "the Tetons", cLat: 42.9, cLon: -111.1, zMin: 5470 },
+  ],
+  hrrr: { liq: 0.45, cover: 0.8, throughMs: Date.parse("2026-12-12T12:00:00Z") },
+};
+test("track and models: where the core goes, how the models differ and why", () => {
+  const n = Story.trackNotes(TRACK, { ratio: 15, when: () => "Saturday morning" });
+  const lab = Object.fromEntries(n.map((x) => [x.label, x.text]));
+  assert.match(lab.Track, /^The storm's core tracks north of here: heaviest on the Tetons \(about 0\.8″ of water\); the Park City side gets about 0\.25″, a glancing blow\.$/);
+  assert.match(lab.Models, /^Here, ECMWF about 2″, GFS about 8″, GEM about 4″, ICON about 3″ \(0\.15″–0\.5″ of water\)\./);
+  assert.match(lab.Models, /ECMWF and GEM and ICON center the heaviest on the Tetons; GFS centers the heaviest on the Cottonwoods\./);
+  assert.match(lab.Models, /Why: GFS digs the upper-level trough about 80 m deeper over us, which brings colder air and more lift, while ECMWF tracks the storm's core farther north \(heaviest on the Tetons\)\./);
+  assert.match(lab.Models, /The high-resolution HRRR \(it only runs 48 hours out\) has about 7″ through Saturday morning, closest to GFS\.$/);
+});
+test("no track or model lines when the storm is small and the models agree", () => {
+  const quiet = {
+    home: TRACK.home,
+    regions: TRACK.regions.map((r) => ({ ...r, liq: 0.12 })),
+    models: TRACK.models.map((m) => ({ ...m, liq: 0.1, top: "the Cottonwoods", zMin: 5450 })),
+    hrrr: null,
+  };
+  assert.deepEqual(Story.trackNotes(quiet), []);
+  const agree = { ...TRACK, models: TRACK.models.map((m) => ({ ...m, liq: 0.3, top: "the Tetons", cLat: 43 })), hrrr: null };
+  assert.deepEqual(Story.trackNotes(agree).map((x) => x.label), ["Track"]);
+});
+const MRD = `FXUS06 KWBC 072003
+PMDMRD
+Prognostic Discussion for 6 to 10 and 8 to 14 day outlooks
+NWS Climate Prediction Center College Park, MD
+300 PM EST Mon December 07 2026
+
+6-10 DAY OUTLOOK FOR DEC 13 - 17 2026
+
+Today's numerical models are in fairly good agreement on the mean 500-hPa
+pattern across North America and vicinity. The 6-10 day manual height blend
+features broad troughing over the Bering Sea and North Pacific, positive height
+anomalies over the West Coast, another trough over the central Contiguous U.S.
+(CONUS) and moderate positive height anomalies covering New England.
+
+Positive 500-hPa height anomalies over the California coast are likely to focus
+incoming moisture from the Pacific northward, resulting in near- to below-normal
+precipitation favored over much of the southwestern CONUS and into the Central
+Plains, while above-normal precipitation is most likely for the Pacific
+Northwest and Northern Rockies. Southwesterly flow weakly favors above-normal
+precipitation for much of Alaska.
+
+The official 6-10 day 500-hPa height blend consists of 33% of Today's 0z GFS.
+
+8-14 DAY OUTLOOK FOR DEC 15 - 21 2026
+
+Ridging is forecast to strengthen over the West Coast in week 2, with
+northwesterly flow over the Great Basin and Rockies. Below-normal precipitation
+is favored for the Great Basin and Southwest under the ridge.
+
+FORECASTER: Someone
+`;
+test("Climate Prediction Center reasoning for the region, in plain words", () => {
+  const l = Story.outlookLines(MRD, "utah");
+  assert.equal(l.length, 2);
+  assert.equal(l[0].label, "6–10 days (Dec 13–17)");
+  assert.match(l[0].text, /features broad troughing over the Bering Sea and North Pacific, ridging \(higher-than-normal pressure aloft\) over the West Coast/);
+  assert.match(l[0].text, /Positive upper-level height anomalies over the California coast|ridging \(higher-than-normal pressure aloft\) over the California coast/);
+  assert.doesNotMatch(l[0].text, /Alaska|CONUS/);
+  assert.equal(l[1].label, "8–14 days (Dec 15–21)");
+  assert.match(l[1].text, /^Ridging is forecast to strengthen over the West Coast in week 2/);
+  const ne = Story.outlookLines(MRD, "ne");
+  assert.match(ne[0].text, /New England/);
+});
+test("big picture: regime periods, progressive summary, CPC and the NWS pattern sentence", () => {
+  const o = outlook();
+  const t0 = Date.parse(o.built), D = 86400e3;
+  const st = Story.build(o, {
+    section: "utah",
+    now: t0,
+    pattern: {
+      section: "utah",
+      regimes: [
+        { cls: "nw", fromMs: t0, toMs: t0 + 2 * D },
+        { cls: "trough", fromMs: t0 + 3 * D, toMs: t0 + 4 * D },
+        { cls: "ridge", fromMs: t0 + 5 * D, toMs: t0 + 9 * D },
+      ],
+      troughs: 2,
+      ridgeDays: 5,
+      mrd: MRD,
+      afd: "\n.DISCUSSION...Snow ends Saturday.\n\nWe stay positioned on the eastern periphery of the west coast trough which will keep the door open for cold air. Details remain uncertain, but the pattern is setting up for relatively active weather to persist.\n\n&&\n.AVIATION...Fog.\n",
+    },
+  });
+  const lab = Object.fromEntries(st.big.map((x) => [x.label, x.text]));
+  assert.match(lab["Next 10 days"], /^Through \w{3}: a ridge off the West Coast keeps us in northwest flow: colder, with storms dropping in from the north\. \w{3}–\w{3}: a trough overhead: unsettled and colder\. .+: high pressure overhead: dry, with valley inversions likely\. A drier stretch overall: high pressure holds about 5 of the next 10 days\.$/);
+  assert.ok(lab["Climate Prediction Center, 6–10 days (Dec 13–17)"]);
+  assert.equal(lab["NWS forecasters"], "“Details remain uncertain, but the pattern is setting up for relatively active weather to persist.”");
+  assert.match(Story.html(st), /<h4>Big picture<\/h4>/);
+});
+test("recent snow: no recap when no site gained an inch of depth", () => {
+  const now = Date.parse("2026-12-08T19:00:00Z");
+  const hourly = (sweEnd, depthEnd) =>
+    Array.from({ length: 40 }, (_, i) => {
+      const ms = now - (40 - i) * 3600e3;
+      const f = Math.min(1, Math.max(0, (i - 10) / 10));
+      return { time: new Date(ms - 7 * 3600e3).toISOString().slice(0, 16).replace("T", " "), swe: 10 + f * sweEnd, depth: 40 + f * depthEnd };
+    });
+  const blip = { stations: [{ triplet: "814:UT:SNTL", name: "Thaynes", hourly: hourly(0.25, 0) }, { triplet: "684:UT:SNTL", name: "Snyderville", hourly: hourly(0.2, 0) }] };
+  assert.equal(Story.recap(blip, { now }), null);
+  const real = { stations: [{ triplet: "814:UT:SNTL", name: "Thaynes", hourly: hourly(0.6, 7) }, { triplet: "684:UT:SNTL", name: "Snyderville", hourly: hourly(0.4, 4) }] };
+  assert.ok(Story.recap(real, { now }));
 });

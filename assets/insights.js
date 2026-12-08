@@ -14,6 +14,7 @@ const INS_ENS = ["ncep_gefs025", "ecmwf_ifs025_ensemble", "gem_global_ensemble"]
 const INS_ENS_NAMES = { ncep_gefs025: "GEFS", ecmwf_ifs025_ensemble: "ECMWF ENS", gem_global_ensemble: "GEM ENS" };
 const insCache = new Map();
 /* What kind of place Insights is describing: "utah" (Wasatch), "ne" (New England) or "other" (a searched place). */
+let insRegional = null;
 let insKind = "utah",
   insHigh = true,
   insEvents = [],
@@ -110,6 +111,172 @@ async function insAFD(p) {
     afdCache.set(code, entry);
   }
   return { code, afd: await entry.promise };
+}
+
+/* ---------- regional view: storm track, model differences, and the big pattern ---------- */
+/* A transect of mountain points across the region (name, lat, lon, elevation m), plus points along one latitude
+   for the upper-air pattern (west of us, over us, east of us). The high-resolution HRRR comes along too; it only
+   reaches about 48 hours out. */
+const TRACK_PTS = {
+  utah: [
+    ["Sun Valley, Idaho", 43.69, -114.35, 2300],
+    ["the Tetons", 43.59, -110.83, 2500],
+    ["far northern Utah", 41.92, -111.56, 2400],
+    ["the northern Wasatch", 41.22, -111.86, 2300],
+    ["the Cottonwoods", 40.59, -111.64, 2800],
+    ["the Park City side", 40.64, -111.52, 2500],
+    ["the Uintas", 40.72, -110.95, 2900],
+    ["central Utah", 39.45, -111.35, 2700],
+    ["southern Utah", 37.69, -112.85, 2900],
+    ["western Colorado", 39.6, -106.4, 3000],
+  ],
+  ne: [
+    ["northern New York", 44.3, -74.0, 600],
+    ["northern Vermont", 44.94, -72.5, 700],
+    ["southern Vermont", 43.1, -72.9, 700],
+    ["the White Mountains", 44.27, -71.3, 800],
+    ["western Maine", 44.9, -70.3, 600],
+    ["the Berkshires", 42.4, -73.2, 500],
+    ["the Boston area", 42.36, -71.06, 20],
+    ["Cape Cod", 41.7, -70.0, 10],
+    ["coastal Maine", 43.9, -69.8, 20],
+  ],
+};
+const PATTERN_PTS = { utah: [[40, -125], [40, -111.5], [40, -98]], ne: [[42, -88], [42, -72], [42, -56]] };
+const TRACK_MODELS = [...INS_MODELS, ["HRRR", "ncep_hrrr_conus"]];
+const regionalCache = new Map(),
+  pmdCache = new Map();
+function regionalFetch(section) {
+  const key = section === "ne" ? "ne" : "utah";
+  const hit = regionalCache.get(key);
+  if (hit && Date.now() - hit.time < 10 * 60000) return hit.promise;
+  const pts = [...TRACK_PTS[key].map((q) => [q[1], q[2], q[3]]), ...PATTERN_PTS[key].map((q) => [q[0], q[1], ""])];
+  const u = new URL("https://api.open-meteo.com/v1/forecast");
+  Object.entries({
+    latitude: pts.map((q) => q[0]).join(","),
+    longitude: pts.map((q) => q[1]).join(","),
+    elevation: pts.map((q) => (q[2] === "" ? "nan" : q[2])).join(","),
+    hourly: "precipitation,geopotential_height_500hPa,wind_direction_500hPa,wind_speed_500hPa",
+    models: TRACK_MODELS.map((m) => m[1]).join(","),
+    forecast_hours: 240,
+    past_hours: 6,
+    timezone: "UTC",
+    precipitation_unit: "inch",
+    wind_speed_unit: "mph",
+  }).forEach(([k, v]) => u.searchParams.set(k, v));
+  const promise = getJSON(u.toString()).then((j) => {
+    const arr = Array.isArray(j) ? j : [j];
+    const n = TRACK_PTS[key].length;
+    return { key, track: arr.slice(0, n), pattern: arr.slice(n) };
+  });
+  regionalCache.set(key, { time: Date.now(), promise });
+  promise.catch(() => regionalCache.delete(key));
+  return promise;
+}
+/* The Climate Prediction Center's 6–10 / 8–14 day discussion (PMD MRD). */
+function pmdFetch(loc = "MRD") {
+  const hit = pmdCache.get(loc);
+  if (hit && Date.now() - hit.time < 30 * 60000) return hit.promise;
+  const promise = (async () => {
+    const list = await getJSON(`https://api.weather.gov/products/types/PMD/locations/${loc}`);
+    const latest = [...(list["@graph"] || [])].sort((a, b) => Date.parse(b.issuanceTime) - Date.parse(a.issuanceTime))[0];
+    if (!latest?.["@id"]?.startsWith("https://api.weather.gov/products/")) throw Error("No discussion");
+    return (await getJSON(latest["@id"])).productText || "";
+  })();
+  pmdCache.set(loc, { time: Date.now(), promise });
+  promise.catch(() => pmdCache.delete(loc));
+  return promise;
+}
+const zMeters = (v) => (Number.isFinite(v) ? (v > 8000 ? v / 3.28084 : v) : null);
+/* Per storm: water at each transect point by model, each model's heaviest point and core position, its deepest
+   500 mb height near us, and the HRRR's total here over the part of the storm it reaches. */
+function stormTrack(reg, home, a, b) {
+  if (!reg?.track?.length) return null;
+  const names = TRACK_PTS[reg.key];
+  const hourIdx = (j) => (j?.hourly?.time || []).map(insT);
+  const tot = (j, id, v = "precipitation") => {
+    const t = hourIdx(j),
+      vals = j?.hourly?.[`${v}_${id}`] || [];
+    let s = 0,
+      n = 0,
+      last = null;
+    for (let i = 0; i < t.length; i++) if (t[i] >= a && t[i] < b && Number.isFinite(vals[i])) (s += vals[i]), n++, (last = t[i] + H);
+    return n ? { s, n, last } : null;
+  };
+  const hours = Math.round((b - a) / H);
+  const regions = reg.track.map((j, k) => {
+    const byModel = {};
+    for (const [nm, id] of INS_MODELS) {
+      const r = tot(j, id);
+      if (r && r.n >= hours * 0.9) byModel[nm] = r.s;
+    }
+    return { name: names[k][0], lat: names[k][1], lon: names[k][2], byModel, liq: mean(Object.values(byModel)) };
+  });
+  const dist = (r) => Math.hypot(r.lat - home.lat, (r.lon - home.lon) * Math.cos((home.lat * Math.PI) / 180));
+  const near = reg.track[regions.indexOf([...regions].sort((x, y) => dist(x) - dist(y))[0])];
+  const models = INS_MODELS.map(([nm, id]) => {
+    const rs = regions.filter((r) => Number.isFinite(r.byModel[nm])).map((r) => ({ ...r, liq: r.byModel[nm] }));
+    if (!rs.length) return null;
+    const top = [...rs].sort((x, y) => y.liq - x.liq)[0];
+    const max = top.liq,
+      core = rs.filter((r) => r.liq >= 0.4 * max),
+      w = core.map((r) => r.liq * r.liq),
+      W = w.reduce((x, y) => x + y, 0) || 1;
+    const t = hourIdx(near),
+      z = near?.hourly?.[`geopotential_height_500hPa_${id}`] || [];
+    let zMin = null;
+    for (let i = 0; i < t.length; i++) if (t[i] >= a - 6 * H && t[i] < b + 6 * H && zMeters(z[i]) != null) zMin = zMin == null ? zMeters(z[i]) : Math.min(zMin, zMeters(z[i]));
+    return { name: nm, top: max >= 0.1 ? top.name : null, cLat: core.reduce((x, r, i) => x + r.lat * w[i], 0) / W, cLon: core.reduce((x, r, i) => x + r.lon * w[i], 0) / W, zMin };
+  }).filter(Boolean);
+  const hr = tot(near, "ncep_hrrr_conus");
+  const hrrr = hr && hr.n >= 3 ? { liq: hr.s, cover: hr.n / Math.max(1, hours), throughMs: hr.last } : null;
+  return { home, regions, models, hrrr };
+}
+/* The pattern by local day for 10 days: ridge or trough overhead from the bend in 500 mb heights across three
+   points along our latitude, otherwise the flow direction and speed over us. */
+function patternRegimes(reg, section) {
+  const P = reg?.pattern;
+  if (!P || P.length < 3) return null;
+  const zone = regionZone(section),
+    now = Date.now();
+  const t = (P[1].hourly?.time || []).map(insT);
+  const zAvg = (j, i) => mean(INS_MODELS.map(([, id]) => zMeters(j.hourly?.[`geopotential_height_500hPa_${id}`]?.[i])));
+  const days = new Map();
+  t.forEach((ms, i) => {
+    if (ms < now || ms > now + 10 * 24 * H) return;
+    const k = new Date(ms).toLocaleDateString("en-CA", { timeZone: zone });
+    const d = days.get(k) || { k, ms, W: [], C: [], E: [], dir: [], spd: [] };
+    d.W.push(zAvg(P[0], i));
+    d.C.push(zAvg(P[1], i));
+    d.E.push(zAvg(P[2], i));
+    d.dir.push(circMean(INS_MODELS.map(([, id]) => P[1].hourly?.[`wind_direction_500hPa_${id}`]?.[i])));
+    d.spd.push(mean(INS_MODELS.map(([, id]) => P[1].hourly?.[`wind_speed_500hPa_${id}`]?.[i])));
+    days.set(k, d);
+  });
+  const list = [...days.values()].filter((d) => d.C.filter(Number.isFinite).length >= 12);
+  const cls = list.map((d) => {
+    const W = mean(d.W),
+      C = mean(d.C),
+      E = mean(d.E),
+      dir = circMean(d.dir),
+      spd = mean(d.spd);
+    const curv = C - (W + E) / 2;
+    const c =
+      curv >= 40 ? "ridge" : curv <= -40 ? "trough" : W - C >= 40 && dir != null && dir >= 280 && dir <= 350 ? "nw" : dir != null && dir >= 190 && dir <= 255 ? "sw" : spd >= 70 ? "fast" : dir != null && dir > 255 && dir < 350 && W - C >= 20 ? "nw" : "zonal";
+    return { ms: d.ms, cls: c };
+  });
+  const regimes = [];
+  for (const d of cls) {
+    const r = regimes[regimes.length - 1];
+    if (r && r.cls === d.cls) r.toMs = d.ms;
+    else regimes.push({ cls: d.cls, fromMs: d.ms, toMs: d.ms });
+  }
+  // Troughs passing over us: 500 mb height dips of 50 m+ (model average).
+  const zc = t.map((ms, i) => (ms >= now && ms <= now + 10 * 24 * H ? zAvg(P[1], i) : null));
+  const tt = t.filter((ms, i) => zc[i] != null),
+    zz = zc.filter((v) => v != null);
+  const troughs = zz.length > 48 ? extrema(tt, zz, 50, 30, "min").length : 0;
+  return { regimes, troughs, ridgeDays: cls.filter((d) => d.cls === "ridge").length };
 }
 
 /* ---------- series helpers ---------- */
@@ -959,69 +1126,6 @@ function patternLine(section) {
   if (insTrend === "warmer") ev.push("late next week turns warmer and drier");
   return ev.length ? `${ev.join(" → ")}.` : "";
 }
-/* Weather beyond the snow for the story: temperature swings, the coldest night, wind, and valley fog or
-   inversions when the NWS discussion mentions them. Plain text (the story escapes it). */
-function impactsLines(data, section) {
-  const out = [];
-  const det = data.det;
-  const zone = regionZone(section);
-  const now = Date.now();
-  const dayKey = (ms) => new Date(ms).toLocaleDateString("en-CA", { timeZone: zone });
-  const weekday = (ms) => new Date(ms).toLocaleDateString("en-US", { weekday: "long", timeZone: zone });
-  const hourOf = (ms) => +new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", hour12: false, timeZone: zone }) % 24;
-  if (det?.hourly) {
-    const t = det.hourly.time.map(insT);
-    const temps = series(det, "temperature_2m");
-    const tm = meanSeries(det, "temperature_2m");
-    const days = new Map();
-    t.forEach((ms, i) => {
-      if (ms < now - 3 * H || ms > now + 7 * 24 * H || !Number.isFinite(tm[i])) return;
-      const k = dayKey(ms);
-      const d = days.get(k) || { k, ms, n: 0, hi: -Infinity, lo: Infinity, loMs: ms, idx: [] };
-      d.n++;
-      d.idx.push(i);
-      if (tm[i] > d.hi) d.hi = tm[i];
-      if (tm[i] < d.lo) Object.assign(d, { lo: tm[i], loMs: ms });
-      days.set(k, d);
-    });
-    const full = [...days.values()].filter((d) => d.n >= 20);
-    if (full.length >= 3) {
-      const warm = full.reduce((m, d) => (d.hi > m.hi ? d : m)),
-        cold = full.reduce((m, d) => (d.hi < m.hi ? d : m));
-      if (warm.hi - cold.hi >= 12) {
-        const W = `about ${Math.round(warm.hi)}°F ${weekday(warm.ms)}`,
-          C = `about ${Math.round(cold.hi)}°F ${weekday(cold.ms)}`;
-        out.push(warm.ms < cold.ms ? `Highs climb to ${W}, then drop to ${C}.` : `Highs fall to ${C}, then recover to ${W}.`);
-      }
-      const coldest = full.reduce((m, d) => (d.lo < m.lo ? d : m));
-      const limit = section === "ne" ? 15 : 10;
-      if (coldest.lo <= limit) {
-        const lows = temps.map((m) => Math.min(...coldest.idx.map((i) => m.values[i]).filter(Number.isFinite))).filter(Number.isFinite);
-        const spread = lows.length > 1 ? Math.max(...lows) - Math.min(...lows) : 0;
-        const when = hourOf(coldest.loMs) < 12 ? `${weekday(coldest.loMs)} morning` : `${weekday(coldest.loMs)} night`;
-        out.push(`Coldest night: about ${Math.round(coldest.lo)}°F ${when}${spread >= 8 ? ` (models range ${Math.round(Math.min(...lows))}°F to ${Math.round(Math.max(...lows))}°F)` : ""}.`);
-      }
-    }
-    const wind = meanSeries(det, "wind_speed_10m");
-    let wi = -1;
-    t.forEach((ms, i) => {
-      if (ms >= now && ms <= now + 5 * 24 * H && Number.isFinite(wind[i]) && (wi < 0 || wind[i] > wind[wi])) wi = i;
-    });
-    if (wi >= 0 && wind[wi] >= 20) out.push(`Windiest: ${partOfDay(t[wi], section)}, around ${Math.round(wind[wi])} mph sustained (gusts run higher).`);
-  }
-  const n = afdNotes(data.afd);
-  const body = String(data.afd?.afd?.productText || "")
-    .replace(/\r/g, "")
-    .split(/\n\.AVIATION/i)[0]
-    .replace(/\s+/g, " ");
-  if (n) {
-    const fog = (body.match(/[^.!?]+[.!?]+/g) || []).map((x) => x.trim()).find((x) => /\b(fog|stratus|inversion)\b/i.test(x) && x.length < 260);
-    if (fog) out.push(`NWS on fog and low clouds: “${fog.replace(/^[-*]\s*/, "")}”`);
-  }
-  const pat = patternLine(section);
-  if (pat) out.push(`Pattern: ${pat}`);
-  return out;
-}
 
 /* ---------- Wasatch storm cycle (Utah): every storm in the next 10 days, the 10-day total at this
    point with its ensemble range, and each resort's mid/peak snow per storm. ---------- */
@@ -1366,7 +1470,7 @@ function avyLine(o) {
 function storyCard(o, kinds, data, section, sum, pt) {
   if (!o || typeof ForecastStory === "undefined") return "";
   try {
-    const st = ForecastStory.build(o, { section, sum, kinds, afdQuote: "", afdText: data.afd?.afd?.productText || "", impacts: data.det?.hourly ? impactsLines(data, section) : [] }); // NWS key messages have their own card below
+    const st = ForecastStory.build(o, { section, sum, kinds, afdQuote: "", afdText: data.afd?.afd?.productText || "", pattern: { ...(patternRegimes(insRegional?.reg, section) || {}), mrd: insRegional?.mrd || "", afd: data.afd?.afd?.productText || "", section: section === "ne" ? "ne" : "utah" } }); // NWS key messages have their own card below
     const rc = section === "utah" && insSnotel && ForecastStory.recap ? ForecastStory.recap(insSnotel, { slug: o.slug, tz: o.tz }) : null;
     if (section === "utah" && insScore) st.score = ForecastStory.scorecard(insScore);
     if (rc) st.recap = [rc.text, ForecastStory.verify(rc, insPrevFc, data.afd?.afd?.productText), rc.note].filter(Boolean).join(" ");
@@ -1397,7 +1501,10 @@ async function loadInsights(pt, section) {
     section === "utah"
       ? Promise.race([Promise.all([(insSnotel ? Promise.resolve() : loadSnotelRecap()).then(loadPrevForecast), insAvy ? null : loadAvy(), insScore ? null : loadScore()]), new Promise((r) => setTimeout(r, 8000))])
       : Promise.resolve();
-  const [data, o, sum] = await Promise.all([insFetch(pt.p), outlookP, sumP, snoP]);
+  const regP = Promise.race([regionalFetch(section).catch(() => null), new Promise((r) => setTimeout(() => r(null), 10000))]);
+  const mrdP = Promise.race([pmdFetch("MRD").catch(() => ""), new Promise((r) => setTimeout(() => r(""), 8000))]);
+  const [data, o, sum, , reg, mrd] = await Promise.all([insFetch(pt.p), outlookP, sumP, snoP, regP, mrdP]);
+  insRegional = { reg, mrd };
   if (!el.isConnected || el.dataset.key !== pt.p.slice(0, 2).join(",")) return;
   let html = "",
     cycle = null;
@@ -1431,7 +1538,11 @@ async function loadInsights(pt, section) {
     const trendOf = (x) => ({ before: prevTotal(data.prev, x.current ? Date.now() : x.start - 6 * H, x.end + 6 * H), now: mean(x.models.map((m) => m.liquid)) });
     const story = storyCard(
       o,
-      storms.map((x) => ({ start: x.start, end: x.end, win: o ? stormWindow(x) : null, current: x.current, nwsLiq: x.nws?.liquid?.inches, merged: x.merged || null, gap: x.gap || null, trend: trendOf(x), ...stormStory(x, data, section) })),
+      storms.map((x) => {
+        const win = o ? stormWindow(x) : null;
+        const track = stormTrack(insRegional?.reg, { lat: pt.p[0], lon: pt.p[1] }, ...(win || [x.start, x.end]));
+        return { start: x.start, end: x.end, win, current: x.current, nwsLiq: x.nws?.liquid?.inches, merged: x.merged || null, gap: x.gap || null, trend: trendOf(x), track, ...stormStory(x, data, section) };
+      }),
       data,
       section,
       sum,
