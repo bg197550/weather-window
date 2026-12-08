@@ -220,7 +220,7 @@ const ForecastStory = (() => {
     }
     // What decides it: the sentence about the track/depth/placement or model differences.
     const WHY = /\b(track|placement|position|positioning|depth|deeper|digs?|further (?:north|south|east|west)|farther (?:north|south|east|west)|glancing|depend\w*|hinge\w*|differences|key (?:question|uncertainty))\b/i;
-    const why = sentences.filter((s) => WHY.test(s) && !scen.includes(s) && s.length < 320).sort((a, b) => (/glancing|track|deeper|north|south/i.test(b) ? 1 : 0) - (/glancing|track|deeper|north|south/i.test(a) ? 1 : 0))[0] || null;
+    const whyAll = sentences.filter((s) => WHY.test(s) && !scen.includes(s) && s.length < 320).sort((a, b) => (/glancing|track|deeper|north|south/i.test(b) ? 1 : 0) - (/glancing|track|deeper|north|south/i.test(a) ? 1 : 0));
     const unsure = /uncertain|low confidence|low to (?:medium|moderate)|wide range|spread|subtle differences|disagree|tricky|difficult/i.test(keep.join(" "));
     const trim = (s) => (s.length > 300 ? s.slice(0, 295).replace(/\s\S*$/, "") + "…" : s);
     // Without amounts, the sentences that give odds ("about 50% of the members have appreciable moisture")
@@ -237,6 +237,8 @@ const ForecastStory = (() => {
         }
       }
     const quotes = [...view, ...(trend ? [trend] : [])].slice(0, 2);
+    // Never quote the same sentence twice: "what decides it" skips anything already quoted.
+    const why = whyAll.find((x) => !quotes.includes(x)) || null;
     return { scen: quotes.map(trim), why: why && trim(why), unsure, maxIn, odds, zone };
   }
   const tempAt = (o, h) => {

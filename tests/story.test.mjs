@@ -369,3 +369,11 @@ test("overlapping storm windows read as one storm in the summary", () => {
   assert.equal(st.short.length, 1);
   assert.doesNotMatch(st.summary, /After that/);
 });
+test("a sentence quoted as the forecasters' view isn't repeated as what decides it", () => {
+  const afd = `\n.DISCUSSION...High pressure holds through Thursday.\n\nFor Friday, from an ensemble perspective, all ensemble members show the parent deeper trough moving through a portion of northern Utah and southwest Wyoming, with around 40% of members favoring a deeper trough over Utah. Details remain uncertain for this storm.\n\n&&\n`;
+  const local = (ms) => ({ weekday: new Date(ms).toLocaleDateString("en-US", { weekday: "long", timeZone: "America/Denver" }) });
+  const fri = Date.parse("2026-11-20T18:00:00Z");
+  const v = Story.nwsView(afd, { fromMs: fri, toMs: fri + 30 * 3600e3, local });
+  assert.match(v.scen[0], /40% of members favoring a deeper trough/);
+  assert.ok(!v.scen.includes(v.why));
+});
