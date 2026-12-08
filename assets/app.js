@@ -558,7 +558,9 @@ async function loadOverview(place, section) {
           draw();
         }),
     );
-    loadInsights(pts[daysPick], section);
+    // Insights loads after this script; on a fast first render it may not be defined yet.
+    if (typeof loadInsights === "function") loadInsights(pts[daysPick], section);
+    else window.addEventListener("load", () => typeof loadInsights === "function" && loadInsights(pts[daysPick], section), { once: true });
     loadHourly(place, section, pts);
     loadModels(place, section);
   };
