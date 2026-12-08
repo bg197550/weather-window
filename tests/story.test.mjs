@@ -286,7 +286,7 @@ test("Climate Prediction Center reasoning for the region, in plain words", () =>
   assert.equal(l.length, 2);
   assert.equal(l[0].label, "6–10 days (Dec 13–17)");
   assert.match(l[0].text, /features broad troughing over the Bering Sea and North Pacific, ridging \(higher-than-normal pressure aloft\) over the West Coast/);
-  assert.match(l[0].text, /Positive upper-level height anomalies over the California coast|ridging \(higher-than-normal pressure aloft\) over the California coast/);
+  assert.match(l[0].text, /Ridging \(higher-than-normal pressure aloft\) over the California coast/);
   assert.doesNotMatch(l[0].text, /Alaska|CONUS/);
   assert.equal(l[1].label, "8–14 days (Dec 15–21)");
   assert.match(l[1].text, /^Ridging is forecast to strengthen over the West Coast in week 2/);
@@ -349,6 +349,7 @@ test("scattered models: says the band placement is unsettled and why", () => {
 test("CPC text keeps U.S. intact and a one-day blip folds into the pattern", () => {
   const l = Story.outlookLines(MRD, "utah");
   assert.match(l[0].text, /another trough over the central U\.S\. and moderate/);
+  assert.match(l[0].text, /\. Ridging \(higher-than-normal pressure aloft\) over the California coast/);
   const o = outlook();
   const t0 = Date.parse(o.built), D = 86400e3;
   const big = Story.bigPicture(

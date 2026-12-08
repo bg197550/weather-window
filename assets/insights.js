@@ -150,24 +150,44 @@ function regionalFetch(section) {
   const key = section === "ne" ? "ne" : "utah";
   const hit = regionalCache.get(key);
   if (hit && Date.now() - hit.time < 10 * 60000) return hit.promise;
-  const pts = [...TRACK_PTS[key].map((q) => [q[1], q[2], q[3]]), ...PATTERN_PTS[key].map((q) => [q[0], q[1], ""])];
-  const u = new URL("https://api.open-meteo.com/v1/forecast");
-  Object.entries({
-    latitude: pts.map((q) => q[0]).join(","),
-    longitude: pts.map((q) => q[1]).join(","),
-    elevation: pts.map((q) => (q[2] === "" ? "nan" : q[2])).join(","),
-    hourly: "precipitation,geopotential_height_500hPa,wind_direction_500hPa,wind_speed_500hPa",
-    models: TRACK_MODELS.map((m) => m[1]).join(","),
-    forecast_hours: 240,
-    past_hours: 6,
-    timezone: "UTC",
-    precipitation_unit: "inch",
-    wind_speed_unit: "mph",
-  }).forEach(([k, v]) => u.searchParams.set(k, v));
-  const promise = getJSON(u.toString()).then((j) => {
-    const arr = Array.isArray(j) ? j : [j];
-    const n = TRACK_PTS[key].length;
-    return { key, track: arr.slice(0, n), pattern: arr.slice(n) };
+  // Kept for 20 minutes in this browser: the transect is the same for every place in the region.
+  const lsKey = `ww-regional-${key}`;
+  try {
+    const saved = JSON.parse(localStorage.getItem(lsKey) || "null");
+    if (saved && Date.now() - saved.time < 20 * 60000 && saved.data?.track?.length) {
+      const promise = Promise.resolve(saved.data);
+      regionalCache.set(key, { time: saved.time, promise });
+      return promise;
+    }
+  } catch {}
+  const url = (pts, hourly, models) => {
+    const u = new URL("https://api.open-meteo.com/v1/forecast");
+    Object.entries({
+      latitude: pts.map((q) => q[0]).join(","),
+      longitude: pts.map((q) => q[1]).join(","),
+      ...(pts.every((q) => q[2] != null) ? { elevation: pts.map((q) => q[2]).join(",") } : {}),
+      hourly,
+      models: models.map((m) => m[1]).join(","),
+      forecast_hours: 240,
+      past_hours: 6,
+      timezone: "UTC",
+      precipitation_unit: "inch",
+      wind_speed_unit: "mph",
+    }).forEach(([k, v]) => u.searchParams.set(k, v));
+    return u.toString();
+  };
+  // Open-Meteo answers 429 when a burst of requests lands at once: wait and try once more.
+  const get = (u) => getJSON(u).catch((e) => (String(e.message) === "429" ? new Promise((r) => setTimeout(r, 2500)).then(() => getJSON(u)) : Promise.reject(e)));
+  const arr = (j) => (Array.isArray(j) ? j : [j]);
+  const promise = Promise.all([
+    get(url(TRACK_PTS[key].map((q) => [q[1], q[2], q[3]]), "precipitation,geopotential_height_500hPa", TRACK_MODELS)),
+    get(url(PATTERN_PTS[key].map((q) => [q[0], q[1], null]), "geopotential_height_500hPa,wind_direction_500hPa,wind_speed_500hPa", INS_MODELS)),
+  ]).then(([t, p]) => {
+    const data = { key, track: arr(t), pattern: arr(p) };
+    try {
+      localStorage.setItem(lsKey, JSON.stringify({ time: Date.now(), data }));
+    } catch {}
+    return data;
   });
   regionalCache.set(key, { time: Date.now(), promise });
   promise.catch(() => regionalCache.delete(key));
@@ -1502,7 +1522,7 @@ async function loadInsights(pt, section) {
     section === "utah"
       ? Promise.race([Promise.all([(insSnotel ? Promise.resolve() : loadSnotelRecap()).then(loadPrevForecast), insAvy ? null : loadAvy(), insScore ? null : loadScore()]), new Promise((r) => setTimeout(r, 8000))])
       : Promise.resolve();
-  const regP = Promise.race([regionalFetch(section).catch(() => null), new Promise((r) => setTimeout(() => r(null), 10000))]);
+  const regP = Promise.race([regionalFetch(section).catch((e) => (console.warn("Regional view", e), null)), new Promise((r) => setTimeout(() => r(null), 12000))]);
   const mrdP = Promise.race([pmdFetch("MRD").catch(() => ""), new Promise((r) => setTimeout(() => r(""), 8000))]);
   const [data, o, sum, , reg, mrd] = await Promise.all([insFetch(pt.p), outlookP, sumP, snoP, regP, mrdP]);
   insRegional = { reg, mrd };

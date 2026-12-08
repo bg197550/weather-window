@@ -820,7 +820,12 @@ const ForecastStory = (() => {
     [/\bbaroclinicity\b/gi, "temperature contrast"],
     [/\bmanual height blend\b/gi, "forecast blend"],
   ];
-  const plain = (x) => JARGON.reduce((t, [re, r]) => t.replace(re, r), x).replace(/\bUS\b/g, "U.S.").replace(/\s+/g, " ").trim();
+  const plain = (x) =>
+    JARGON.reduce((t, [re, r]) => t.replace(re, r), x)
+      .replace(/\bUS\b/g, "U.S.")
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/^[a-z]/, (ch) => ch.toUpperCase());
   const REGION_WORDS = {
     utah: /Great Basin|Intermountain|Rockies|Rocky Mountains|Four Corners|Utah|Wasatch|Southwest|southwestern (?:CONUS|US)|West Coast|western (?:CONUS|US)|\bthe West\b|California/i,
     ne: /Northeast|New England|Eastern Seaboard|East Coast|eastern (?:CONUS|US)|Mid-Atlantic|Great Lakes|Maritimes|\bthe East\b/i,
