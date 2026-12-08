@@ -203,3 +203,14 @@ test("no 'heaviest around midday' repeat when the peak falls in the arrival's pa
   const st = Story.build(o, { section: "utah", kinds: [{ start: t0 + 78 * H, end: t0 + 90 * H, win: [t0 + 77 * H, t0 + 96 * H] }], now: t0 + 1800e3 });
   assert.doesNotMatch(st.short[0].text, /around midday, heaviest around midday/);
 });
+test("without amounts, quotes the NWS odds and trend sentences", () => {
+  const afd = `\n.DISCUSSION...High pressure holds through Thursday.\n\nThis Friday trough is well represented amongst the ensemble\nmembers, but only about 50% of the members have appreciable\nmoisture for northern Utah while the other members are\non the drier side. The trend has been towards a wetter solution\nwith a band that could bring valley and mountain snow.\n\nThe pattern keeps the door open for more cold air. Details remain uncertain for this storm.\n\n&&\n`;
+  const local = (ms) => ({ weekday: new Date(ms).toLocaleDateString("en-US", { weekday: "long", timeZone: "America/Denver" }) });
+  const fri = Date.parse("2026-11-20T18:00:00Z");
+  const v = Story.nwsView(afd, { fromMs: fri, toMs: fri + 30 * 3600e3, local });
+  assert.equal(v.maxIn, null);
+  assert.equal(v.odds, "about 50%");
+  assert.ok(v.unsure);
+  assert.match(v.scen[0], /only about 50% of the members have appreciable moisture/);
+  assert.match(v.scen[1], /^The trend has been towards a wetter solution/);
+});

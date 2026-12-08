@@ -216,7 +216,21 @@ const ForecastStory = (() => {
     const why = sentences.filter((s) => WHY.test(s) && !scen.includes(s) && s.length < 320).sort((a, b) => (/glancing|track|deeper|north|south/i.test(b) ? 1 : 0) - (/glancing|track|deeper|north|south/i.test(a) ? 1 : 0))[0] || null;
     const unsure = /uncertain|low confidence|low to (?:medium|moderate)|wide range|spread|subtle differences|disagree|tricky|difficult/i.test(keep.join(" "));
     const trim = (s) => (s.length > 300 ? s.slice(0, 295).replace(/\s\S*$/, "") + "…" : s);
-    return { scen: scen.slice(0, 2).map(trim), why: why && trim(why), unsure, maxIn, odds, zone };
+    // Without amounts, the sentences that give odds ("about 50% of the members have appreciable moisture")
+    // or a trend ("the trend has been towards a wetter solution") still say the most.
+    const ODDSY = /\b(\d{1,2})\s*(?:%|percent\b)|\b(?:a|one|two)[- ]thirds?\b|\b(?:a|one)[- ]quarter\b|\bhalf (?:of|the)\b/i;
+    const view = scen.length ? scen : sentences.filter((x) => ODDSY.test(x) && /members|solutions|ensemble|guidance|models?/i.test(x) && x.length < 320).slice(0, 1);
+    const trend = sentences.find((x) => /\btrend\w*\b/i.test(x) && !view.includes(x) && x.length < 320) || null;
+    if (!odds)
+      for (const x of view) {
+        const m = x.match(ODDSY);
+        if (m) {
+          odds = m[1] ? `about ${m[1]}%` : ODDS.find(([re]) => re.test(m[0]))?.[1] ?? null;
+          break;
+        }
+      }
+    const quotes = [...view, ...(trend ? [trend] : [])].slice(0, 2);
+    return { scen: quotes.map(trim), why: why && trim(why), unsure, maxIn, odds, zone };
   }
   const tempAt = (o, h) => {
     let best = null;

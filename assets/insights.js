@@ -1016,7 +1016,7 @@ function impactsLines(data, section) {
     .replace(/\s+/g, " ");
   if (n) {
     const fog = (body.match(/[^.!?]+[.!?]+/g) || []).map((x) => x.trim()).find((x) => /\b(fog|stratus|inversion)\b/i.test(x) && x.length < 260);
-    if (fog) out.push(`NWS on fog and low clouds: “${fog}”`);
+    if (fog) out.push(`NWS on fog and low clouds: “${fog.replace(/^[-*]\s*/, "")}”`);
   }
   const pat = patternLine(section);
   if (pat) out.push(`Pattern: ${pat}`);
