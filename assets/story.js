@@ -756,13 +756,14 @@ const ForecastStory = (() => {
     const bandDir = DIRS[Math.round(((Math.atan2(bx, by) * 180) / Math.PI + 360) / 45) % 8];
     const near = Math.hypot(bx, by) < 1;
     const amount = `about ${water(top.liq)} of water`;
+    const gets = /^the \w*(?: \w+)*s$/i.test(homeR.name) && !/area$/i.test(homeR.name) ? "get" : "gets";
     let text;
     if (band.includes(homeR)) {
       const others = band.filter((r) => r !== homeR);
       text = `Aimed right at us: the heaviest band covers ${homeR.name}${others.length ? ` along with ${names(others)}` : ""} (${amount}).`;
     } else if (share >= 0.6)
-      text = `The heaviest band sets up ${near ? "just " : ""}${bandDir} of here, over ${names(band)} (${amount}); ${homeR.name} gets about ${water(homeR.liq)}, a bit less.`;
-    else text = `The storm's core tracks ${bandDir} of here, over ${names(band)} (${amount}); ${homeR.name} gets about ${water(homeR.liq)}, a glancing blow.`;
+      text = `The heaviest band sets up ${near ? "just " : ""}${bandDir} of here, over ${names(band)} (${amount}); ${homeR.name} ${gets} about ${water(homeR.liq)}, a bit less.`;
+    else text = `The storm's core tracks ${bandDir} of here, over ${names(band)} (${amount}); ${homeR.name} ${gets} about ${water(homeR.liq)}, a glancing blow.`;
     // Worth a line when the storm is sizable or its core misses us.
     if (top.liq >= 0.4 || share < 0.6) out.push({ label: "Track", text });
     // Models: only when they disagree here, or put the heaviest snow in different places.

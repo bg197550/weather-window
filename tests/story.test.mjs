@@ -391,3 +391,10 @@ test("Alta and Snyderville describe the same heaviest band consistently", () => 
   assert.equal(alta, "Aimed right at us: the heaviest band covers the Cottonwoods along with the northern Wasatch (about 0.45″ of water).");
   assert.equal(town, "The heaviest band sets up just northwest of here, over the northern Wasatch and the Cottonwoods (about 0.45″ of water); the Park City side gets about 0.3″, a bit less.");
 });
+test("plural place names take 'get'", () => {
+  const regions = [
+    { name: "the Tetons", lat: 43.59, lon: -110.83, liq: 0.5 },
+    { name: "the Cottonwoods", lat: 40.59, lon: -111.64, liq: 0.3 },
+  ];
+  assert.match(Story.trackNotes({ home: { lat: 40.59, lon: -111.64 }, regions, models: [] })[0].text, /the Cottonwoods get about 0\.3″/);
+});
