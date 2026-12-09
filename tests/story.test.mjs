@@ -398,3 +398,46 @@ test("plural place names take 'get'", () => {
   ];
   assert.match(Story.trackNotes({ home: { lat: 40.59, lon: -111.64 }, regions, models: [] })[0].text, /the Cottonwoods get about 0\.3″/);
 });
+
+const AFD_DEC9 = `
+.DISCUSSION...A cold front moves through Friday.
+
+All of the ensemble members have some amount of accumulating snow
+for the Wasatch Front with this frontal passage. A quick 1 to 2
+inches of snow with the initial passage is expected. The post-
+frontal environment stays moist through much of the weekend with
+the DGZ falling to ~8000-10000 feet with a stout northwest flow
+and continued lift through the DGZ lasting through most of the day
+on Saturday and into Sunday. Lake effect guidance is as high as
+75% on Saturday with the favored areas being across the eastern
+Salt Lake Valley. There is ~60% chance of exceeding 12" of snow
+across the Wasatch mountain from the Sessions down through the
+Cottonwoods. There is even a 25% chance of this amount across the
+eastern Salt Lake Valley. It's worth pointing out that the minimum
+NBM snow total is .7" at KSLC and 6" in the mountains. The 95th
+percentile is 17" at KSLC with over 30" in the mountains, FWIW.
+
+Another trailing wave is slated for Sunday night into Monday that
+would keep a moist northwest flow ongoing. Guidance keeps the
+pattern active with another potential wave on Tuesday evening.
+The Friday-Wednesday period has the potential to be snowing for a
+majority period across the Wasatch if the guidance holds as is.
+
+&&
+.AVIATION...VFR.
+`;
+test("official forecast and NWS odds lead when they run far snowier than the ensemble", () => {
+  const o = lightTown();
+  Object.assign(o, { name: "Alta", ski: true, summit: 10550, elev: 10550, base: 8530 });
+  const t0 = Date.parse(o.built), H = 3600e3;
+  // Built on a Wednesday so Friday's storm is "Friday".
+  const kinds = [{ start: t0 + 72 * H, end: t0 + 102 * H, win: [t0 + 66 * H, t0 + 108 * H], official: { nws: { snow: 7, full: true }, nbm: { liq: 0.4, snow: 11, cover: 1 } } }];
+  const st = Story.build(o, { section: "utah", kinds, afdText: AFD_DEC9, now: t0 + 1800e3 });
+  const lab = Object.fromEntries(st.short[0].notes.map((n) => [n.label, n.text]));
+  assert.match(st.headline, /the official forecast runs far snowier than the models here\. NWS gives about 60% odds of 12″ or more in the Wasatch mountains \(Sessions down through the Cottonwoods\), and the blend has about 11″ at the summit/);
+  assert.match(lab["Official forecast"], /^NWS forecast about 7″ for this spot; the National Blend of Models, which NWS forecasts start from, about 11″ at the summit from 0\.4″ of water \(fluffy snow, near 28:1\)\.$/);
+  assert.match(lab["NWS odds"], /About 60% odds of 12″ or more in the Wasatch mountains \(Sessions down through the Cottonwoods\); about 25% odds of 12″ or more in the eastern Salt Lake Valley; the blend's lowest run has 6″ in the mountains and 0\.7″ at KSLC; the blend's 95th percentile run has over 30″ in the mountains and 17″ at KSLC\./);
+  assert.match(lab["Heads up"], /They expect lake-effect snow off the Great Salt Lake, steady northwest-flow snow wrung out by the terrain and cold air in the snow-growth zone/);
+  assert.match(lab.Confidence, /the official forecast is far snowier than the ensemble here/);
+  assert.match(st.summary, /NWS forecasters see Friday through Wednesday as one long active stretch: “The Friday-Wednesday period has the potential to be snowing for a majority period across the Wasatch if the guidance holds as is\.”/);
+});

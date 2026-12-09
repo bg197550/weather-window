@@ -193,6 +193,40 @@ function regionalFetch(section) {
   promise.catch(() => regionalCache.delete(key));
   return promise;
 }
+/* The National Blend of Models at this place (the starting point for NWS forecasts): hourly water and snowfall,
+   at the summit for a ski area so it matches the story's numbers. */
+function nbmFetch(lat, lon, elevFt) {
+  const u = new URL("https://api.open-meteo.com/v1/forecast");
+  Object.entries({
+    latitude: lat,
+    longitude: lon,
+    ...(Number.isFinite(elevFt) ? { elevation: Math.round(elevFt / 3.28084) } : {}),
+    hourly: "precipitation,snowfall",
+    models: "ncep_nbm_conus",
+    forecast_hours: 240,
+    past_hours: 6,
+    timezone: "UTC",
+    precipitation_unit: "inch",
+  }).forEach(([k, v]) => u.searchParams.set(k, v));
+  return getJSON(u.toString());
+}
+/* NBM water and snow over a storm window, and how much of the window it covers. */
+function nbmWindow(j, a, b) {
+  const t = (j?.hourly?.time || []).map(insT),
+    p = j?.hourly?.precipitation_ncep_nbm_conus || j?.hourly?.precipitation || [],
+    sn = j?.hourly?.snowfall_ncep_nbm_conus || j?.hourly?.snowfall || [];
+  let liq = 0,
+    snow = 0,
+    n = 0;
+  for (let i = 0; i < t.length; i++)
+    if (t[i] >= a && t[i] < b && Number.isFinite(p[i])) {
+      liq += p[i];
+      snow += Number.isFinite(sn[i]) ? sn[i] : 0;
+      n++;
+    }
+  const hours = Math.max(1, Math.round((b - a) / H));
+  return n >= 3 ? { liq, snow, cover: n / hours } : null;
+}
 /* The Climate Prediction Center's 6–10 / 8–14 day discussion (PMD MRD). */
 function pmdFetch(loc = "MRD") {
   const hit = pmdCache.get(loc);
@@ -1536,8 +1570,9 @@ async function loadInsights(pt, section) {
       : Promise.resolve();
   const regP = Promise.race([regionalFetch(section).catch((e) => (console.warn("Regional view", e), null)), new Promise((r) => setTimeout(() => r(null), 12000))]);
   const mrdP = Promise.race([pmdFetch("MRD").catch(() => ""), new Promise((r) => setTimeout(() => r(""), 8000))]);
-  const [data, o, sum, , reg, mrd] = await Promise.all([insFetch(pt.p), outlookP, sumP, snoP, regP, mrdP]);
-  insRegional = { reg, mrd };
+  const nbmP = outlookP.then((o) => Promise.race([nbmFetch(pt.p[0], pt.p[1], o ? (o.ski ? o.summit : o.elev) : null).catch(() => null), new Promise((r) => setTimeout(() => r(null), 8000))]));
+  const [data, o, sum, , reg, mrd, nbm] = await Promise.all([insFetch(pt.p), outlookP, sumP, snoP, regP, mrdP, nbmP]);
+  insRegional = { reg, mrd, nbm };
   if (!el.isConnected || el.dataset.key !== pt.p.slice(0, 2).join(",")) return;
   let html = "",
     cycle = null;
@@ -1574,7 +1609,9 @@ async function loadInsights(pt, section) {
       storms.map((x) => {
         const win = o ? stormWindow(x) : null;
         const track = stormTrack(insRegional?.reg, { lat: pt.p[0], lon: pt.p[1] }, ...(win || [x.start, x.end]));
-        return { start: x.start, end: x.end, win, current: x.current, nwsLiq: x.nws?.liquid?.inches, merged: x.merged || null, gap: x.gap || null, trend: trendOf(x), track, ...stormStory(x, data, section) };
+        const nw = win || [x.start, x.end];
+        const official = { nws: x.nws?.snow ? { snow: x.nws.snow.inches, full: x.nws.snow.full, through: x.nws.snow.through } : null, nbm: nbmWindow(insRegional?.nbm, nw[0], nw[1]) };
+        return { start: x.start, end: x.end, win, current: x.current, nwsLiq: x.nws?.liquid?.inches, official, merged: x.merged || null, gap: x.gap || null, trend: trendOf(x), track, ...stormStory(x, data, section) };
       }),
       data,
       section,
