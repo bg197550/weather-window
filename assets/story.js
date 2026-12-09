@@ -628,7 +628,6 @@ const ForecastStory = (() => {
         if (m.nbm && m.nbm.snow >= 1.5 * Math.max(h.snow.mid, 1)) bits.push(`the blend has about ${inch(m.nbm.snow)} ${where}`);
         else if (m.nwsS != null && m.nwsS >= 1.5 * Math.max(h.snow.mid, 1)) bits.push(`the NWS grid has about ${inch(m.nwsS)} ${where}`);
         headline = `${name(h)}: the official forecast runs far snowier than the models here. ${cap(bits.join(", and "))}; the ensemble's middle number is ${likely(h)}.`;
-        if (h === S[0] && bits.length) sum1.splice(1, 0, `The official forecast is far snowier: ${bits.join(", and ")}.`);
       } else if (h?.meta?.big)
         headline = `${name(h)}: wide range. Most likely ${likely(h)} ${where}, but NWS forecasters see ${h.meta.nv.odds ? `${h.meta.nv.odds} odds of ` : "a chance of "}a snowier path with up to ${h.meta.nv.maxIn}″${h.meta.nv.zone ? ` in the ${h.meta.nv.zone}` : ""}.`;
       else if (h?.meta?.wide)
