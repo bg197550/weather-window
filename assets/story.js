@@ -544,10 +544,24 @@ const ForecastStory = (() => {
       const nwsS = off.nws && fin(off.nws.snow) && s.fromMs - now < 7 * 24 * H ? off.nws.snow : null;
       const nbm = off.nbm && fin(off.nbm.snow) && off.nbm.cover >= 0.8 ? off.nbm : null;
       const probs = nv?.probs || [];
-      const zp = probs.length ? (o.ski ? probs.find((q) => q.mtn) : probs.find((q) => q.valley)) || probs[0] : null;
+      // Which of the forecasters' zones applies here. In Utah the Park City side (east of about 111.6°W) sits
+      // outside both "the Cottonwoods" mountain zone and the Salt Lake Valley, and lake effect doesn't reach it.
+      const backSide = section === "utah" && fin(o.lon) && o.lon > -111.6;
+      const frontTown = section === "utah" && fin(o.lon) && o.lon < -111.75;
+      const zp = !probs.length
+        ? null
+        : o.ski
+          ? probs.find((q) => q.mtn && (!backSide || /park city|wasatch back|back side/i.test(q.where))) || null
+          : frontTown || !fin(o.lon)
+            ? probs.find((q) => q.valley) || null
+            : null;
       const mid = Math.max(sc?.mid ?? s.snow.mid, 1);
       const offTop = Math.max(nwsS ?? 0, nbm?.snow ?? 0);
       const offBig = snowy && offTop >= Math.max(3, 1.75 * mid);
+      const nwsBig = nwsS != null && nwsS >= Math.max(3, 1.5 * mid);
+      // Who is snowier: the NWS forecast itself, or only the blend it starts from.
+      const official = nwsBig || (!!zp && !nbm);
+      const who = official ? "The official forecast" : "The National Blend of Models (what NWS forecasts start from)";
       const probBig = !!zp && zp.pct >= 40 && zp.amt >= Math.max(4, 2 * mid);
       const nvBig = nv?.maxIn != null && nv.maxIn >= Math.max(4, 2 * top);
       const big = nvBig || offBig || probBig;
@@ -569,7 +583,7 @@ const ForecastStory = (() => {
         const level = (nv?.unsure && (wide || big)) || (wide && big) ? "low" : nv?.unsure || wide || big ? "fair" : "good";
         const why = [];
         if (nv?.unsure) why.push("NWS forecasters call this storm uncertain");
-        if (offBig || probBig) why.push("the official forecast is far snowier than the ensemble here");
+        if (offBig || probBig) why.push(official ? "the official forecast is far snowier than the ensemble here" : "the National Blend is far snowier than the ensemble here");
         else if (big) why.push(`their snowier scenario is well above the models here`);
         if (sc && wide) why.push(`the runs here span ${range(sc.lo, sc.hi)}`);
         else if (sc && !big) why.push(`the runs here mostly agree on ${Math.round(sc.hi) > 1 ? range(sc.lo, sc.hi) : "under an inch"}`);
@@ -590,14 +604,15 @@ const ForecastStory = (() => {
         const lead = [];
         if (zp) lead.push(`forecasters give about ${zp.pct}% odds of ${zp.amt}″ or more${zp.where ? ` in the ${zp.where.replace(/^the /i, "")}` : ""}`);
         if (nbm && nbm.snow >= 1.5 * mid) lead.push(`the blend has about ${amtS(nbm.snow)} ${at}`);
-        if (nwsS != null && nwsS >= 1.5 * mid) lead.push(`the NWS grid about ${amtS(nwsS)}`);
-        const causes = nv?.causes || [];
+        if (nwsBig) lead.push(`the NWS grid about ${amtS(nwsS)}`);
+        else if (nwsS != null) lead.push(`though the NWS grid itself says about ${amtS(nwsS)}`);
+        const causes = (nv?.causes || []).filter((x) => !(backSide && /lake-effect/.test(x)));
         const why = causes.length
           ? ` They expect ${causes.length > 1 ? `${causes.slice(0, -1).join(", ")} and ${causes.at(-1)}` : causes[0]}. The global ensembles behind the numbers here run on 25–50 km grids that smooth out the mountains and can't resolve that, so treat the ensemble as the low end.`
           : " The ensemble here may be missing terrain-driven snow the forecasters expect; treat it as the low end.";
         const ens = (sc?.mid ?? s.snow.mid) < 1 ? "under an inch" : `about ${inch(sc?.mid ?? s.snow.mid)}`;
         const list = lead.length > 1 ? `${lead.slice(0, -1).join(", ")} and ${lead.at(-1)}` : lead[0] || "NWS expects much more";
-        notes.push({ label: "Heads up", text: `The official forecast runs far snowier than the ensemble here (${ens}): ${list}.${why}` });
+        notes.push({ label: "Heads up", text: `${who} runs far snowier than the ensemble here (${ens}): ${list}.${why}` });
       } else if (nvBig) notes.push({ label: "Heads up", text: `The NWS discussion describes up to ${nv.maxIn}″${nv.zone ? ` in the ${nv.zone}` : ""}${nv.odds ? ` (${nv.odds} odds)` : ""}, while the models at this point top out near ${inch(Math.max(1, top))}. Their discussion covers a whole region, but treat the low numbers here as the cautious case.` });
       const watch = offBig || probBig
         ? "Whether the next ensemble runs climb toward the blend and the NWS numbers, and how far the lake effect and northwest flow reach once the front passes."
@@ -609,7 +624,7 @@ const ForecastStory = (() => {
             ? `Whether the ${trendDir} trend continues in the next runs.`
             : "";
       if (watch) notes.push({ label: "What to watch", text: watch });
-      s.meta = { sc, nv, big, wide, offBig, probBig, zp, nbm, nwsS, offTop };
+      s.meta = { sc, nv, big, wide, offBig, probBig, zp, nbm, nwsS, offTop, nwsBig, official };
       const title = `${s.i === 0 ? (s.ongoing ? "Current storm" : "Next storm") : `Storm ${s.i + 1}`} · ${c.dayName(s.fromMs)}${c.dayName(s.fromMs) === c.dayName(s.toMs) ? "" : ` → ${c.dayName(s.toMs)}`}`;
       return { title, text: p.join(" "), notes };
     });
@@ -627,7 +642,9 @@ const ForecastStory = (() => {
         if (m.zp) bits.push(`NWS gives about ${m.zp.pct}% odds of ${m.zp.amt}″ or more${m.zp.where ? ` in the ${m.zp.where.replace(/^the /i, "")}` : ""}`);
         if (m.nbm && m.nbm.snow >= 1.5 * Math.max(h.snow.mid, 1)) bits.push(`the blend has about ${inch(m.nbm.snow)} ${where}`);
         else if (m.nwsS != null && m.nwsS >= 1.5 * Math.max(h.snow.mid, 1)) bits.push(`the NWS grid has about ${inch(m.nwsS)} ${where}`);
-        headline = `${name(h)}: the official forecast runs far snowier than the models here. ${cap(bits.join(", and "))}; the ensemble's middle number is ${likely(h)}.`;
+        const lead = m.official ? "the official forecast runs" : "the National Blend of Models, which NWS forecasts start from, runs";
+        const but = !m.nwsBig && m.nwsS != null ? `, while the NWS grid itself says about ${inch(Math.max(1, m.nwsS))}` : "";
+        headline = `${name(h)}: ${lead} far snowier than the models here. ${cap(bits.join(", and "))}${but}; the ensemble's middle number is ${likely(h)}.`;
       } else if (h?.meta?.big)
         headline = `${name(h)}: wide range. Most likely ${likely(h)} ${where}, but NWS forecasters see ${h.meta.nv.odds ? `${h.meta.nv.odds} odds of ` : "a chance of "}a snowier path with up to ${h.meta.nv.maxIn}″${h.meta.nv.zone ? ` in the ${h.meta.nv.zone}` : ""}.`;
       else if (h?.meta?.wide)

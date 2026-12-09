@@ -1537,7 +1537,7 @@ function avyLine(o) {
 function storyCard(o, kinds, data, section, sum, pt) {
   if (!o || typeof ForecastStory === "undefined") return "";
   try {
-    const st = ForecastStory.build(o, { section, sum, kinds, afdQuote: "", afdText: data.afd?.afd?.productText || "", pattern: { ...(patternRegimes(insRegional?.reg, section) || {}), mrd: insRegional?.mrd || "", afd: data.afd?.afd?.productText || "", section: section === "ne" ? "ne" : "utah" } }); // NWS key messages have their own card below
+    const st = ForecastStory.build({ ...o, lat: o.lat ?? pt?.p?.[0], lon: o.lon ?? pt?.p?.[1] }, { section, sum, kinds, afdQuote: "", afdText: data.afd?.afd?.productText || "", pattern: { ...(patternRegimes(insRegional?.reg, section) || {}), mrd: insRegional?.mrd || "", afd: data.afd?.afd?.productText || "", section: section === "ne" ? "ne" : "utah" } }); // NWS key messages have their own card below
     const rc = section === "utah" && insSnotel && ForecastStory.recap ? ForecastStory.recap(insSnotel, { slug: o.slug, tz: o.tz }) : null;
     if (section === "utah" && insScore) st.score = ForecastStory.scorecard(insScore);
     if (rc) st.recap = [rc.text, ForecastStory.verify(rc, insPrevFc, data.afd?.afd?.productText), rc.note].filter(Boolean).join(" ");

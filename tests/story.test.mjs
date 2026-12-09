@@ -441,3 +441,15 @@ test("official forecast and NWS odds lead when they run far snowier than the ens
   assert.match(lab.Confidence, /the official forecast is far snowier than the ensemble here/);
   assert.match(st.summary, /NWS forecasters see Friday through Wednesday as one long active stretch: “The Friday-Wednesday period has the potential to be snowing for a majority period across the Wasatch if the guidance holds as is\.”/);
 });
+test("Park City side town: blend-only disagreement, no Salt Lake Valley odds or lake effect", () => {
+  const o = lightTown();
+  Object.assign(o, { name: "Snyderville", lat: 40.69, lon: -111.54 });
+  const t0 = Date.parse(o.built), H = 3600e3;
+  const kinds = [{ start: t0 + 72 * H, end: t0 + 102 * H, win: [t0 + 66 * H, t0 + 108 * H], official: { nws: { snow: 0.6, full: true }, nbm: { liq: 0.4, snow: 10, cover: 1 } } }];
+  const st = Story.build(o, { section: "utah", kinds, afdText: AFD_DEC9, now: t0 + 1800e3 });
+  assert.match(st.headline, /: the National Blend of Models, which NWS forecasts start from, runs far snowier than the models here\. The blend has about 10″ here, while the NWS grid itself says about 1″;/);
+  assert.doesNotMatch(st.headline, /Salt Lake Valley/);
+  const heads = st.short[0].notes.find((n) => n.label === "Heads up").text;
+  assert.match(heads, /^The National Blend of Models \(what NWS forecasts start from\) runs far snowier/);
+  assert.doesNotMatch(heads, /lake-effect|Salt Lake Valley/);
+});
