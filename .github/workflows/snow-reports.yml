@@ -1,6 +1,11 @@
 name: Refresh resort snow reports
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the snapshot to the data branch
+        type: boolean
+        default: true
   push:
     branches: [main]
     paths:
@@ -23,10 +28,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install requests lxml
-      - run: python -m unittest discover -s tests -p test_collect_snow_reports.py
+      - run: pip install requests lxml playwright
+      # Resort pages that draw their report in the browser are read in headless Chromium.
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m unittest discover -s tests -p "test_*reports.py"
       - run: python scripts/collect_snow_reports.py --output "$RUNNER_TEMP/resort-reports.json"
+        env:
+          UDOT_KEY: ${{ secrets.UDOT_KEY }}
+      - name: Show what was read
+        run: |
+          python - "$RUNNER_TEMP/resort-reports.json" <<'PY'
+          import json, sys
+          for name, r in json.load(open(sys.argv[1])).items():
+              own = [f for f in ("snow", "snow48", "snow7d", "base", "season", "lifts", "trails", "groomed") if r.get(f) and not str(r.get("sources", {}).get(f, "")).startswith(("https://www.skiutah", "https://www.onthesnow", "https://skivermont", "https://www.skinh"))]
+              rep = (r.get("report") or {}).get("text", "")
+              print(f"{name:16} {r.get('official_status'):11} own={','.join(own):45} report={len(rep):4} road={'yes' if r.get('road') else '-'}  {rep[:90]}")
+          PY
       - name: Publish the report snapshot
+        if: github.event_name != 'workflow_dispatch' || inputs.publish
         run: |
           git fetch --depth 1 origin data
           git worktree add --detach "$RUNNER_TEMP/data" FETCH_HEAD

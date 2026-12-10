@@ -2,6 +2,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import json
+import os
 from pathlib import Path
 import re
 from xml.etree import ElementTree
@@ -51,6 +52,194 @@ SOCIAL_POST = re.compile(
     r"https://(?:www\.)?(?:(?:x|twitter)\.com/[^/]+/status/\d+|"
     r"instagram\.com/(?:p|reel)/[\w-]+|facebook\.com/[^/]+/posts/[^/?#]+)(?:[/?#]|$)", re.I
 )
+
+
+# ---- Rendered pages -------------------------------------------------------------------------
+# Many resort reports are drawn in the browser, so a plain download sees an empty page. These are
+# opened in a headless browser, the way a visitor sees them, and read from the page's visible text.
+NUMBER = r"(\d+(?:\.\d+)?)"
+VALUE_LINE = re.compile(rf'^{NUMBER}\s*(?:["”″]|in(?:ches)?\b|cm\b)?$', re.I)
+LABELS = {
+    "snow": re.compile(r"^(?:last )?24[ -]?(?:hours?|hrs?)\.?(?: snow(?:fall)?)?$|^snow 24 hrs?\.?$|^new snow(?: 24 ?hrs?)?$", re.I),
+    "snow48": re.compile(r"^(?:last )?48[ -]?(?:hours?|hrs?)\.?(?: snow(?:fall)?)?$|^snow 48 hrs?\.?$", re.I),
+    "snow7d": re.compile(r"^(?:last )?7[ -]?days?(?: snow(?:fall)?)?$|^snow 7 days$", re.I),
+    "base": re.compile(r"^(?:mid-mountain )?base(?: depth)?$", re.I),
+    "season": re.compile(r"^(?:snow )?season(?: total| snowfall)?$|^current$|^season to date$", re.I),
+}
+INLINE = {
+    "snow": re.compile(rf"^(?:last )?24[ -]?(?:hours?|hrs?)\.?\s*:\s*{NUMBER}", re.I),
+    "snow48": re.compile(rf"^(?:last )?48[ -]?(?:hours?|hrs?)\.?\s*:\s*{NUMBER}", re.I),
+    "snow7d": re.compile(rf"^(?:last )?7[ -]?days?\s*:\s*{NUMBER}", re.I),
+    "base": re.compile(rf"^base(?: depth)?\s*:\s*{NUMBER}", re.I),
+    "season": re.compile(rf"^season(?: total| snowfall)?\s*:\s*{NUMBER}", re.I),
+}
+# Vail pages print the value first, then a two-line label ("3in" / "24 HOUR" / "SNOWFALL").
+SUFFIX = re.compile(r"^(?:snowfall|depth|season)$", re.I)
+COUNTS = {
+    "lifts": (re.compile(r"^open lifts$", re.I), re.compile(r"^lifts(?: open)?$", re.I)),
+    "trails": (re.compile(r"^open (?:trails|runs)$", re.I), re.compile(r"^(?:trails|runs)(?: open)?$", re.I)),
+    "groomed": (re.compile(r"^groomed (?:runs|trails)$", re.I), re.compile(r"^(?:trails|runs) groomed$|^groomed (?:runs|trails)$", re.I)),
+}
+NARRATIVE = re.compile(r"^(?:daily message|morning report|snow reporter[’']s notes|written report|snow report notes|"
+                       r"conditions report|today[’']s report|mountain update|snow report comments)$", re.I)
+STOP = re.compile(r"^(?:more resources|lifts? (?:&|and) trails|weather|forecast|trail maps?|activities|webcams?|"
+                  r"lift status|trail status|terrain parks?|uphill travel|road conditions|mountain safety|"
+                  r"printer friendly|share|view all|read more)$", re.I)
+UPDATED = re.compile(r"^(?:last )?updated:?\s*(.+)$|^((?:mon|tues|wednes|thurs|fri|satur|sun)day,? [a-z]+ \d{1,2}.*)$|^([a-z]+ \d{1,2}(?:st|nd|rd|th)?,? (?:\d{4},? )?(?:at )?\d{1,2}(?::\d\d)?\s*[ap]\.?m\.?.*)$", re.I)
+
+
+def rendered_lines(text):
+    return [" ".join(line.split()) for line in (text or "").splitlines() if line.strip()]
+
+
+def parse_rendered(text):
+    """Report numbers and the written report from a page's visible text, in any of the three layouts."""
+    lines = rendered_lines(text)
+    out = {}
+
+    def value_at(j):
+        m = VALUE_LINE.match(lines[j]) if 0 <= j < len(lines) else None
+        return f'{m.group(1)}"' if m else None
+
+    for i, line in enumerate(lines):
+        for field, pattern in INLINE.items():
+            m = pattern.match(line)
+            if m and field not in out:
+                out[field] = f'{m.group(1)}"'
+        for field, pattern in LABELS.items():
+            if field in out or not pattern.match(line):
+                continue
+            if i + 1 < len(lines) and SUFFIX.match(lines[i + 1]):
+                value = value_at(i - 1)
+            elif i >= 3 and lines[i - 1].upper() == "CM" and lines[i - 2].upper() == "IN":
+                value = value_at(i - 3)  # Alterra widget: "34" / "IN" / "CM" / "BASE"
+            else:
+                # Label then value, sometimes with a second label in between ("Snow 24 Hrs." / "Snow Overnight" / 0").
+                value = value_at(i + 1) or (value_at(i + 2) if i + 2 < len(lines) and not VALUE_LINE.match(lines[i + 1]) and len(lines[i + 1]) < 30 else None)
+            if value:
+                out[field] = value
+        for field, (after, before) in COUNTS.items():
+            if field in out:
+                continue
+            frac = re.fullmatch(r"(\d+)\s*/\s*(\d+)", lines[i - 1]) if after.match(line) and i > 0 else None
+            if frac:
+                out[field] = ratio(f"{frac[1]}/{frac[2]}")
+            elif before.match(line) and i + 2 < len(lines):
+                n = re.fullmatch(r"\d+", lines[i + 1])
+                of = re.fullmatch(r"(?:of|/)\s*(\d+)", lines[i + 2])
+                if n and of:
+                    out[field] = ratio(f"{n[0]}/{of[1]}")
+    # The written report: the paragraph(s) under its heading, without dates, promotions or the next section.
+    for i, line in enumerate(lines):
+        if not NARRATIVE.match(line):
+            continue
+        parts, updated = [], None
+        for nxt in lines[i + 1:i + 14]:
+            if STOP.match(nxt) or NARRATIVE.match(nxt) or (nxt.isupper() and len(nxt) < 40 and parts):
+                break
+            m = UPDATED.match(nxt)
+            if m and len(nxt) < 70:
+                updated = updated or next(g for g in m.groups() if g)
+                continue
+            dated = re.match(r"^([A-Z][a-z]+ \d{1,2}(?:st|nd|rd|th)?,? (?:\d{4} )?(?:at )?\d{1,2}(?::\d\d)?\s*[ap]\.?m\.?)\s*[—–-]\s*(.+)$", nxt)
+            if dated:
+                updated, nxt = updated or dated[1], dated[2]
+            if PROMOTION.search(nxt) or len(nxt) < 25:
+                continue
+            parts.append(nxt)
+            if sum(map(len, parts)) > 650:
+                break
+        report = " ".join(parts).strip()
+        if len(report) >= 40:
+            if len(report) > 700:
+                report = report[:690].rsplit(" ", 1)[0] + "…"
+            out["report"] = {"text": report, "updated": updated}
+            break
+    return out
+
+
+def render_pages(urls, wait_ms=5000):
+    """{name: visible text} for each page, rendered in headless Chromium. Empty when Playwright is missing."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        print("Playwright is not installed; skipping rendered pages.")
+        return {}
+    texts = {}
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        context = browser.new_context(
+            user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 WeatherWindow/1.0",
+            viewport={"width": 1280, "height": 2000},
+        )
+        context.route("**/*", lambda route: route.abort() if route.request.resource_type in ("image", "media", "font") else route.continue_())
+        for name, url in urls.items():
+            page = context.new_page()
+            try:
+                page.goto(url, wait_until="domcontentloaded", timeout=45000)
+                page.wait_for_timeout(wait_ms)
+                texts[name] = (page.url, page.inner_text("body"))
+            except Exception as error:  # a slow or broken page shouldn't stop the rest
+                print(f"{name} rendered page: {error}")
+            finally:
+                page.close()
+        browser.close()
+    return texts
+
+
+def apply_rendered(data, rendered):
+    for name, (url, text) in rendered.items():
+        report = data.get(name)
+        if report is None:
+            continue
+        parsed = parse_rendered(text)
+        for field in ("lifts", "trails", "snow", "season"):
+            add_field(report, field, parsed.get(field), url, period="24h" if field == "snow" else None)
+        for field in ("snow48", "snow7d", "base", "groomed"):
+            add_field(report, field, parsed.get(field), url)
+        if parsed.get("report"):
+            report["report"] = {**parsed["report"], "url": url}
+        if any(parsed.get(f) for f in FIELDS) and report.get("official_status") != "ok":
+            report["official_status"] = "ok"
+
+
+# ---- UDOT canyon roads (needs a free UDOT Traffic developer key in UDOT_KEY) -------------------
+CANYONS = {
+    "SR-210": {"label": "Little Cottonwood Canyon (SR-210)", "match": re.compile(r"\bSR[- ]?210\b|little cottonwood", re.I), "resorts": ("Alta", "Snowbird")},
+    "SR-190": {"label": "Big Cottonwood Canyon (SR-190)", "match": re.compile(r"\bSR[- ]?190\b|big cottonwood", re.I), "resorts": ("Solitude", "Brighton")},
+}
+
+
+def udot_roads(key, get=None):
+    """Closures, restrictions and road conditions for the Cottonwood canyons, keyed by route."""
+    get = get or (lambda url: read(url).json())
+    base = "https://www.udottraffic.utah.gov/api/v2/get"
+    out = {route: {"label": c["label"], "events": [], "conditions": []} for route, c in CANYONS.items()}
+    for kind in ("event", "roadconditions", "alerts"):
+        try:
+            items = get(f"{base}/{kind}?key={key}&format=json")
+        except (requests.RequestException, ValueError) as error:
+            print(f"UDOT {kind}: {error}")
+            continue
+        for item in items if isinstance(items, list) else []:
+            blob = " ".join(str(v) for v in item.values() if isinstance(v, (str, int, float)))
+            for route, c in CANYONS.items():
+                if not c["match"].search(blob):
+                    continue
+                if kind == "roadconditions":
+                    text = " · ".join(str(item[k]) for k in ("RoadCondition", "WeatherCondition", "Restriction") if item.get(k) and str(item[k]).lower() not in ("none", "no restrictions", "null"))
+                    if text:
+                        out[route]["conditions"].append(text)
+                else:
+                    text = item.get("Description") or item.get("Message") or item.get("EventType") or ""
+                    if text:
+                        closed = bool(item.get("IsFullClosure")) or bool(re.search(r"\bclos(?:ed|ure)\b|interlodge", text, re.I))
+                        out[route]["events"].append({"text": " ".join(str(text).split())[:300], "closure": closed})
+    for route in out.values():
+        route["closed"] = any(e["closure"] for e in route["events"])
+        route["events"] = route["events"][:3]
+        route["conditions"] = list(dict.fromkeys(route["conditions"]))[:2]
+    return out
 
 
 def read(url):
@@ -299,6 +488,8 @@ def ski_new_hampshire(data, page, markup):
 def collect():
     with ThreadPoolExecutor(max_workers=10) as pool:
         data = dict(pool.map(fetch_official, URLS.items()))
+    # Each resort's own page as a visitor sees it: fills what the plain download missed, and the written report.
+    apply_rendered(data, render_pages(URLS))
     supplemental = [
         ("https://www.skiutah.com/snowreport", ski_utah),
         ("https://www.onthesnow.com/utah/skireport", regional_table),
@@ -335,6 +526,15 @@ def collect():
         except (requests.RequestException, ValueError) as error:
             print(f"{name} supplemental resort page: {error}")
 
+    key = os.environ.get("UDOT_KEY", "").strip()
+    if key:
+        roads = udot_roads(key)
+        checked_roads = datetime.now(timezone.utc).isoformat()
+        for route in roads.values():
+            route["checked"] = checked_roads
+        for route, canyon in CANYONS.items():
+            for name in canyon["resorts"]:
+                data[name]["road"] = roads[route]
     if data["Gunstock"].get("opening_status"):
         data["Gunstock"].pop("projected_opening", None)
     checked = datetime.now(timezone.utc).isoformat()
