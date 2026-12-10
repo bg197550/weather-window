@@ -133,58 +133,95 @@ def parse_rendered(text):
         m = FRACTION_LINE.match(lines[j]) if 0 <= j < len(lines) else None
         return ratio(f"{m[1]}/{m[2]}") if m else None
 
-    def value_first(marks, get):
-        # Most pages put the label first; some print the value first ("0"" / "24hr" / "0"" / "48hr" ...).
-        # Read it from the edges of the first cluster of labels: a value only after the first label means
-        # label-first; a value only before the last one means value-first.
+    def order(marks, get):
+        """True for value-first, False for label-first, None when the edges of the first label cluster don't say."""
         if not marks:
-            return False
+            return None
         cluster = [marks[0]]
         for m in marks[1:]:
             if m - cluster[-1] > 4:
                 break
             cluster.append(m)
-        for m, edge in ((cluster[0], "first"), (cluster[-1], "last")):
-            before, after = bool(get(m - 1)), bool(get(m + 1))
+        for m in (cluster[0], cluster[-1]):
+            before = bool(get(m - 1))
+            after = bool(get(m + 1) or (m + 1 in marks and get(m + 2)))  # "Snow 24 Hrs." / "Snow Overnight" / 0"
             if before != after:
                 return before
-        return False
+        return None
 
-    snow_marks = [i for i, l in enumerate(lines) if any(p.match(l) for p in LABELS.values()) or OVERNIGHT.match(l)]
-    snow_first = value_first(snow_marks, value_at)
-    count_marks = [i for i, l in enumerate(lines) if any(p.match(l) for p in COUNTS.values())]
-    count_first = value_first(count_marks, fraction_at)
+    def read_snow(first):
+        got = {}
+        for i, line in enumerate(lines):
+            for field, pattern in LABELS.items():
+                if field in got or not pattern.match(line):
+                    continue
+                bare_base = field == "base" and "depth" not in line.lower()
+                if first:
+                    value = value_at(i - 1, inches=bare_base)
+                elif i >= 3 and lines[i - 1].upper() == "CM" and lines[i - 2].upper() == "IN":
+                    value = value_at(i - 3)  # Alterra widget: "34" / "IN" / "CM" / "BASE"
+                elif bare_base:
+                    value = value_at(i + 1, inches=True)  # a bare "Base" is often base-area weather
+                else:
+                    value = value_at(i + 1) or (value_at(i + 2) if i + 2 < len(lines) and not VALUE_LINE.match(lines[i + 1]) and len(lines[i + 1]) < 30 else None)
+                if value:
+                    got[field] = value
+        return got
 
-    for i, line in enumerate(lines):
+    def read_counts(first):
+        got = {}
+        for i, line in enumerate(lines):
+            for field, pattern in COUNTS.items():
+                if field in got or not pattern.match(line):
+                    continue
+                value = fraction_at(i - 1) if first else fraction_at(i + 1)
+                if not value and i + 2 < len(lines):  # "Lifts" / "4" / "of 19"
+                    n = re.fullmatch(r"\d+", lines[i + 1])
+                    of = re.fullmatch(r"(?:of|/)\s*(\d+)", lines[i + 2])
+                    value = ratio(f"{n[0]}/{of[1]}") if n and of else None
+                if value:
+                    got[field] = value
+        return got
+
+    def num(v):
+        return float(re.match(r"[\d.]+", v)[0]) if v else None
+
+    def snow_score(got):
+        order_ = [num(got.get(f)) for f in ("snow", "snow48", "snow7d", "season")]
+        vals = [v for v in order_ if v is not None]
+        ok = sum(a <= b for a, b in zip(vals, vals[1:])) - 2 * sum(a > b for a, b in zip(vals, vals[1:]))
+        if got.get("base") and got.get("season"):
+            ok += 1 if num(got["base"]) <= num(got["season"]) or num(got["season"]) == 0 else -2
+        return ok + len(got)
+
+    def count_score(got):
+        total = {f: int(v.split(" / ")[1]) for f, v in got.items()}
+        ok = 0
+        if "lifts" in total and "trails" in total:
+            ok += 1 if total["lifts"] < total["trails"] else -2
+        if "groomed" in total and "trails" in total:
+            ok += 1 if total["groomed"] <= total["trails"] else -2
+        return ok + len(got)
+
+    # Most pages put the label first; some print the value first ("0"" / "24hr" / "0"" / "48hr" ...).
+    # The edges of the first cluster of labels usually say which; when they don't, keep the reading that
+    # makes physical sense (24h <= 48h <= 7 days <= season, base <= season, fewer lifts than trails).
+    for marks, get, read, score in (
+        ([i for i, l in enumerate(lines) if any(p.match(l) for p in LABELS.values()) or OVERNIGHT.match(l)], value_at, read_snow, snow_score),
+        ([i for i, l in enumerate(lines) if any(p.match(l) for p in COUNTS.values())], fraction_at, read_counts, count_score),
+    ):
+        first = order(marks, get)
+        if first is None:
+            a_, b_ = read(False), read(True)
+            got = b_ if score(b_) > score(a_) else a_
+        else:
+            got = read(first)
+        out.update(got)
+    for line in lines:
         for field, pattern in INLINE.items():
             m = pattern.match(line)
-            if m and field not in out:
-                out[field] = f'{m.group(1)}"'
-        for field, pattern in LABELS.items():
-            if field in out or not pattern.match(line):
-                continue
-            bare_base = field == "base" and "depth" not in line.lower()
-            if snow_first:
-                value = value_at(i - 1, inches=bare_base)
-            elif i >= 3 and lines[i - 1].upper() == "CM" and lines[i - 2].upper() == "IN":
-                value = value_at(i - 3)  # Alterra widget: "34" / "IN" / "CM" / "BASE"
-            elif bare_base:
-                value = value_at(i + 1, inches=True)  # a bare "Base" is often base-area weather
-            else:
-                # Label then value, sometimes with a second label in between ("Snow 24 Hrs." / "Snow Overnight" / 0").
-                value = value_at(i + 1) or (value_at(i + 2) if i + 2 < len(lines) and not VALUE_LINE.match(lines[i + 1]) and len(lines[i + 1]) < 30 else None)
-            if value:
-                out[field] = value
-        for field, pattern in COUNTS.items():
-            if field in out or not pattern.match(line):
-                continue
-            value = fraction_at(i - 1) if count_first else fraction_at(i + 1)
-            if not value and i + 2 < len(lines):  # "Lifts" / "4" / "of 19"
-                n = re.fullmatch(r"\d+", lines[i + 1])
-                of = re.fullmatch(r"(?:of|/)\s*(\d+)", lines[i + 2])
-                value = ratio(f"{n[0]}/{of[1]}") if n and of else None
-            if value:
-                out[field] = value
+            if m:
+                out.setdefault(field, f'{m.group(1)}"')
     # The written report: the paragraph(s) under its heading, without dates, promotions or the next section.
     candidates = []
     for i, line in enumerate(lines):

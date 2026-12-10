@@ -135,6 +135,15 @@ class HeadingAndRoadTests(unittest.TestCase):
         r = parse_rendered("\n".join(['10"', "VIEW FULL REPORT", "LIFTS & TRAILS STATUS", "Open Lifts", "5/19", "Open Trails", "18/155", "Groomed Trails", "16/18"]))
         self.assertEqual((r["lifts"], r["trails"], r["groomed"]), ("5 / 19", "18 / 155", "16 / 18"))
 
+    def test_brighton_with_snow_badge_above(self):
+        r = parse_rendered("\n".join(["Open conditions trails menu", '0"', "Snow 24 Hrs.", "Snow Overnight", '0"', "Snow 7 Days", '28"',
+                                       "Snow Season Total", '112"', "Base Depth", '41"', "LIFT STATUS"]))
+        self.assertEqual((r["snow"], r["snow7d"], r["season"], r["base"]), ('0"', '28"', '112"', '41"'))
+
+    def test_stratton_counts_with_numbers_on_both_sides(self):
+        r = parse_rendered("\n".join(["Base Forecast", "4 / 14", "OPEN LIFTS", "12 / 99", "OPEN TRAILS", "12 / 99", "GROOMED RUNS", "65 / 670", "OPEN ACRES"]))
+        self.assertEqual((r["lifts"], r["trails"], r["groomed"]), ("4 / 14", "12 / 99", "12 / 99"))
+
     def test_sugarloaf_heading_with_time(self):
         r = parse_rendered("\n".join(["Morning Report, 6:55 AM", "Good morning, Sugarloafers.",
                                        "It sure is nice to see so much white on the webcams. The snowmakers have really been getting after it."]))
