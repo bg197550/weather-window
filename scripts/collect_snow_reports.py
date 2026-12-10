@@ -89,7 +89,8 @@ REPORT_HEADINGS = [
 ]
 # Page boilerplate that sits under report headings on several sites.
 BOILERPLATE = re.compile(r"the latest (?:and|&) |everything you need to know|mountain report (?:is driven by|brings together)|"
-                         r"this page is updated|check today[’']s (?:snow )?conditions|before you head to the mountain", re.I)
+                         r"this page is updated|check today[’']s (?:snow )?conditions|before you head to the mountain|we strive to keep|"
+                         r"mountain conditions (?:&|and) resort operations", re.I)
 NARRATIVE = re.compile(rf"^({'|'.join(REPORT_HEADINGS)})\s*(?::|,\s*(.{{1,40}}))?$", re.I)
 STOP = re.compile(r"^(?:more resources|lifts? (?:&|and) trails|weather|forecast|trail maps?|activities|webcams?|"
                   r"lift status|trail status|terrain parks?|uphill travel|road conditions|mountain safety|"
