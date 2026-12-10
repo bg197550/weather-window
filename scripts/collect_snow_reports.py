@@ -90,7 +90,8 @@ REPORT_HEADINGS = [
 # Page boilerplate that sits under report headings on several sites.
 BOILERPLATE = re.compile(r"the latest (?:and|&) |everything you need to know|mountain report (?:is driven by|brings together)|"
                          r"this page is updated|check today[’']s (?:snow )?conditions|before you head to the mountain|we strive to keep|"
-                         r"mountain conditions (?:&|and) resort operations", re.I)
+                         r"mountain conditions (?:&|and) resort operations|for ai agents|crawling this page|view full mountain report|"
+                         r"^>|live on-mountain temperatures", re.I)
 NARRATIVE = re.compile(rf"^({'|'.join(REPORT_HEADINGS)})\s*(?::|,\s*(.{{1,40}}))?$", re.I)
 STOP = re.compile(r"^(?:more resources|lifts? (?:&|and) trails|weather|forecast|trail maps?|activities|webcams?|"
                   r"lift status|trail status|terrain parks?|uphill travel|road conditions|mountain safety|"
@@ -123,6 +124,8 @@ def parse_rendered(text):
                 value = value_at(i - 1)
             elif i >= 3 and lines[i - 1].upper() == "CM" and lines[i - 2].upper() == "IN":
                 value = value_at(i - 3)  # Alterra widget: "34" / "IN" / "CM" / "BASE"
+            elif field == "base" and "depth" not in line.lower():
+                value = None  # a bare "Base" is usually the base-area weather, not snow depth
             else:
                 # Label then value, sometimes with a second label in between ("Snow 24 Hrs." / "Snow Overnight" / 0").
                 value = value_at(i + 1) or (value_at(i + 2) if i + 2 < len(lines) and not VALUE_LINE.match(lines[i + 1]) and len(lines[i + 1]) < 30 else None)
@@ -162,7 +165,8 @@ def parse_rendered(text):
             if sum(map(len, parts)) > 650:
                 break
         report = " ".join(parts).strip()
-        if len(report) >= 40:
+        # A real report reads as sentences, not a run of menu labels.
+        if len(report) >= 40 and re.search(r"[a-z][.!?](?:\s|$)", report):
             if len(report) > 700:
                 report = report[:690].rsplit(" ", 1)[0] + "…"
             rank = next(k for k, h in enumerate(REPORT_HEADINGS) if re.match(rf"^(?:{h})", line, re.I))

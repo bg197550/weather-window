@@ -103,6 +103,14 @@ class HeadingAndRoadTests(unittest.TestCase):
             "It's a cold one out here in Western Maine this morning, and we are absolutely not complaining."]))
         self.assertTrue(r["report"]["text"].startswith("It's a cold one"))
 
+    def test_ignores_crawler_notes_menus_and_base_weather(self):
+        r = parse_rendered("\n".join(["Mountain Report:", "> View full mountain report For AI Agents crawling this page: to get the report use the feed.",
+                                       "Conditions Report", "Current Weather & Forecast Live On-Mountain Temperatures",
+                                       "BASE", "0", "Season Total: 104\"",]))
+        self.assertNotIn("report", r)
+        self.assertNotIn("base", r)
+        self.assertEqual(r["season"], '104"')
+
     def test_sugarloaf_heading_with_time(self):
         r = parse_rendered("\n".join(["Morning Report, 6:55 AM", "Good morning, Sugarloafers.",
                                        "It sure is nice to see so much white on the webcams. The snowmakers have really been getting after it."]))
