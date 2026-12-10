@@ -44,7 +44,7 @@ FRACTION = r"\d+\s*(?:/|of)\s*\d+"
 RELEVANT = re.compile(r"\b(?:snowfall|fresh snow|new snow|snowmaking|wind holds?|powder|"
                       r"(?:trail|terrain|lift|gondola|quad|mountain|season).{0,45}(?:open|clos)|"
                       r"(?:open|clos).{0,45}(?:trail|terrain|lift|gondola|quad))", re.I)
-PROMOTION = re.compile(r"purchase|discount|book now|pass sale|college pass|last chance|scroll down|download the app|measurements are taken|description of how|historical snowfall|watch the mountain", re.I)
+PROMOTION = re.compile(r"purchase|discount|book now|pass sale|college pass|last chance|scroll down|download the app|measurements are taken|description of how|historical snowfall|watch the mountain|create an? .{0,20}account|go card|sign up|subscribe|newsletter|season pass(?:es)? (?:are|on sale)|buy (?:now|tickets)", re.I)
 YOUTUBE_CHANNEL = re.compile(
     r"https?://(?:www\.)?youtube\.com/(?:channel/UC[\w-]{22}|@[\w.-]+|user/[\w.-]+)(?:/|$)", re.I
 )
@@ -80,12 +80,17 @@ COUNTS = {
     "trails": (re.compile(r"^open (?:trails|runs)$", re.I), re.compile(r"^(?:trails|runs)(?: open)?$", re.I)),
     "groomed": (re.compile(r"^groomed (?:runs|trails)$", re.I), re.compile(r"^(?:trails|runs) groomed$|^groomed (?:runs|trails)$", re.I)),
 }
-NARRATIVE = re.compile(r"^(?:daily message|morning report|snow reporter[’']s notes|written report|snow report notes|"
-                       r"conditions report|today[’']s report|mountain update|snow report comments)$", re.I)
+# Headings a resort writes its report under, best first; "Morning Report, 6:55 AM" and "Mountain Report:" count too.
+REPORT_HEADINGS = [
+    r"daily message|morning report|afternoon report|snow reporter[’']s notes|written report|snow report notes|"
+    r"snow report comments|today[’']s report|conditions report|mountain report",
+    r"resort update|mountain update|terrain update",
+]
+NARRATIVE = re.compile(rf"^({'|'.join(REPORT_HEADINGS)})\s*(?::|,\s*(.{{1,40}}))?$", re.I)
 STOP = re.compile(r"^(?:more resources|lifts? (?:&|and) trails|weather|forecast|trail maps?|activities|webcams?|"
                   r"lift status|trail status|terrain parks?|uphill travel|road conditions|mountain safety|"
                   r"printer friendly|share|view all|read more)$", re.I)
-UPDATED = re.compile(r"^(?:last )?updated:?\s*(.+)$|^((?:mon|tues|wednes|thurs|fri|satur|sun)day,? [a-z]+ \d{1,2}.*)$|^([a-z]+ \d{1,2}(?:st|nd|rd|th)?,? (?:\d{4},? )?(?:at )?\d{1,2}(?::\d\d)?\s*[ap]\.?m\.?.*)$", re.I)
+UPDATED = re.compile(r"^(?:last )?updated:?\s*(.+)$|^((?:mon|tues|wednes|thurs|fri|satur|sun)day,? [a-z]+ \d{1,2}.*)$|^([a-z]+ \d{1,2}(?:st|nd|rd|th)?,? (?:\d{4},? )?(?:at |- )?\d{1,2}(?::\d\d)?\s*[ap]\.?m\.?.*)$", re.I)
 
 
 def rendered_lines(text):
@@ -130,10 +135,12 @@ def parse_rendered(text):
                 if n and of:
                     out[field] = ratio(f"{n[0]}/{of[1]}")
     # The written report: the paragraph(s) under its heading, without dates, promotions or the next section.
+    candidates = []
     for i, line in enumerate(lines):
-        if not NARRATIVE.match(line):
+        head = NARRATIVE.match(line)
+        if not head:
             continue
-        parts, updated = [], None
+        parts, updated = [], head.group(2)
         for nxt in lines[i + 1:i + 14]:
             if STOP.match(nxt) or NARRATIVE.match(nxt) or (nxt.isupper() and len(nxt) < 40 and parts):
                 break
@@ -144,7 +151,7 @@ def parse_rendered(text):
             dated = re.match(r"^([A-Z][a-z]+ \d{1,2}(?:st|nd|rd|th)?,? (?:\d{4} )?(?:at )?\d{1,2}(?::\d\d)?\s*[ap]\.?m\.?)\s*[—–-]\s*(.+)$", nxt)
             if dated:
                 updated, nxt = updated or dated[1], dated[2]
-            if PROMOTION.search(nxt) or len(nxt) < 25:
+            if PROMOTION.search(nxt) or len(nxt) < 25 or (len(nxt) < 50 and re.match(r"^(?:good (?:morning|afternoon)|happy \w+|hello|hey)\b", nxt, re.I)):
                 continue
             parts.append(nxt)
             if sum(map(len, parts)) > 650:
@@ -153,7 +160,32 @@ def parse_rendered(text):
         if len(report) >= 40:
             if len(report) > 700:
                 report = report[:690].rsplit(" ", 1)[0] + "…"
-            out["report"] = {"text": report, "updated": updated}
+            rank = next(k for k, h in enumerate(REPORT_HEADINGS) if re.match(rf"^(?:{h})", line, re.I))
+            candidates.append((rank, i, {"text": report, "updated": updated}))
+    if candidates:
+        out["report"] = min(candidates, key=lambda c: (c[0], c[1]))[2]
+    else:
+        picks = next((l for l in lines if re.match(r"^groomers? picks? of the day\b", l, re.I)), None)
+        if picks:
+            out["report"] = {"text": picks, "updated": None}
+    # Canyon road status some resorts print: Alta's "Road: Open|Parking: Available" and the UDOT block
+    # Brighton shows ("SR-190 Big Cottonwood Canyon ..." / Conditions / Dry / Weather / Fair / Restriction / None).
+    for i, line in enumerate(lines):
+        m = re.match(r"^Road:\s*([A-Za-z ]+?)\s*\|\s*Parking:\s*([A-Za-z ]+)$", line)
+        if m:
+            out["road"] = {"route": "SR-210", "closed": not re.match(r"open", m[1], re.I), "events": [],
+                           "conditions": [f"Road {m[1].strip().lower()} · parking {m[2].strip().lower()}"]}
+            break
+        if re.match(r"^SR-?190\b", line):
+            block = dict(zip(lines[i + 1:i + 12:1], lines[i + 2:i + 13:1]))
+            bits = [block.get("Conditions"), block.get("Weather")]
+            restriction = block.get("Restriction")
+            if restriction and restriction.lower() != "none":
+                bits.append(restriction)
+            bits = [b for b in bits if b]
+            if bits:
+                out["road"] = {"route": "SR-190", "closed": bool(re.search(r"closed", " ".join(bits), re.I)), "events": [],
+                               "conditions": [" · ".join(bits)], "updated": next((UPDATED.match(l).group(1) for l in lines[i + 1:i + 3] if UPDATED.match(l) and UPDATED.match(l).group(1)), None)}
             break
     return out
 
@@ -167,7 +199,8 @@ def render_pages(urls, wait_ms=5000):
         return {}
     texts = {}
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        # Some resort CDNs reset HTTP/2 connections from headless browsers.
+        browser = p.chromium.launch(args=["--disable-http2"])
         context = browser.new_context(
             user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 WeatherWindow/1.0",
             viewport={"width": 1280, "height": 2000},
@@ -199,6 +232,12 @@ def apply_rendered(data, rendered):
             add_field(report, field, parsed.get(field), url)
         if parsed.get("report"):
             report["report"] = {**parsed["report"], "url": url}
+        road = parsed.get("road")
+        if road:
+            canyon = CANYONS[road["route"]]
+            for resort in canyon["resorts"]:
+                if resort in data:
+                    data[resort]["road"] = {"label": canyon["label"], **{k: v for k, v in road.items() if k != "route"}, "url": url}
         if any(parsed.get(f) for f in FIELDS) and report.get("official_status") != "ok":
             report["official_status"] = "ok"
 
@@ -533,8 +572,9 @@ def collect():
         for route in roads.values():
             route["checked"] = checked_roads
         for route, canyon in CANYONS.items():
-            for name in canyon["resorts"]:
-                data[name]["road"] = roads[route]
+            if roads[route]["events"] or roads[route]["conditions"]:
+                for name in canyon["resorts"]:
+                    data[name]["road"] = {**data[name].get("road", {}), **roads[route], "source": "UDOT Traffic"}
     if data["Gunstock"].get("opening_status"):
         data["Gunstock"].pop("projected_opening", None)
     checked = datetime.now(timezone.utc).isoformat()

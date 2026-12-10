@@ -85,5 +85,43 @@ class RenderedReportTests(unittest.TestCase):
         self.assertFalse(roads["SR-190"]["closed"])
 
 
+class HeadingAndRoadTests(unittest.TestCase):
+    def test_snowbird_prefers_mountain_report_over_status_banner(self):
+        r = parse_rendered("\n".join([
+            "Resort Status Update:", "All Uphill travel is CLOSED for snowmaking and winter 2026/27 on-mountain preparation.",
+            "December 10, 2026 - 05:26 am", "Resort Update:",
+            "The Aerial Tram, Little Cloud, Gadzoom, Wilbere and Chickadee are scheduled to start spinning at 9 a.m., conditions permitting.",
+            "Mountain Report:", "Good morning, Snowbird!",
+            "Today is the last quiet day before predicted storms tomorrow, and it going to be a beautiful day at The Bird!",
+        ]))
+        self.assertTrue(r["report"]["text"].startswith("Today is the last quiet day before predicted storms"))
+
+    def test_sugarloaf_heading_with_time(self):
+        r = parse_rendered("\n".join(["Morning Report, 6:55 AM", "Good morning, Sugarloafers.",
+                                       "It sure is nice to see so much white on the webcams. The snowmakers have really been getting after it."]))
+        self.assertEqual(r["report"]["updated"], "6:55 AM")
+        self.assertTrue(r["report"]["text"].startswith("It sure is nice to see so much white"))
+
+    def test_park_city_groomers_picks_and_promotions(self):
+        r = parse_rendered("PARK CITY WEATHER FORECAST\nGroomers Picks of the Day are Bonanza at Mountain Village and Kokopelli at Canyons Village\nSNOW REPORT")
+        self.assertEqual(r["report"]["text"], "Groomers Picks of the Day are Bonanza at Mountain Village and Kokopelli at Canyons Village")
+        r = parse_rendered("Conditions Report\nCREATE A GO CARD ACCOUNT! Check today’s snow conditions before you head to the mountain.\nWEATHER")
+        self.assertNotIn("report", r)
+
+    def test_canyon_roads_from_resort_pages(self):
+        data = {n: {} for n in ("Alta", "Snowbird", "Brighton", "Solitude")}
+        apply_rendered(data, {
+            "Alta": ("https://alta/", "Weather and Snow Report\nRoad: Open|Parking: Available\nWatch the mountain"),
+            "Brighton": ("https://brighton/", "\n".join(["ROAD CONDITIONS", "SR-190 Big Cottonwood Canyon Mouth to Spruces",
+                         "Last updated: Thursday 01:33 AM", "Conditions", "Snow Covered", "Weather", "Snow", "Restriction",
+                         "Traction law in effect", "Quick Links"])),
+        })
+        self.assertEqual(data["Snowbird"]["road"]["conditions"], ["Road open · parking available"])
+        self.assertFalse(data["Alta"]["road"]["closed"])
+        self.assertEqual(data["Solitude"]["road"]["conditions"], ["Snow Covered · Snow · Traction law in effect"])
+        self.assertEqual(data["Brighton"]["road"]["updated"], "Thursday 01:33 AM")
+        self.assertEqual(data["Brighton"]["road"]["label"], "Big Cottonwood Canyon (SR-190)")
+
+
 if __name__ == "__main__":
     unittest.main()
