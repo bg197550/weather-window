@@ -64,7 +64,7 @@ LABELS = {
     "snow48": re.compile(r"^(?:last )?48[ -]?(?:hours?|hrs?)\.?(?: snow(?:fall)?)?$|^snow 48 hrs?\.?$", re.I),
     "snow7d": re.compile(r"^(?:last )?7[ -]?days?(?: snow(?:fall)?)?$|^snow 7 days$", re.I),
     "base": re.compile(r"^(?:mid-mountain )?base(?: depth)?$", re.I),
-    "season": re.compile(r"^(?:snow )?season(?: total| snowfall)?$|^current$|^season to date$|^total$", re.I),
+    "season": re.compile(r"^(?:snow )?season(?: total| snowfall)?$|^current season$|^season to date$|^total$", re.I),
 }
 INCHES = re.compile(r'["”″]|in(?:ches)?\b', re.I)
 INLINE = {
@@ -74,13 +74,14 @@ INLINE = {
     "base": re.compile(rf"^base(?: depth)?\s*:\s*{NUMBER}", re.I),
     "season": re.compile(rf"^season(?: total| snowfall)?\s*:\s*{NUMBER}", re.I),
 }
-# Vail pages print the value first, then a two-line label ("3in" / "24 HOUR" / "SNOWFALL").
-SUFFIX = re.compile(r"^(?:snowfall|depth|season)$", re.I)
+# Labels some pages split over two lines ("BASE" / "DEPTH", "24 HOUR" / "SNOWFALL", "STORM" / "TOTAL").
+SECOND_WORD = re.compile(r"^(?:depth|total|snowfall|season)$", re.I)
 COUNTS = {
-    "lifts": (re.compile(r"^open lifts$", re.I), re.compile(r"^lifts(?: open)?$", re.I)),
-    "trails": (re.compile(r"^open (?:trails|runs)$", re.I), re.compile(r"^(?:trails|runs)(?: open)?$", re.I)),
-    "groomed": (re.compile(r"^groomed (?:runs|trails)$", re.I), re.compile(r"^(?:trails|runs) groomed$|^groomed (?:runs|trails)$", re.I)),
+    "lifts": re.compile(r"^(?:open lifts|lifts(?: open)?)$", re.I),
+    "trails": re.compile(r"^(?:open (?:trails|runs)|(?:trails|runs)(?: open)?)$", re.I),
+    "groomed": re.compile(r"^(?:groomed (?:runs|trails)|(?:trails|runs) groomed)$", re.I),
 }
+FRACTION_LINE = re.compile(r"^(\d+)\s*/\s*(\d+)$")
 # Headings a resort writes its report under, best first; "Morning Report, 6:55 AM" and "Mountain Report:" count too.
 REPORT_HEADINGS = [
     r"daily message|morning report|afternoon report|snow reporter[’']s notes|written report|snow report notes|"
@@ -104,21 +105,42 @@ def rendered_lines(text):
     return [" ".join(line.split()) for line in (text or "").splitlines() if line.strip()]
 
 
+def join_split_labels(lines):
+    out, i = [], 0
+    while i < len(lines):
+        line = lines[i]
+        if i + 1 < len(lines) and SECOND_WORD.match(lines[i + 1]) and len(line) <= 12 and not VALUE_LINE.match(line) \
+                and re.fullmatch(r"[A-Za-z0-9 -]+", line):
+            out.append(f"{line} {lines[i + 1]}")
+            i += 2
+            continue
+        out.append(line)
+        i += 1
+    return out
+
+
 def parse_rendered(text):
-    """Report numbers and the written report from a page's visible text, in any of the three layouts."""
-    lines = rendered_lines(text)
+    """Report numbers and the written report from a page's visible text, whichever side of its label a value sits."""
+    lines = join_split_labels(rendered_lines(text))
     out = {}
 
     def value_at(j, inches=False):
         m = VALUE_LINE.match(lines[j]) if 0 <= j < len(lines) else None
         return f'{m.group(1)}"' if m and (not inches or INCHES.search(lines[j])) else None
 
-    # Which side of its label a value sits on. Most pages put the label first; some (Sundance) print
-    # "0"" / "24hr" / "0"" / "48hr" ..., which shows up as the last label having no value after it.
-    marks = [i for i, line in enumerate(lines) if any(p.match(line) for p in LABELS.values())
-             and not (i + 1 < len(lines) and SUFFIX.match(lines[i + 1]))]
-    value_first = bool(marks) and value_at(marks[0] - 1) is not None and value_at(marks[-1] + 1) is None \
-        and all(value_at(m - 1) is not None for m in marks)
+    def fraction_at(j):
+        m = FRACTION_LINE.match(lines[j]) if 0 <= j < len(lines) else None
+        return ratio(f"{m[1]}/{m[2]}") if m else None
+
+    def value_first(marks, get):
+        # Most pages put the label first. Others print the value first ("0"" / "24hr" / "0"" / "48hr" ...),
+        # which shows as every label having a value before it and the last one having none after it.
+        return bool(marks) and all(get(m - 1) for m in marks) and not get(marks[-1] + 1)
+
+    snow_marks = [i for i, l in enumerate(lines) if any(p.match(l) for p in LABELS.values())]
+    snow_first = value_first(snow_marks, value_at)
+    count_marks = [i for i, l in enumerate(lines) if any(p.match(l) for p in COUNTS.values())]
+    count_first = value_first(count_marks, fraction_at)
 
     for i, line in enumerate(lines):
         for field, pattern in INLINE.items():
@@ -128,31 +150,28 @@ def parse_rendered(text):
         for field, pattern in LABELS.items():
             if field in out or not pattern.match(line):
                 continue
-            if i + 1 < len(lines) and SUFFIX.match(lines[i + 1]):
-                value = value_at(i - 1)
+            bare_base = field == "base" and "depth" not in line.lower()
+            if snow_first:
+                value = value_at(i - 1, inches=bare_base)
             elif i >= 3 and lines[i - 1].upper() == "CM" and lines[i - 2].upper() == "IN":
                 value = value_at(i - 3)  # Alterra widget: "34" / "IN" / "CM" / "BASE"
-            elif value_first:
-                value = value_at(i - 1, inches=field == "base" and "depth" not in line.lower())
-            elif field == "base" and "depth" not in line.lower():
-                # A bare "Base" is snow depth only when its value is in inches (not base-area weather).
-                value = value_at(i + 1, inches=True)
+            elif bare_base:
+                value = value_at(i + 1, inches=True)  # a bare "Base" is often base-area weather
             else:
                 # Label then value, sometimes with a second label in between ("Snow 24 Hrs." / "Snow Overnight" / 0").
                 value = value_at(i + 1) or (value_at(i + 2) if i + 2 < len(lines) and not VALUE_LINE.match(lines[i + 1]) and len(lines[i + 1]) < 30 else None)
             if value:
                 out[field] = value
-        for field, (after, before) in COUNTS.items():
-            if field in out:
+        for field, pattern in COUNTS.items():
+            if field in out or not pattern.match(line):
                 continue
-            frac = re.fullmatch(r"(\d+)\s*/\s*(\d+)", lines[i - 1]) if after.match(line) and i > 0 else None
-            if frac:
-                out[field] = ratio(f"{frac[1]}/{frac[2]}")
-            elif before.match(line) and i + 2 < len(lines):
+            value = fraction_at(i - 1) if count_first else fraction_at(i + 1)
+            if not value and i + 2 < len(lines):  # "Lifts" / "4" / "of 19"
                 n = re.fullmatch(r"\d+", lines[i + 1])
                 of = re.fullmatch(r"(?:of|/)\s*(\d+)", lines[i + 2])
-                if n and of:
-                    out[field] = ratio(f"{n[0]}/{of[1]}")
+                value = ratio(f"{n[0]}/{of[1]}") if n and of else None
+            if value:
+                out[field] = value
     # The written report: the paragraph(s) under its heading, without dates, promotions or the next section.
     candidates = []
     for i, line in enumerate(lines):

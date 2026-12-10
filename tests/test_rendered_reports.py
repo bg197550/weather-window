@@ -125,6 +125,15 @@ class HeadingAndRoadTests(unittest.TestCase):
         r = parse_rendered("\n".join(["Snow Report", "Overnight", "0”", "Base", "33”", "24 hours", "0”", "Season", "56”", "7 days", "21”", "Conditions", "Base", "27°F"]))
         self.assertEqual((r["snow"], r["base"], r["season"], r["snow7d"]), ('0"', '33"', '56"', '21"'))
 
+    def test_alta_two_line_labels_value_after(self):
+        r = parse_rendered("\n".join(["10", "20", "STORM", "TOTAL", "0”", "BASE", "DEPTH", "48”", "SEASON", "TOTAL", "104”",
+                                       "CONDITIONS", "Last Update10:00 am", "CURRENT", "TEMPERATURE", "23°", "Base", "elv. 8,560'"]))
+        self.assertEqual((r["base"], r["season"]), ('48"', '104"'))
+
+    def test_killington_label_then_fraction(self):
+        r = parse_rendered("\n".join(['10"', "VIEW FULL REPORT", "LIFTS & TRAILS STATUS", "Open Lifts", "5/19", "Open Trails", "18/155", "Groomed Trails", "16/18"]))
+        self.assertEqual((r["lifts"], r["trails"], r["groomed"]), ("5 / 19", "18 / 155", "16 / 18"))
+
     def test_sugarloaf_heading_with_time(self):
         r = parse_rendered("\n".join(["Morning Report, 6:55 AM", "Good morning, Sugarloafers.",
                                        "It sure is nice to see so much white on the webcams. The snowmakers have really been getting after it."]))
