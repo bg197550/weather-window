@@ -67,6 +67,7 @@ LABELS = {
     "season": re.compile(r"^(?:snow )?season(?: total| snowfall)?$|^current season$|^season to date$|^total$", re.I),
 }
 INCHES = re.compile(r'["”″]|in(?:ches)?\b', re.I)
+OVERNIGHT = re.compile(r"^(?:snow )?overnight$", re.I)  # read only to tell which side values sit on
 INLINE = {
     "snow": re.compile(rf"^(?:last )?24[ -]?(?:hours?|hrs?)\.?\s*:\s*{NUMBER}", re.I),
     "snow48": re.compile(rf"^(?:last )?48[ -]?(?:hours?|hrs?)\.?\s*:\s*{NUMBER}", re.I),
@@ -133,11 +134,23 @@ def parse_rendered(text):
         return ratio(f"{m[1]}/{m[2]}") if m else None
 
     def value_first(marks, get):
-        # Most pages put the label first. Others print the value first ("0"" / "24hr" / "0"" / "48hr" ...),
-        # which shows as every label having a value before it and the last one having none after it.
-        return bool(marks) and all(get(m - 1) for m in marks) and not get(marks[-1] + 1)
+        # Most pages put the label first; some print the value first ("0"" / "24hr" / "0"" / "48hr" ...).
+        # Read it from the edges of the first cluster of labels: a value only after the first label means
+        # label-first; a value only before the last one means value-first.
+        if not marks:
+            return False
+        cluster = [marks[0]]
+        for m in marks[1:]:
+            if m - cluster[-1] > 4:
+                break
+            cluster.append(m)
+        for m, edge in ((cluster[0], "first"), (cluster[-1], "last")):
+            before, after = bool(get(m - 1)), bool(get(m + 1))
+            if before != after:
+                return before
+        return False
 
-    snow_marks = [i for i, l in enumerate(lines) if any(p.match(l) for p in LABELS.values())]
+    snow_marks = [i for i, l in enumerate(lines) if any(p.match(l) for p in LABELS.values()) or OVERNIGHT.match(l)]
     snow_first = value_first(snow_marks, value_at)
     count_marks = [i for i, l in enumerate(lines) if any(p.match(l) for p in COUNTS.values())]
     count_first = value_first(count_marks, fraction_at)

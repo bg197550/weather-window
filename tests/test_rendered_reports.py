@@ -12,7 +12,8 @@ ALTERRA = "\n".join([
     "from the mid-20s this morning into the upper 30s this afternoon. Sunshine Bowl and Lower Main Street offer "
     "wide-open cruising on groomed terrain.",
     "Get stoked for winter with an Ikon Pass. Check out all the pass options on our Season Pass page. Purchase today.",
-    "MORE RESOURCES", "Webcams",
+    "MORE RESOURCES", "Webcams", "LIFTS & TRAILS", "ALL LIFTS/TRAILS", "BALD MOUNTAIN", "Lifts", "Open", "Carpenter Express",
+    "Trails", "Open", "Big Stick",
 ])
 VAIL = "\n".join([
     "Snow Groomed", "OVERALL SNOW CONDITIONS", "3in", "24 HOUR", "SNOWFALL", "3in", "48 HOUR", "SNOWFALL",
