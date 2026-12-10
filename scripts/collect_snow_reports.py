@@ -340,7 +340,7 @@ def apply_rendered(data, rendered):
             canyon = CANYONS[road["route"]]
             for resort in canyon["resorts"]:
                 if resort in data:
-                    data[resort]["road"] = {"label": canyon["label"], **{k: v for k, v in road.items() if k != "route"}, "url": url}
+                    data[resort]["road"] = {"label": canyon["label"], **{k: v for k, v in road.items() if k != "route"}, "url": url, "source": f"{name} report"}
         if any(parsed.get(f) for f in FIELDS) and report.get("official_status") != "ok":
             report["official_status"] = "ok"
 
