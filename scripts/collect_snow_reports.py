@@ -64,8 +64,9 @@ LABELS = {
     "snow48": re.compile(r"^(?:last )?48[ -]?(?:hours?|hrs?)\.?(?: snow(?:fall)?)?$|^snow 48 hrs?\.?$", re.I),
     "snow7d": re.compile(r"^(?:last )?7[ -]?days?(?: snow(?:fall)?)?$|^snow 7 days$", re.I),
     "base": re.compile(r"^(?:mid-mountain )?base(?: depth)?$", re.I),
-    "season": re.compile(r"^(?:snow )?season(?: total| snowfall)?$|^current$|^season to date$", re.I),
+    "season": re.compile(r"^(?:snow )?season(?: total| snowfall)?$|^current$|^season to date$|^total$", re.I),
 }
+INCHES = re.compile(r'["”″]|in(?:ches)?\b', re.I)
 INLINE = {
     "snow": re.compile(rf"^(?:last )?24[ -]?(?:hours?|hrs?)\.?\s*:\s*{NUMBER}", re.I),
     "snow48": re.compile(rf"^(?:last )?48[ -]?(?:hours?|hrs?)\.?\s*:\s*{NUMBER}", re.I),
@@ -108,9 +109,16 @@ def parse_rendered(text):
     lines = rendered_lines(text)
     out = {}
 
-    def value_at(j):
+    def value_at(j, inches=False):
         m = VALUE_LINE.match(lines[j]) if 0 <= j < len(lines) else None
-        return f'{m.group(1)}"' if m else None
+        return f'{m.group(1)}"' if m and (not inches or INCHES.search(lines[j])) else None
+
+    # Which side of its label a value sits on. Most pages put the label first; some (Sundance) print
+    # "0"" / "24hr" / "0"" / "48hr" ..., which shows up as the last label having no value after it.
+    marks = [i for i, line in enumerate(lines) if any(p.match(line) for p in LABELS.values())
+             and not (i + 1 < len(lines) and SUFFIX.match(lines[i + 1]))]
+    value_first = bool(marks) and value_at(marks[0] - 1) is not None and value_at(marks[-1] + 1) is None \
+        and all(value_at(m - 1) is not None for m in marks)
 
     for i, line in enumerate(lines):
         for field, pattern in INLINE.items():
@@ -124,8 +132,11 @@ def parse_rendered(text):
                 value = value_at(i - 1)
             elif i >= 3 and lines[i - 1].upper() == "CM" and lines[i - 2].upper() == "IN":
                 value = value_at(i - 3)  # Alterra widget: "34" / "IN" / "CM" / "BASE"
+            elif value_first:
+                value = value_at(i - 1, inches=field == "base" and "depth" not in line.lower())
             elif field == "base" and "depth" not in line.lower():
-                value = None  # a bare "Base" is usually the base-area weather, not snow depth
+                # A bare "Base" is snow depth only when its value is in inches (not base-area weather).
+                value = value_at(i + 1, inches=True)
             else:
                 # Label then value, sometimes with a second label in between ("Snow 24 Hrs." / "Snow Overnight" / 0").
                 value = value_at(i + 1) or (value_at(i + 2) if i + 2 < len(lines) and not VALUE_LINE.match(lines[i + 1]) and len(lines[i + 1]) < 30 else None)
@@ -247,7 +258,10 @@ def apply_rendered(data, rendered):
         if name in NO_REPORT:
             parsed.pop("report", None)
         for field in ("lifts", "trails", "snow", "season"):
-            add_field(report, field, parsed.get(field), url, period="24h" if field == "snow" else None)
+            # The rendered page is read label by label, so it beats the plain-download text match (which has
+            # no source) but not a resort's own data feed (Snowbird, Wachusett), which does.
+            static = report.get(field) and field not in report.get("sources", {})
+            add_field(report, field, parsed.get(field), url, overwrite=bool(static), period="24h" if field == "snow" else None)
         for field in ("snow48", "snow7d", "base", "groomed"):
             add_field(report, field, parsed.get(field), url)
         if parsed.get("report"):

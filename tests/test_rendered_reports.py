@@ -68,8 +68,14 @@ class RenderedReportTests(unittest.TestCase):
         dv = data["Deer Valley"]
         self.assertEqual((dv["snow"], dv["lifts"], dv["official_status"], dv["sources"]["snow"]), ('0"', "5 / 9", "ok", "https://dv/"))
         self.assertEqual(dv["report"]["url"], "https://dv/")
-        self.assertEqual(data["Killington"]["snow"], '2"')
+        # The rendered page replaces a plain-download value (no source) ...
+        self.assertEqual(data["Killington"]["snow"], '3"')
         self.assertEqual(data["Killington"]["base"], '12"')
+
+    def test_resort_feed_values_are_kept(self):
+        data = {"Snowbird": {"snow": '4"', "sources": {"snow": "https://api/"}}}
+        apply_rendered(data, {"Snowbird": ("https://sb/", VAIL)})
+        self.assertEqual(data["Snowbird"]["snow"], '4"')
 
     def test_udot_roads(self):
         feeds = {
@@ -110,6 +116,14 @@ class HeadingAndRoadTests(unittest.TestCase):
         self.assertNotIn("report", r)
         self.assertNotIn("base", r)
         self.assertEqual(r["season"], '104"')
+
+    def test_value_before_label_without_suffix_lines(self):
+        r = parse_rendered("\n".join(["Updated Dec 10 10:10am MST", "SNOWFALL", '0"', "24hr", '0"', "48hr", '15"', "Base", '38"', "Total", "SEE ALL WEBCAMS"]))
+        self.assertEqual((r["snow"], r["snow48"], r["base"], r["season"]), ('0"', '0"', '15"', '38"'))
+
+    def test_snowbasin_label_then_value_with_bare_base(self):
+        r = parse_rendered("\n".join(["Snow Report", "Overnight", "0”", "Base", "33”", "24 hours", "0”", "Season", "56”", "7 days", "21”", "Conditions", "Base", "27°F"]))
+        self.assertEqual((r["snow"], r["base"], r["season"], r["snow7d"]), ('0"', '33"', '56"', '21"'))
 
     def test_sugarloaf_heading_with_time(self):
         r = parse_rendered("\n".join(["Morning Report, 6:55 AM", "Good morning, Sugarloafers.",
