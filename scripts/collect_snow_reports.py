@@ -83,9 +83,13 @@ COUNTS = {
 # Headings a resort writes its report under, best first; "Morning Report, 6:55 AM" and "Mountain Report:" count too.
 REPORT_HEADINGS = [
     r"daily message|morning report|afternoon report|snow reporter[’']s notes|written report|snow report notes|"
-    r"snow report comments|today[’']s report|conditions report|mountain report",
+    r"snow report comments|today[’']s report|conditions report",
+    r"mountain report",  # often also the page title, so it ranks below a dated morning report
     r"resort update|mountain update|terrain update",
 ]
+# Page boilerplate that sits under report headings on several sites.
+BOILERPLATE = re.compile(r"the latest (?:and|&) |everything you need to know|mountain report (?:is driven by|brings together)|"
+                         r"this page is updated|check today[’']s (?:snow )?conditions|before you head to the mountain", re.I)
 NARRATIVE = re.compile(rf"^({'|'.join(REPORT_HEADINGS)})\s*(?::|,\s*(.{{1,40}}))?$", re.I)
 STOP = re.compile(r"^(?:more resources|lifts? (?:&|and) trails|weather|forecast|trail maps?|activities|webcams?|"
                   r"lift status|trail status|terrain parks?|uphill travel|road conditions|mountain safety|"
@@ -151,7 +155,7 @@ def parse_rendered(text):
             dated = re.match(r"^([A-Z][a-z]+ \d{1,2}(?:st|nd|rd|th)?,? (?:\d{4} )?(?:at )?\d{1,2}(?::\d\d)?\s*[ap]\.?m\.?)\s*[—–-]\s*(.+)$", nxt)
             if dated:
                 updated, nxt = updated or dated[1], dated[2]
-            if PROMOTION.search(nxt) or len(nxt) < 25 or (len(nxt) < 50 and re.match(r"^(?:good (?:morning|afternoon)|happy \w+|hello|hey)\b", nxt, re.I)):
+            if PROMOTION.search(nxt) or BOILERPLATE.search(nxt) or len(nxt) < 25 or (len(nxt) < 50 and re.match(r"^(?:good (?:morning|afternoon)|happy \w+|hello|hey)\b", nxt, re.I)):
                 continue
             parts.append(nxt)
             if sum(map(len, parts)) > 650:
@@ -171,7 +175,7 @@ def parse_rendered(text):
     # Canyon road status some resorts print: Alta's "Road: Open|Parking: Available" and the UDOT block
     # Brighton shows ("SR-190 Big Cottonwood Canyon ..." / Conditions / Dry / Weather / Fair / Restriction / None).
     for i, line in enumerate(lines):
-        m = re.match(r"^Road:\s*([A-Za-z ]+?)\s*\|\s*Parking:\s*([A-Za-z ]+)$", line)
+        m = re.match(r"^Road:\s*([A-Za-z ]+?)\s*\|\s*Parking:\s*([A-Za-z ]+?)\s*$", line)
         if m:
             out["road"] = {"route": "SR-210", "closed": not re.match(r"open", m[1], re.I), "events": [],
                            "conditions": [f"Road {m[1].strip().lower()} · parking {m[2].strip().lower()}"]}
@@ -211,7 +215,12 @@ def render_pages(urls, wait_ms=5000):
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=45000)
                 page.wait_for_timeout(wait_ms)
-                texts[name] = (page.url, page.inner_text("body"))
+                text = page.inner_text("body")
+                # Small status badges that sit outside the main text flow (Alta's "Road: Open | Parking: Available").
+                extras = page.evaluate("""() => [...document.querySelectorAll('div,span,p,a,li')]
+                    .filter(e => e.children.length < 6 && /^\\s*(Road:|SR-?\\d)/.test(e.textContent))
+                    .map(e => e.textContent.replace(/\\s+/g, ' ').trim()).filter(t => t.length < 90).slice(0, 4)""")
+                texts[name] = (page.url, text + "\n" + "\n".join(extras))
             except Exception as error:  # a slow or broken page shouldn't stop the rest
                 print(f"{name} rendered page: {error}")
             finally:
@@ -220,12 +229,18 @@ def render_pages(urls, wait_ms=5000):
     return texts
 
 
+# Pages whose text isn't a daily report (Mohawk's link is its home page, which keeps old notices up).
+NO_REPORT = {"Mohawk Mountain"}
+
+
 def apply_rendered(data, rendered):
     for name, (url, text) in rendered.items():
         report = data.get(name)
         if report is None:
             continue
         parsed = parse_rendered(text)
+        if name in NO_REPORT:
+            parsed.pop("report", None)
         for field in ("lifts", "trails", "snow", "season"):
             add_field(report, field, parsed.get(field), url, period="24h" if field == "snow" else None)
         for field in ("snow48", "snow7d", "base", "groomed"):

@@ -96,6 +96,13 @@ class HeadingAndRoadTests(unittest.TestCase):
         ]))
         self.assertTrue(r["report"]["text"].startswith("Today is the last quiet day before predicted storms"))
 
+    def test_morning_report_beats_page_title_tagline(self):
+        r = parse_rendered("\n".join(["Mountain Report", "Mountain Report",
+            "The latest and most up-to-date mountain conditions, lift operations, and more.",
+            "Lifts", "4", "of 19", "Morning Report", "Last Updated: 12/10/2026 | 7:32AM",
+            "It's a cold one out here in Western Maine this morning, and we are absolutely not complaining."]))
+        self.assertTrue(r["report"]["text"].startswith("It's a cold one"))
+
     def test_sugarloaf_heading_with_time(self):
         r = parse_rendered("\n".join(["Morning Report, 6:55 AM", "Good morning, Sugarloafers.",
                                        "It sure is nice to see so much white on the webcams. The snowmakers have really been getting after it."]))
