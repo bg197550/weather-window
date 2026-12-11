@@ -140,6 +140,10 @@ const RESORTS = [
         hls: "https://b15.hdrelay.com/camera/5780754f-8da1-4223-ab8a-6755d84cbc10/relay/playlist.m3u8",
       },
       {
+        name: "Little Cloud",
+        snapshot: "https://b15.hdrelay.com/camera/db2a69c5-66e9-4c48-a713-919eaf191fc1/snapshot", // no HLS relay (404)
+      },
+      {
         name: "Tram Bullpen",
         snapshot: "https://b15.hdrelay.com/camera/61b2490be101c00b9c48374f/snapshot",
         hls: "https://b15.hdrelay.com/camera/61b2490be101c00b9c48374f/relay/playlist.m3u8",
@@ -151,7 +155,6 @@ const RESORTS = [
       {
         name: "Powder Paradise",
         snapshot: "https://backend.roundshot.com/cams/48fc223c0ed88474ecc2f884bf39de63/medium",
-        offline: true, // Nov 2026: the image server drops the connection
       },
       {
         name: "Hidden Peak 360",
