@@ -1,0 +1,214 @@
+{
+  "generatedAt": "2026-12-11T23:23:43.514Z",
+  "checkedAt": "2026-12-11T23:23:43.515Z",
+  "sources": {
+    "medium": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html",
+    "extended": "https://www.cpc.ncep.noaa.gov/products/predictions/WK34/"
+  },
+  "periods": [
+    {
+      "name": "Days 6–10",
+      "start": 5,
+      "end": 10,
+      "source": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html",
+      "utah": {
+        "temperature": "Above normal temperatures are forecast across most of the CONUS during the 6-10 day period with the strongest probabilities exceeding 70% across the Northern Plains and Upper Mississippi Valley with continued Pacific flow across the mid-latitudes.",
+        "precipitation": "Ahead of this next round of inclement weather, near to below normal precipitation is favored from the eastern Four Corners to the Great Lakes and Northeast."
+      },
+      "ne": {
+        "temperature": "One exception is across the southeastern CONUS where near to below normal temperatures are favored behind an exiting trough .",
+        "precipitation": "Ahead of this next round of inclement weather, near to below normal precipitation is favored from the eastern Four Corners to the Great Lakes and Northeast."
+      }
+    },
+    {
+      "name": "Days 8–14",
+      "start": 7,
+      "end": 14,
+      "source": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html",
+      "utah": {
+        "temperature": "Along the West Coast, near normal temperatures are favored with mid-level troughing progressing inland early in the period and increased uncertainty by the middle of week-2.",
+        "precipitation": "Above normal precipitation is favored across almost the entire CONUS during the week-2 period."
+      },
+      "ne": {
+        "temperature": "Above normal temperatures remain favored across most of the CONUS during the week-2 period.",
+        "precipitation": "Above normal precipitation is favored across almost the entire CONUS during the week-2 period."
+      }
+    },
+    {
+      "name": "Weeks 3–4",
+      "start": 14,
+      "end": 28,
+      "source": "https://www.cpc.ncep.noaa.gov/products/predictions/WK34/",
+      "utah": {
+        "temperature": "The CFS favors a near opposite forecast with above normal temperatures broadly across the CONUS.",
+        "precipitation": "Dynamical and statistical guidance remain in agreement on elevated chances for above normal precipitation across the southern tier, along the Eastern Seaboard, and West Coast."
+      },
+      "ne": {
+        "temperature": "The highest probabilities for above normal temperatures are forecast across the Upper Mississippi Valley, Great Lakes region, and Northeast.",
+        "precipitation": "Dynamical and statistical guidance remain in agreement on elevated chances for above normal precipitation across the southern tier, along the Eastern Seaboard, and West Coast."
+      }
+    }
+  ],
+  "guidance": {
+    "utah": [
+      {
+        "period": "Days 6–10",
+        "models": [
+          {
+            "name": "GEFS",
+            "values": {
+              "temp": 23.4,
+              "precip": 0.33
+            }
+          },
+          {
+            "name": "ECMWF ENS",
+            "values": {
+              "temp": 23.1,
+              "precip": 0.1
+            }
+          },
+          {
+            "name": "GEM ENS",
+            "values": {
+              "temp": 23.8,
+              "precip": 0.34
+            }
+          }
+        ]
+      },
+      {
+        "period": "Days 8–14",
+        "models": [
+          {
+            "name": "GEFS",
+            "values": {
+              "temp": 21.9,
+              "precip": 0.86
+            }
+          },
+          {
+            "name": "ECMWF ENS",
+            "values": {
+              "temp": 20.1,
+              "precip": 0.5
+            }
+          },
+          {
+            "name": "GEM ENS",
+            "values": {
+              "temp": 21.2,
+              "precip": 0.94
+            }
+          }
+        ]
+      },
+      {
+        "period": "Weeks 3–4",
+        "models": [
+          {
+            "name": "GEFS",
+            "values": {
+              "temp": 21.3,
+              "precip": 1.61
+            }
+          },
+          {
+            "name": "ECMWF ENS",
+            "values": null
+          },
+          {
+            "name": "GEM ENS",
+            "values": {
+              "temp": 19.7,
+              "precip": 1.46
+            }
+          }
+        ]
+      }
+    ],
+    "ne": [
+      {
+        "period": "Days 6–10",
+        "models": [
+          {
+            "name": "GEFS",
+            "values": {
+              "temp": 37.4,
+              "precip": 0.3
+            }
+          },
+          {
+            "name": "ECMWF ENS",
+            "values": {
+              "temp": 36.4,
+              "precip": 1.02
+            }
+          },
+          {
+            "name": "GEM ENS",
+            "values": {
+              "temp": 33.9,
+              "precip": 0.47
+            }
+          }
+        ]
+      },
+      {
+        "period": "Days 8–14",
+        "models": [
+          {
+            "name": "GEFS",
+            "values": {
+              "temp": 37.4,
+              "precip": 1.15
+            }
+          },
+          {
+            "name": "ECMWF ENS",
+            "values": {
+              "temp": 36.8,
+              "precip": 1.51
+            }
+          },
+          {
+            "name": "GEM ENS",
+            "values": {
+              "temp": 37.2,
+              "precip": 1.25
+            }
+          }
+        ]
+      },
+      {
+        "period": "Weeks 3–4",
+        "models": [
+          {
+            "name": "GEFS",
+            "values": {
+              "temp": 37.3,
+              "precip": 3.08
+            }
+          },
+          {
+            "name": "ECMWF ENS",
+            "values": null
+          },
+          {
+            "name": "GEM ENS",
+            "values": {
+              "temp": 34.3,
+              "precip": 3.1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "modelNote": null,
+  "warnings": [],
+  "places": {
+    "utah": "Park City, UT",
+    "ne": "Boston, MA"
+  }
+}
