@@ -48,7 +48,7 @@ The copy of `data/long-range.json` on `main` is only a fallback.
 | `assets/theme.css` | Shared colour palette (CSS variables) and the visual refresh; loaded last on every page |
 | `sw.js` | Offline cache |
 
-Asset links carry a `?v=` date; bump it in the HTML pages when you change an asset. To change a colour site-wide, edit the variables at the top of `assets/theme.css` so phones don't mix old and new files.
+Asset links carry a `?v=` date; bump it in the HTML pages when you change an asset so phones don't mix old and new files. To change a colour site-wide, edit the variables at the top of `assets/theme.css`.
 
 The app bar (Weather / Surf / Snow and Ask AI) comes from the shared `suite.css`/`suite.js` served by Surf Window. New England locations include NH Seacoast (North Hampton), which the Surf Window beaches in New Hampshire link to.
 
