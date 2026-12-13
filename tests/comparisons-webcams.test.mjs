@@ -90,7 +90,7 @@ test("Park City combines all seven cameras with Canyons first and keeps autoplay
  for(const c of resort.cams){
   const html=s.camera(resort,c);
   assert.ok(html.includes('loading="eager"'));
-  assert.ok(html.includes('allow="autoplay;'));
+  assert.ok(/allow="autoplay \*?;/.test(html));
   assert.ok(html.includes(c.embed));
  }
  assert.equal(s.cameraLoading({embed:"https://www.youtube-nocookie.com/embed/example"}),"lazy");
@@ -109,7 +109,7 @@ test("Snow Park uses Deer Valley's current player and both webcam views render a
  for(const html of [resort,regional]){
   assert.match(html,/<iframe src="https:\/\//);
   assert.match(html,/autoplay=1&amp;mute=1/);
-  assert.match(html,/allow="autoplay;/);
+  assert.match(html,/allow="autoplay \*?;/);
   assert.doesNotMatch(html,/yt-facade/);
  }
 });

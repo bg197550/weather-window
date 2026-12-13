@@ -188,7 +188,7 @@ const RESORTS = [
       },
       {
         name: "Moonbeam Parking Lot",
-        embed: "https://www.youtube-nocookie.com/embed/jZ09h9qo-Vs?autoplay=1&mute=1&playsinline=1&rel=0",
+        embed: "https://www.youtube-nocookie.com/embed/k5Lg7GsnMRs?autoplay=1&mute=1&playsinline=1&rel=0",
       },
       {
         name: "Moonbeam Express Lift Line",
@@ -201,10 +201,6 @@ const RESORTS = [
       {
         name: "Eagle Express Lift Line",
         embed: "https://www.youtube-nocookie.com/embed/oWaG8txpW1c?autoplay=1&mute=1&playsinline=1&rel=0",
-      },
-      {
-        name: "Summit Express Lift Line",
-        embed: "https://www.youtube-nocookie.com/embed/Yblyfl97Mhc?autoplay=1&mute=1&playsinline=1&rel=0",
       },
       {
         name: "Powderhorn II Lift Line",
@@ -400,8 +396,8 @@ const RESORTS = [
         embed: "https://camstreamer.com/embed/70ccf46040b5642/S-19241?autoplay=1&mute=1",
       },
       {
-        name: "Tube Park",
-        embed: "https://www.youtube-nocookie.com/embed/ju7zEm_gql0?autoplay=1&mute=1&playsinline=1&rel=0",
+        name: "Sun Bowl",
+        embed: "https://www.youtube-nocookie.com/embed/ATM2utwOLOE?autoplay=1&mute=1&playsinline=1&rel=0",
       },
       {
         name: "Golf Course",
