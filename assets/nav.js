@@ -1,7 +1,7 @@
 /* One navigation for every Weather Window page, in two sections that match the app bar's Weather · Surf · Snow.
-   Weather (any town or mountain): Forecast · Insights · Radar · Maps ▾ (storm map, precip models, long range).
+   Weather (any town or mountain): Forecast · Insights · Radar · Storm map · Precip models · Long range.
    Snow (one mountain at a time): Snow forecast · Cams · All mountains · Snowpack.
-   Phones get the same items in a bottom bar (Weather's maps sit under More).
+   Phones get the same items in a bottom bar, with shorter labels.
    The current place and the current mountain are shared by every page through localStorage; picking a mountain
    in either section carries over to the other. */
 window.WW = (function () {
@@ -37,9 +37,9 @@ window.WW = (function () {
       { key: "forecast", label: "Forecast", icon: "☀", href: (b, c) => `${b}#${c.section}/${c.slug}/forecast` },
       { key: "insights", label: "Insights", icon: "◆", href: (b, c) => `${b}#${c.section}/${c.slug}/insights` },
       { key: "radar", label: "Radar", icon: "◎", href: (b, c) => `${b}#radar/${c.section === "ne" ? "sne" : "wasatch"}` },
-      { key: "storm", label: "Storm map", icon: "◍", href: (b, c) => `${b}${c.section === "ne" ? "weather-map-northeast.html" : "weather-map-west.html"}`, menu: true },
-      { key: "precip", label: "Precip models", icon: "☂", href: (b, c) => `${b}#precip/${c.section}`, menu: true },
-      { key: "long", label: "Long range", icon: "≋", href: (b) => `${b}#long`, menu: true },
+      { key: "storm", label: "Storm map", short: "Storm", icon: "◍", href: (b, c) => `${b}${c.section === "ne" ? "weather-map-northeast.html" : "weather-map-west.html"}` },
+      { key: "precip", label: "Precip models", short: "Precip", icon: "☂", href: (b, c) => `${b}#precip/${c.section}` },
+      { key: "long", label: "Long range", short: "Outlook", icon: "≋", href: (b) => `${b}#long` },
     ],
     snow: [
       { key: "mountain", label: "Snow forecast", short: "Forecast", icon: "❄", href: (b, c, m) => `${b}snow/#mountain/${m.section}/${m.slug}` },
@@ -133,17 +133,10 @@ window.WW = (function () {
     const c = place(),
       m = mountain(),
       items = SECTIONS[group];
-    const main = items.filter((s) => !s.menu),
-      menu = items.filter((s) => s.menu);
     const top = document.querySelector(".suite-nav-inner");
     if (top) {
-      const menuOn = menu.some((s) => s.key === active);
       top.setAttribute("aria-label", group === "snow" ? "Snow sections" : "Weather sections");
-      top.innerHTML = `<div class="ww-links">${main.map((s) => link(s, c, m, "suite-tab ww-top")).join("")}${
-        menu.length
-          ? `<div class="ww-menu"><button type="button" class="suite-tab ww-top ww-menu-btn" aria-expanded="false" aria-haspopup="true"${menuOn ? ' aria-current="page"' : ""}><span class="ww-ico" aria-hidden="true">◍</span><span class="ww-lbl">Maps</span><span class="ww-caret" aria-hidden="true">▾</span></button><div class="ww-menu-list" hidden>${menu.map((s) => link(s, c, m, "ww-menu-link")).join("")}</div></div>`
-          : ""
-      }</div><span class="ww-place">${group === "snow" ? "⛷" : "📍"} ${esc(group === "snow" ? m.name : c.name)}</span>`;
+      top.innerHTML = `<div class="ww-links">${items.map((s) => link(s, c, m, "suite-tab ww-top")).join("")}</div><span class="ww-place">${group === "snow" ? "⛷" : "📍"} ${esc(group === "snow" ? m.name : c.name)}</span>`;
     }
     let bar = document.querySelector(".ww-tabbar");
     if (!bar) {
@@ -152,56 +145,7 @@ window.WW = (function () {
       bar.setAttribute("aria-label", "Weather Window sections");
       document.body.appendChild(bar);
     }
-    const menuOn = menu.some((s) => s.key === active);
-    bar.innerHTML = `${main.map((s) => link(s, c, m, "ww-tab")).join("")}${
-      menu.length ? `<button type="button" class="ww-tab ww-more-btn" aria-expanded="false" aria-controls="ww-sheet"${menuOn ? ' aria-current="page"' : ""}><span class="ww-ico" aria-hidden="true">⋯</span><span class="ww-lbl">Maps</span></button>` : ""
-    }`;
-    let sheet = document.querySelector("#ww-sheet");
-    if (!sheet) {
-      sheet = document.createElement("div");
-      sheet.id = "ww-sheet";
-      sheet.className = "ww-sheet";
-      sheet.hidden = true;
-      document.body.appendChild(sheet);
-    }
-    sheet.innerHTML = `<div class="ww-sheet-panel" role="dialog" aria-label="Maps"><div class="ww-sheet-head"><b>Maps</b><button type="button" class="ww-sheet-close" aria-label="Close">✕</button></div><div class="ww-sheet-links">${menu.map((s) => link(s, c, m, "ww-sheet-link")).join("")}</div></div>`;
-    wire();
-  }
-  function openSheet(open) {
-    const sheet = document.querySelector("#ww-sheet"),
-      btn = document.querySelector(".ww-more-btn");
-    if (!sheet) return;
-    sheet.hidden = !open;
-    btn?.setAttribute("aria-expanded", String(open));
-    if (open) sheet.querySelector("button,a")?.focus();
-  }
-  function openMenu(open) {
-    const btn = document.querySelector(".ww-menu-btn"),
-      list = document.querySelector(".ww-menu-list");
-    if (!btn || !list) return;
-    list.hidden = !open;
-    btn.setAttribute("aria-expanded", String(open));
-    if (open) {
-      const r = btn.getBoundingClientRect();
-      list.style.left = `${Math.max(8, Math.min(r.left, innerWidth - 230))}px`;
-      list.style.top = `${r.bottom + 4}px`;
-    }
-  }
-  function wire() {
-    const more = document.querySelector(".ww-more-btn");
-    if (more) more.onclick = () => openSheet(more.getAttribute("aria-expanded") !== "true");
-    const sheet = document.querySelector("#ww-sheet");
-    if (sheet)
-      sheet.onclick = (e) => {
-        if (e.target === sheet || e.target.closest(".ww-sheet-close") || e.target.closest("a")) openSheet(false);
-      };
-    const menu = document.querySelector(".ww-menu-btn");
-    if (menu)
-      menu.onclick = (e) => {
-        e.stopPropagation();
-        openMenu(menu.getAttribute("aria-expanded") !== "true");
-      };
-    document.querySelectorAll(".ww-menu-link").forEach((a) => (a.onclick = () => openMenu(false)));
+    bar.innerHTML = items.map((s) => link(s, c, m, "ww-tab")).join("");
   }
   /* The shared app bar (from Surf Window) links to the live site; inside the preview, point it at the preview. */
   /* The app bar draws itself after this script runs, so links are fixed when it appears and again on click. */
@@ -242,16 +186,6 @@ window.WW = (function () {
     document.documentElement.classList.add("ww-has-tabbar");
     paint();
     localizeSuite();
-    addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        openSheet(false);
-        openMenu(false);
-      }
-    });
-    addEventListener("click", (e) => {
-      if (!e.target.closest(".ww-menu")) openMenu(false);
-    });
-    addEventListener("scroll", () => openMenu(false), { passive: true });
     addEventListener("online", offline);
     addEventListener("offline", offline);
     offline();
