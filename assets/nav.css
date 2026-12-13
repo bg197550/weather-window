@@ -263,3 +263,17 @@
 @media (max-width: 760px) {
   .ww-tab { justify-content: flex-start; padding-top: 12px; text-align: center; line-height: 1.2; white-space: nowrap; }
 }
+
+/* Bars with six tabs (Snow section) need tighter labels so neighbours don't run together or clip at the edge. */
+@media (max-width: 760px) {
+  .ww-tabbar:has(> .ww-tab:nth-child(6)) .ww-tab { font-size: 12px; letter-spacing: -0.01em; padding-left: 1px; padding-right: 1px; }
+  .ww-tab .ww-lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* Narrow phones (360 px Android): the Weather / Surf / Snow switch and Ask AI otherwise run 16 px past the
+   screen edge, which makes the whole page pan sideways. */
+@media (max-width: 380px) {
+  .suite-inner { gap: 8px; }
+  .suite-app { padding-left: 9px; padding-right: 9px; gap: 5px; }
+  .ww-tabbar:has(> .ww-tab:nth-child(6)) .ww-tab { font-size: 11px; letter-spacing: -0.02em; }
+}

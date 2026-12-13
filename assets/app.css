@@ -2677,3 +2677,14 @@ p {
 .ins-story .ins-notes li { margin: 0 0 4px; }
 .ins-story .ins-notes b { color: #cfe2e8; }
 .ins-avy { margin: 12px 0 10px; padding: 10px 12px; border: 1px solid #355464; border-left: 4px solid #d4f4ee; border-radius: 8px; background: #0d2633; line-height: 1.55; }
+
+/* Long link pills in the storm cycle card wrap instead of widening the page on phones. */
+.ins-cycle-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.ins-cycle-links .xlink { white-space: normal; max-width: 100%; }
+/* Scrollable regions that take keyboard focus show where focus is. */
+.insights-chart:focus-visible, .ps-days:focus-visible { outline: 2px solid #57c5df; outline-offset: 2px; }
+/* Segmented controls built from links (Snow Reports region switch) match the button version. */
+.seg a { flex: none; border-radius: 9px; padding: 10px 15px; color: #bed2e1; font-weight: 650; text-decoration: none; white-space: nowrap; }
+.seg a.active, .seg a[aria-current="page"] { background: #102c3b; color: #d9ecf8; box-shadow: 0 1px 5px #13334820; }
+.reports .seg { width: fit-content; margin: 4px 0 8px; }
+.reportstats a { display: inline-block; padding: 6px 0; }

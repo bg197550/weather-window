@@ -133,14 +133,23 @@ let hourlyCache = new Map();
 let snowModelResort = 0;
 let snowModelCache = new Map();
 
+/* Identical requests made within a few seconds of each other share one download (NWS grids are large and
+   several panels ask for the same one). Each caller gets its own parsed copy, so callers can't affect each other. */
+const inflight = new Map();
 async function getJSON(url) {
-  let r = await fetch(url, {
+  const hit = inflight.get(url);
+  if (hit && Date.now() - hit.time < 30000) return JSON.parse(await hit.text);
+  const text = fetch(url, {
     headers: {
       Accept: url.startsWith("https://api.weather.gov") ? "application/geo+json" : "application/json",
     },
+  }).then((r) => {
+    if (!r.ok) throw Error(r.status);
+    return r.text();
   });
-  if (!r.ok) throw Error(r.status);
-  return r.json();
+  inflight.set(url, { time: Date.now(), text });
+  text.catch(() => inflight.get(url)?.text === text && inflight.delete(url));
+  return JSON.parse(await text);
 }
 
 function escapeHTML(s) {

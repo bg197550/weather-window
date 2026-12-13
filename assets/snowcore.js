@@ -133,6 +133,8 @@ const SnowCore = (() => {
 
   /* ---------- fetching ---------- */
   async function fetchJSON(url, ua) {
+    // In the browser, share downloads with the page's other panels (common.js getJSON).
+    if (!ua && typeof getJSON === "function") return getJSON(url);
     const r = await fetch(url, ua ? { headers: { "User-Agent": ua, Accept: "application/geo+json" } } : { headers: { Accept: "application/json" } });
     if (!r.ok) throw Error(String(r.status));
     return r.json();
