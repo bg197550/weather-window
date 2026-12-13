@@ -90,6 +90,12 @@ test("Park City combines all nine cameras with Canyons first and keeps autoplay"
  assert.ok(!s.resorts.some(r=>r.id==="canyons-resort"));
  for(const c of resort.cams){
   const html=s.camera(resort,c);
+  if(c.snapshot){
+   // Snow stakes post short clips, not a live stream, so show Brown Rice's latest still instead.
+   assert.ok(/^https:\/\/player\.brownrice\.com\/snapshot\//.test(c.snapshot));
+   assert.ok(html.includes(`data-snapshot="${c.snapshot}"`));
+   continue;
+  }
   assert.ok(html.includes('loading="eager"'));
   assert.ok(/allow="autoplay \*?;/.test(html));
   assert.ok(html.includes(c.embed));
