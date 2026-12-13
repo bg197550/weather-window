@@ -1,0 +1,129 @@
+/* Weather Window colour tokens and the December 2026 visual refresh.
+   Loaded last on every page (after the page stylesheet and nav.css). The page stylesheets use
+   these variables for their shared colours, so the palette is changed here in one place.
+   The shared app bar (suite.css from Surf Window) is not touched. */
+:root {
+  --ww-bg: #0a1e2c; /* page: matches the app bar so the header and page read as one surface */
+  --ww-surface: #0f2a3a; /* section cards */
+  --ww-tile: #143345; /* boxes inside a card: lifted by colour, not outlined */
+  --ww-raised: #173a4e; /* highlighted boxes (current conditions, notes) */
+  --ww-hair: #1d3b4d; /* dividers and the faint edge of inner boxes */
+  --ww-line: #223f52; /* outer edge of section cards */
+  --ww-control-line: #2f5165; /* buttons and pills */
+  --ww-text: #edf5f8;
+  --ww-muted: #a3b7c3;
+  --ww-ice: #7dd6e2; /* links and the selected tab */
+  --ww-gold: #f2c780; /* snow totals and headings that carry a number */
+  --ww-selected: #dff3f2; /* selected place / region */
+  --ww-r-card: 18px;
+  --ww-r-tile: 12px;
+  background: var(--ww-bg);
+  color: var(--ww-text);
+}
+
+/* Section cards: one quiet edge, a little more room inside. */
+.card,
+.panel {
+  background: var(--ww-surface);
+  border: 1px solid transparent; /* the fill alone sets a card apart from the page */
+  border-radius: var(--ww-r-card);
+}
+
+/* Boxes inside cards lose their outline and are set apart by a lighter fill instead,
+   so a card no longer reads as boxes inside boxes. */
+.forecast-day-pair .discussion-period,
+.ins-stats > div,
+.guidance-summary > div,
+.mountain-cards > section,
+.ps-day,
+.forecast-observation {
+  border-color: transparent;
+  border-radius: var(--ww-r-tile);
+}
+.forecast-day-pair .discussion-period { background: var(--ww-tile); }
+.forecast-day-pair .nighttime { background: #0c2433; }
+.forecast-observation { background: var(--ww-raised); }
+.obs-metrics > div { background: rgba(10, 30, 44, 0.55); border-radius: 10px; }
+
+/* Labels in sentence case instead of spaced capitals: easier to read at a glance. */
+.obs-label,
+.glance-alerts h4,
+.ins-stats span,
+.ins-story h4,
+.place-pick-groups h4,
+.place-picker-panel h4 {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 650;
+}
+.obs-label { font-size: 14px; color: var(--ww-muted); }
+.ins-story h4 { font-size: 14px; color: var(--ww-gold); }
+
+/* Numbers line up in columns. */
+.obs-metrics dd,
+.ins-stats strong,
+.guidance-summary strong,
+.mountain-metrics strong,
+.ps-day,
+.reportstats b { font-variant-numeric: tabular-nums; }
+
+/* Place name: the one big thing on the page. */
+.fc-name { letter-spacing: -0.03em; }
+@media (min-width: 761px) {
+  .fc-name { font-size: 34px; }
+}
+
+/* Place pills: filled, no outline, so the row is calmer and the selected place stands out. */
+.place-pills .location {
+  border-color: transparent;
+  background: var(--ww-tile);
+  color: #d3e3ec;
+}
+.place-pills .location:hover { border-color: var(--ww-control-line); }
+.place-pills .location[aria-current="true"] {
+  background: var(--ww-selected);
+  border-color: var(--ww-selected);
+  color: #08262f;
+}
+
+.icon-btn,
+.refresh { background: var(--ww-tile); border-color: transparent; }
+.icon-btn:hover,
+.refresh:hover { border-color: var(--ww-control-line); }
+
+/* Keyboard focus stays clearly visible on every control. */
+:where(a, button, select, input, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ww-ice);
+  outline-offset: 2px;
+}
+
+/* Place row on the Forecast and Insights pages. */
+.place-chips button {
+  border-color: transparent;
+  background: var(--ww-tile);
+  color: #d3e3ec;
+}
+.place-chips button:hover { border-color: var(--ww-control-line); }
+.place-chips button[aria-current="true"] {
+  background: var(--ww-selected);
+  border-color: var(--ww-selected);
+  color: #08262f;
+}
+
+/* Insights: storms sit on a lifted fill; the numbers inside sit on a deeper one. */
+.ins-cycle-list li { border-color: transparent; }
+.ins-storm-body { border-top-color: rgba(10, 30, 44, 0.6); }
+.ins-stats > div { background: rgba(10, 30, 44, 0.55); }
+
+@media (min-width: 761px) {
+  .forecast { padding: 24px; }
+}
+
+/* Current temperature: the one big number on the page. */
+.obs-temp {
+  font-size: clamp(48px, 9vw, 64px);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
