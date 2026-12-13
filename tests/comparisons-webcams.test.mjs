@@ -79,12 +79,13 @@ test("still-image recovery clears unavailable state and records load time only",
  img.onload();assert.equal(failure.hidden,true);assert.equal(badge.dataset.state,"still");assert.ok(badge.textContent.includes("loaded"));
 });
 
-test("Park City combines all seven cameras with Canyons first and keeps autoplay",()=>{
+test("Park City combines all nine cameras with Canyons first and keeps autoplay",()=>{
  const s=cams(),resort=s.resorts.find(r=>r.id==="park-city");
  assert.equal(resort.name,"Park City");
  assert.deepEqual(Array.from(resort.cams,c=>c.name),[
   "Canyons Village Ski Beach","Lookout Cabin","High Meadow","Top of Orange Bubble Express",
   "Mountain Village","Top of Crescent","Crescent Ridge",
+  "Mountain Village Snow Stake","Canyons Village Snow Stake",
  ]);
  assert.ok(!s.resorts.some(r=>r.id==="canyons-resort"));
  for(const c of resort.cams){

@@ -79,6 +79,8 @@ const RESORTS = [
       { name: "Mountain Village", embed: "https://player.brownrice.com/embed/parkcitymtnvillage" },
       { name: "Top of Crescent", embed: "https://player.brownrice.com/embed/parkcitytopcrescent" },
       { name: "Crescent Ridge", embed: "https://player.brownrice.com/embed/parkcitycrescentridge" },
+      { name: "Mountain Village Snow Stake", embed: "https://player.brownrice.com/embed/parkcitymvsnowstake" },
+      { name: "Canyons Village Snow Stake", embed: "https://player.brownrice.com/embed/parkcitycvsnowstake" },
     ],
     region: "utah",
     forecast: "park-city",
