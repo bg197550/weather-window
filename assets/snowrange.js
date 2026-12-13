@@ -77,7 +77,7 @@ function drawDays(el, o) {
       const t = o.totals[d];
       return `<div><span>Next ${d} days</span><strong>${RNG_IN(t.mid)}</strong><small>likely ${RNG_IN(t.lo)}–${RNG_IN(t.hi)}</small></div>`;
     })
-    .join("")}</div><div class="ps-days" role="list">${shown
+    .join("")}</div><div class="ps-days" role="list" tabindex="0" aria-label="Snow by day, scrolls sideways">${shown
     .map(
       (d) =>
         `<div class="ps-day" role="listitem"><b>${rngLocal(d.date + "T12:00", { weekday: "short" })}</b><small>${rngLocal(d.date + "T12:00", { month: "numeric", day: "numeric" })}</small><b style="margin-top:12px">${RNG_IN((d.day?.mid ?? 0) + (d.night?.mid ?? 0))}</b><div class="ps-bars">${bar(d.day, "day")}${bar(d.night, "night")}</div></div>`,
