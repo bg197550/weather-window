@@ -213,35 +213,7 @@
   html.ww-has-tabbar body { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 }
 
-/* Maps & outlooks menu (desktop) and the current-place label. */
-.ww-menu { position: relative; display: flex; }
-.ww-menu-btn { gap: 6px; }
-.ww-caret { font-size: 11px; opacity: 0.8; }
-.ww-menu-list:not([hidden]) {
-  position: fixed;
-  z-index: 1650;
-  min-width: 220px;
-  display: grid;
-  gap: 2px;
-  padding: 6px;
-  background: #10283a;
-  border: 1px solid var(--ww-control-line);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px #0009;
-}
-.ww-menu-link {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  color: var(--ww-text);
-  font-weight: 650;
-  font-size: 14px;
-  text-decoration: none;
-}
-.ww-menu-link:hover, .ww-menu-link:focus-visible { background: #15344a; }
-.ww-menu-link[aria-current="page"] { background: #15344a; box-shadow: inset 3px 0 0 #57c5df; }
+/* The current-place label at the right of the section row. */
 .ww-place {
   flex: none;
   max-width: 260px;
@@ -276,4 +248,9 @@
   .suite-inner { gap: 8px; }
   .suite-app { padding-left: 9px; padding-right: 9px; gap: 5px; }
   .ww-tabbar:has(> .ww-tab:nth-child(6)) .ww-tab { font-size: 11px; letter-spacing: -0.02em; }
+}
+
+/* "Long range" is the longest Weather tab: let it wrap onto two lines rather than cut off. */
+@media (max-width: 760px) {
+  .ww-tab[data-ww="long"] .ww-lbl { white-space: normal; line-height: 1.1; overflow: visible; }
 }
