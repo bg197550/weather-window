@@ -39,7 +39,7 @@ window.WW = (function () {
       { key: "radar", label: "Radar", icon: "◎", href: (b, c) => `${b}#radar/${c.section === "ne" ? "sne" : "wasatch"}` },
       { key: "storm", label: "Storm map", short: "Storm", icon: "◍", href: (b, c) => `${b}${c.section === "ne" ? "weather-map-northeast.html" : "weather-map-west.html"}` },
       { key: "precip", label: "Precip models", short: "Precip", icon: "☂", href: (b, c) => `${b}#precip/${c.section}` },
-      { key: "long", label: "Long range", short: "Outlook", icon: "≋", href: (b) => `${b}#long` },
+      { key: "long", label: "Long range", icon: "≋", href: (b) => `${b}#long` },
     ],
     snow: [
       { key: "mountain", label: "Snow forecast", short: "Forecast", icon: "❄", href: (b, c, m) => `${b}snow/#mountain/${m.section}/${m.slug}` },

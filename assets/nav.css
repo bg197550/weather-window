@@ -249,3 +249,8 @@
   .suite-app { padding-left: 9px; padding-right: 9px; gap: 5px; }
   .ww-tabbar:has(> .ww-tab:nth-child(6)) .ww-tab { font-size: 11px; letter-spacing: -0.02em; }
 }
+
+/* "Long range" is the longest Weather tab: let it wrap onto two lines rather than cut off. */
+@media (max-width: 760px) {
+  .ww-tab[data-ww="long"] .ww-lbl { white-space: normal; line-height: 1.1; overflow: visible; }
+}
