@@ -269,6 +269,35 @@ async function maps() {
   return found;
 }
 
+/* ---- Season-to-date snow from the mountains' own reports, via SnowSeekers (BC ski areas) ---- */
+/* SnowSeekers draws each area's report as a chart whose numbers (cm) sit in the page's HTML. */
+const CAT_REPORTS = {
+  "Revelstoke (upper)": "revelstoke-mountain-resort", "Kicking Horse": "kicking-horse-mountain-resort",
+  "Shames Mountain": "shames-mountain", "Hudson Bay Mountain": "hudson-bay-mountain-resort",
+  "Big White": "big-white-ski-resort", "Silver Star": "silverstar-mountain-resort", "Whitewater": "whitewater-ski-resort",
+};
+async function catReports() {
+  const out = {};
+  for (const [name, slug] of Object.entries(CAT_REPORTS)) {
+    const url = `https://www.snowseekers.ca/destination/${slug}`;
+    try {
+      const h = (await get(url, "text")).replace(/&quot;/g, '"');
+      const val = (series) => {
+        const m = h.match(new RegExp(`"name":"${series}"[^}]*?"data":\\[([^\\]]*)\\]`));
+        const v = m ? parseFloat(m[1]) : NaN;
+        return Number.isFinite(v) ? v : null;
+      };
+      const when = h.match(/reported\s+(\w{3}, \d\d\/\d\d\/\d{4} - \d\d:\d\d)/)?.[1] || null;
+      const r = { url, reported: when, seasonCm: val("SnowfallYTD"), baseCm: val("SnowfallBase"), d24Cm: val("24Hr"), d7Cm: val("7Day") };
+      out[name] = r.seasonCm === null && r.baseCm === null ? { url, reported: null } : r;
+    } catch (e) {
+      console.log(`Cat report ${name}: ${e.message}`);
+    }
+    await sleep(500);
+  }
+  return out;
+}
+
 /* ---- Run ---- */
 const warnings = [];
 let snow = null,
@@ -286,6 +315,12 @@ try {
   console.error("WPC:", e.message);
   warnings.push("WPC discussion unavailable" + (prev?.wpc ? " (showing previous)" : ""));
 }
+let cat = {};
+try {
+  cat = await catReports();
+} catch (e) {
+  console.error("Cat reports:", e.message);
+}
 try {
   imgs = await maps();
 } catch (e) {
@@ -302,6 +337,8 @@ const output = {
   resorts: all,
   wpc: text || prev?.wpc || null,
   maps: imgs?.length ? imgs : prev?.maps || [],
+  // A report that could not be read this run keeps the previous one.
+  catReports: Object.fromEntries(Object.keys(CAT_REPORTS).map((n) => [n, cat[n] || prev?.catReports?.[n] || null])),
   method: "Mean of ECMWF, GFS and GEM daily snowfall from Open-Meteo at each ski area's mid-mountain elevation; low/high are the lowest and highest model.",
   warnings,
 };
@@ -309,5 +346,6 @@ writeFileSync(out, JSON.stringify(output) + "\n");
 console.log(output.headline);
 for (const r of output.regions) console.log(`${r.name} [${r.label}] ${r.text}`);
 console.log("WPC headlines:", output.wpc?.short?.headlines);
+console.log("Cat reports:", JSON.stringify(output.catReports));
 console.log("Maps:", output.maps.map((m) => m.id).join(", "));
 if (warnings.length) console.log("Warnings:", warnings.join("; "));

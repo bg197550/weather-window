@@ -78,11 +78,16 @@
     const d = data.dates;
     const rows = CAT.map(([op, name, note]) => {
       const r = data.resorts.find((x) => x.name === name && x.days);
-      if (!r) return `<tr><td>${esc(op)}</td><td>${esc(name)}</td><td colspan="3" class="dim">No forecast this run</td><td class="note">${esc(note)}</td></tr>`;
+      const rep = data.catReports?.[name];
+      const cm = (v) => (v === null || v === undefined ? "–" : `${Math.round(v / 2.54)}″ <small>${Math.round(v)} cm</small>`);
+      const season = rep?.seasonCm != null ? cm(rep.seasonCm) : `<span class="dim">Not reported</span>`;
+      const base = rep?.seasonCm != null || rep?.baseCm != null ? cm(rep.baseCm) : "–";
+      const snow = `<td class="tot">${season}</td><td>${base}</td>`;
+      if (!r) return `<tr><td>${esc(op)}</td><td>${esc(name)}</td>${snow}<td colspan="3" class="dim">No forecast this run</td><td class="note">${esc(note)}</td></tr>`;
       const k = r.days.indexOf(Math.max(...r.days));
-      return `<tr><td>${esc(op)}</td><td>${esc(name)}</td><td class="tot">${inch(r.total)}</td><td>${r.days[k] >= 0.5 ? `${inch(r.days[k])} ${dow(d[k])}` : "–"}</td><td class="rng">${inch(r.low)}–${inch(r.high)}</td><td class="note">${esc(note)}</td></tr>`;
+      return `<tr><td>${esc(op)}</td><td>${esc(name)}</td>${snow}<td class="tot">${inch(r.total)}</td><td>${r.days[k] >= 0.5 ? `${inch(r.days[k])} ${dow(d[k])}` : "–"}</td><td class="rng">${inch(r.low)}–${inch(r.high)}</td><td class="note">${esc(note)}</td></tr>`;
     }).join("");
-    $("us-cat").innerHTML = `<thead><tr><th>Operator</th><th>Ski area to follow</th><th>7 days</th><th>Biggest day</th><th>Models</th><th>Notes</th></tr></thead><tbody>${rows}</tbody>`;
+    $("us-cat").innerHTML = `<thead><tr><th>Operator</th><th>Ski area to follow</th><th>Season to date</th><th>Base</th><th>Next 7 days</th><th>Biggest day</th><th>Models</th><th>Notes</th></tr></thead><tbody>${rows}</tbody>`;
   }
 
   const value = (r) => (period === "all" ? r.total : r.days?.[period] || 0);
