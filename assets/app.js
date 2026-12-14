@@ -46,7 +46,7 @@ function render() {
   if (tab === "utah" || tab === "ne") {
     const mode = view[tab],
       p = mode === "mountain" ? utahResorts()[profileResort] : (tab === "utah" ? utah : ne)[selection[tab]];
-    WW.setActive(mode === "insights" || mode === "afd" || mode === "models" ? "insights" : "forecast");
+    WW.setActive(mode === "afd" ? "discussion" : mode === "insights" || mode === "models" ? "insights" : "forecast");
     if (p) WW.setPlace({ section: tab, slug: slug(p.name), name: p.name, cam: CAMS[p.name] || "", ...(isMountain(p) ? { mtn: true } : {}) });
   } else WW.setActive(tab);
   rememberPlace();
@@ -296,7 +296,7 @@ function placeOptions(section, selected, mode) {
 }
 /* One-tap place chips for the current region (all widths; scrolls sideways on phones). */
 function placeChips(section, mode, selected) {
-  if (mode !== "forecast" && mode !== "insights") return "";
+  if (mode !== "forecast" && mode !== "insights" && mode !== "afd") return "";
   const list = section === "utah" ? utah : ne;
   return `<nav class="place-chips" aria-label="${section === "utah" ? "Utah" : "New England"} places">${list
     .map((p, i) =>
@@ -333,10 +333,9 @@ function forecastView() {
   const kind = place.searched ? "Your search" : place.p.length > 1 ? "Resort" : (place.p[0][2] || "").split(" · ")[0];
   const more = [
     ...(section === "utah" && place.p.length > 1 && mode !== "mountain" ? [["mountain", "Mountain profile"]] : []),
-    ...(mode !== "afd" ? [["afd", "Full forecast discussion"]] : []),
   ];
-  const back = ["afd", "models", "mountain", "snow"].includes(mode)
-    ? `<button type="button" class="back-link" data-view="${mode === "afd" || mode === "models" ? "insights" : "forecast"}">‹ ${mode === "afd" || mode === "models" ? "Insights" : "Forecast"}</button>`
+  const back = ["models", "mountain", "snow"].includes(mode)
+    ? `<button type="button" class="back-link" data-view="${mode === "models" ? "insights" : "forecast"}">‹ ${mode === "models" ? "Insights" : "Forecast"}</button>`
     : "";
   content.innerHTML = `${back}<div class="fc-head"><div class="fc-title"><button type="button" class="place-switch" id="place-switch" aria-expanded="false" aria-controls="place-search" title="Change place"><span class="fc-name">${escapeHTML(place.name)}</span><span class="ps-caret" aria-hidden="true">▾</span></button>${mode !== "forecast" ? `<p class="fc-sub"><span class="fc-kind">${escapeHTML(section === "utah" ? "Utah" : "New England")}${kind ? " · " + escapeHTML(kind) : ""}</span><span class="fc-note"> — ${escapeHTML(VIEW_NOTES[mode] || "")}</span></p>` : ""}</div><div class="fc-actions"><button type="button" class="icon-btn nearby" id="locate" title="Closest forecast to me" aria-label="Show the closest forecast to my location">⌖</button><button type="button" class="icon-btn" id="refresh" title="Refresh" aria-label="Refresh forecasts">↻</button></div></div><div class="place-search" id="place-search" hidden></div>${placeChips(section, mode, selected)}<div class="place-links">${placeLinks(place, section)}</div>${body}${
     (mode === "forecast" || mode === "insights") && more.length
@@ -355,7 +354,7 @@ function forecastView() {
       profileResort = utahResorts().indexOf(target);
     else {
       selection[sec] = i;
-      view[sec] = ["insights", "afd", "models"].includes(mode) ? "insights" : mode === "snow" ? "snow" : "forecast";
+      view[sec] = mode === "afd" ? "afd" : ["insights", "models"].includes(mode) ? "insights" : mode === "snow" ? "snow" : "forecast";
     }
     tab = sec;
     render();
@@ -817,6 +816,7 @@ async function loadAFD(p) {
         })(),
       };
       afdCache.set(code, entry);
+      entry.promise.catch(() => afdCache.get(code) === entry && afdCache.delete(code));
     }
     const afd = await entry.promise;
     if (!el || !el.isConnected) return;

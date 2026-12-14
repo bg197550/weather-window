@@ -136,17 +136,28 @@ let snowModelCache = new Map();
 /* Identical requests made within a few seconds of each other share one download (NWS grids are large and
    several panels ask for the same one). Each caller gets its own parsed copy, so callers can't affect each other. */
 const inflight = new Map();
+/* api.weather.gov often fails for a moment (500/502/503, 429 or a dropped connection) and works on the next try.
+   Retry those twice, after 1 s and then 3 s, before giving up. Other errors (404, bad request) fail at once. */
+const RETRY_DELAYS = [1000, 3000];
+async function fetchTextRetry(url) {
+  const headers = { Accept: url.startsWith("https://api.weather.gov") ? "application/geo+json" : "application/json" };
+  for (let attempt = 0; ; attempt++) {
+    let status = 0;
+    try {
+      const r = await fetch(url, { headers });
+      if (r.ok) return await r.text();
+      status = r.status;
+    } catch (err) {
+      if (attempt >= RETRY_DELAYS.length) throw err;
+    }
+    if (status && (attempt >= RETRY_DELAYS.length || !(status === 429 || status >= 500))) throw Error(status);
+    await new Promise((done) => setTimeout(done, RETRY_DELAYS[attempt]));
+  }
+}
 async function getJSON(url) {
   const hit = inflight.get(url);
   if (hit && Date.now() - hit.time < 30000) return JSON.parse(await hit.text);
-  const text = fetch(url, {
-    headers: {
-      Accept: url.startsWith("https://api.weather.gov") ? "application/geo+json" : "application/json",
-    },
-  }).then((r) => {
-    if (!r.ok) throw Error(r.status);
-    return r.text();
-  });
+  const text = fetchTextRetry(url);
   inflight.set(url, { time: Date.now(), text });
   text.catch(() => inflight.get(url)?.text === text && inflight.delete(url));
   return JSON.parse(await text);

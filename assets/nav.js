@@ -1,5 +1,5 @@
 /* One navigation for every Weather Window page, in two sections that match the app bar's Weather · Surf · Snow.
-   Weather (any town or mountain): Forecast · Insights · Radar · Storm map · Precip models · Long range.
+   Weather (any town or mountain): Forecast · Forecast discussion · Insights · Radar · Storm map · Precip models · Long range.
    Snow (one mountain at a time): Snow forecast · Cams · All mountains · Snowpack · US outlook (national 7-day snow).
    Phones get the same items in a bottom bar, with shorter labels.
    The current place and the current mountain are shared by every page through localStorage; picking a mountain
@@ -35,6 +35,7 @@ window.WW = (function () {
   const SECTIONS = {
     weather: [
       { key: "forecast", label: "Forecast", icon: "☀", href: (b, c) => `${b}#${c.section}/${c.slug}/forecast` },
+      { key: "discussion", label: "Forecast discussion", short: "Discussion", icon: "¶", href: (b, c) => `${b}#${c.section}/${c.slug}/afd` },
       { key: "insights", label: "Insights", icon: "◆", href: (b, c) => `${b}#${c.section}/${c.slug}/insights` },
       { key: "radar", label: "Radar", icon: "◎", href: (b, c) => `${b}#radar/${c.section === "ne" ? "sne" : "wasatch"}` },
       { key: "storm", label: "Storm map", short: "Storm", icon: "◍", href: (b, c) => `${b}${c.section === "ne" ? "weather-map-northeast.html" : "weather-map-west.html"}` },
