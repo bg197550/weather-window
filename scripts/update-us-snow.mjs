@@ -200,7 +200,7 @@ async function product(code) {
 const clean = (s) => s.replace(/\s+/g, " ").replace(/\.\.\.$/, "").trim();
 function headlines(text) {
   // WPC discussions open with "...Heavy snow for the Cascades..." headlines.
-  return [...text.matchAll(/^\s*\.\.\.([\s\S]+?)\.\.\.\s*$/gm)].map((m) => clean(m[1])).filter((s) => s.length > 15 && s.length < 300).slice(0, 8);
+  return [...text.matchAll(/^\s*\.\.\.([\s\S]+?)\.\.\.\s*$/gm)].map((m) => clean(m[1])).filter((s) => s.length > 15 && s.length < 300 && s.split(" ").length >= 6).slice(0, 8);
 }
 function snowSentences(text, n) {
   // Skip the product header: start at the first "...headline..." line when there is one.
@@ -210,7 +210,7 @@ function snowSentences(text, n) {
   const body = text.replace(/^\s*\.\.\.[\s\S]+?\.\.\.\s*$/gm, " ").replace(/\n(?!\n)/g, " ").replace(/\s+/g, " ");
   return (body.match(/[^.!?]+[.!?]/g) || [])
     .map((s) => s.trim())
-    .filter((s) => /snow|blizzard|winter storm/i.test(s) && s.length > 40 && s.length < 400 && !/\bAlaska\b|\bHawaii\b/i.test(s))
+    .filter((s) => /^[A-Z]/.test(s) && /snow|blizzard|winter storm/i.test(s) && s.length > 40 && s.length < 400 && !/\bAlaska\b|\bHawaii\b/i.test(s))
     .slice(0, n);
 }
 async function wpc() {
