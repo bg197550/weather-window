@@ -21,6 +21,8 @@
 .us-pop table { border-collapse: collapse; font-size: 12px; }
 .us-pop td { padding: 1px 6px 1px 0; }
 
+.us-storms p { margin: 0; line-height: 1.55; font-size: 1.02rem; }
+.us-storms b { color: var(--ww-gold); }
 .us-regions { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
 .us-region { background: var(--ww-tile); border-radius: var(--ww-r-tile); padding: 12px 14px; }
 .us-region header { display: flex; align-items: baseline; gap: 8px; justify-content: space-between; margin-bottom: 6px; }

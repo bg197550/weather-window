@@ -23,12 +23,42 @@
     }
   }
 
-  function regions() {
-    $("us-regions").innerHTML = data.regions
-      .map(
-        (r) => `<article class="us-region ${r.level === "big" ? "big" : ""}"><header><h4>${esc(r.name)}</h4><span class="us-tag ${esc(r.level)}">${esc(r.label)}${r.max >= 1 ? ` · up to ${inch(r.max)}` : ""}</span></header><p>${esc(r.text)}</p></article>`,
-      )
-      .join("");
+  /* A short paragraph on the week's biggest storm(s): where, when, and how much at the snowiest ski areas. */
+  function peak(rs) {
+    const sum = data.dates.map((_, k) => rs.reduce((a, r) => a + (r.days?.[k] || 0), 0));
+    let best = null;
+    for (let a = 0; a < sum.length; a++)
+      for (let b = a; b < Math.min(sum.length, a + 3); b++) {
+        const s = sum.slice(a, b + 1).reduce((x, y) => x + y, 0);
+        if (!best || s > best.s * (b - a > best.b - best.a ? 1.25 : 1)) best = { a, b, s };
+      }
+    if (!best || best.s <= 0.5) return "";
+    const d = data.dates;
+    return best.a === best.b ? `on ${dow(d[best.a])}` : `${dow(d[best.a])}–${dow(d[best.b])}`;
+  }
+  function storms() {
+    const ranked = data.regions
+      .map((reg) => ({ reg, rs: data.resorts.filter((r) => r.region === reg.key && r.days).sort((a, b) => b.total - a.total) }))
+      .filter((x) => x.rs.length && x.rs[0].total >= 1)
+      .sort((a, b) => b.rs[0].total - a.rs[0].total);
+    let text;
+    if (!ranked.length) text = "No storms worth noting: little or no snow at US ski areas over the next 7 days.";
+    else {
+      const [one, two] = ranked;
+      const lead = one.rs[0];
+      const win = peak(one.rs);
+      const range = lead.high - lead.low >= 6 ? ` (models range ${inch(lead.low)}–${inch(lead.high)})` : "";
+      const next = one.rs.slice(1, 3).filter((r) => r.total >= lead.total * 0.6);
+      const close = next.length ? `, with ${next.map((r) => `${esc(r.name)} ${inch(r.total)}`).join(" and ")} close behind` : "";
+      if (lead.total >= 12)
+        text = `The biggest storm hits the <b>${esc(one.reg.name)}</b>${win ? `, mostly ${win}` : ""}. <b>${esc(lead.name)}</b> is in line for about <b>${inch(lead.total)}</b> of snow${range}${close}.`;
+      else text = `No big storms this week. The most snow is in the <b>${esc(one.reg.name)}</b>${win ? `, mostly ${win}` : ""}: about <b>${inch(lead.total)}</b> at ${esc(lead.name)}${close}.`;
+      if (two && two.rs[0].total >= 12) {
+        const w2 = peak(two.rs);
+        text += ` A second storm brings up to <b>${inch(two.rs[0].total)}</b> to the <b>${esc(two.reg.name)}</b>${w2 ? ` ${w2}` : ""}, led by ${esc(two.rs[0].name)}.`;
+      }
+    }
+    $("us-regions").innerHTML = `<p>${text}</p>`;
   }
 
   const value = (r) => (period === "all" ? r.total : r.days?.[period] || 0);
@@ -136,7 +166,7 @@
       return;
     }
     head();
-    regions();
+    storms();
     drawMap();
     wpcMaps();
     wpcText();
