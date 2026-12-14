@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0b2130" />
+    <title>US Snow Outlook · Weather Window</title>
+    <link rel="stylesheet" href="https://bg197550.github.io/surf-window/suite.css?v=7" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="assets/app.css?v=20261213-refresh" />
+    <link rel="stylesheet" href="assets/nav.css?v=20261214-ussnow" />
+    <link rel="stylesheet" href="assets/theme.css?v=20261213-refresh" />
+    <link rel="stylesheet" href="assets/ussnow.css?v=20261214-ussnow" />
+  </head>
+  <body>
+    <header class="suite">
+      <div class="suite-inner">
+        <nav class="suite-apps" aria-label="Dashboards" data-app="snow"></nav>
+      </div>
+    </header>
+    <script src="https://bg197550.github.io/surf-window/suite.js?v=8"></script>
+    <div class="suite-nav"><nav class="suite-nav-inner" aria-label="Snow sections"></nav></div>
+    <main class="us">
+      <section class="card us-head">
+        <h2>US snow outlook <span class="us-sub">next 7 days</span></h2>
+        <p id="us-headline" class="us-headline">Loading the outlook…</p>
+        <p id="us-meta" class="us-meta"></p>
+        <p id="us-warn" class="us-warn" hidden></p>
+      </section>
+
+      <section class="card">
+        <h3>Where the snow falls</h3>
+        <div class="us-days seg" id="us-days" role="group" aria-label="Map period"></div>
+        <div id="us-map" class="us-map" role="region" aria-label="Map of forecast snowfall at US ski areas"></div>
+        <p class="us-note">Each bubble is a ski area's forecast snowfall in inches, at mid-mountain. Tap a bubble for the day-by-day numbers.</p>
+      </section>
+
+      <section class="card">
+        <h3>Outlook by region</h3>
+        <div id="us-regions" class="us-regions"></div>
+      </section>
+
+      <section class="card" id="us-wpc-card">
+        <h3>NOAA maps</h3>
+        <div class="us-maptabs seg" id="us-maptabs" role="group" aria-label="NOAA map"></div>
+        <figure class="us-figure"><img id="us-wpcimg" alt="" loading="lazy" /><figcaption id="us-wpccap"></figcaption></figure>
+      </section>
+
+      <section class="card" id="us-disc">
+        <h3>What NOAA's forecasters are saying</h3>
+        <div id="us-wpc"></div>
+      </section>
+
+      <section class="card">
+        <h3>Every ski area, day by day</h3>
+        <div class="us-tablewrap"><table class="us-table" id="us-table"></table></div>
+        <p class="us-note" id="us-method"></p>
+      </section>
+    </main>
+    <script src="assets/nav.js?v=20261214-ussnow"></script>
+    <script>WW.init({ base: "", group: "snow", active: "ussnow" });</script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="assets/ussnow.js?v=20261214-ussnow"></script>
+  </body>
+</html>

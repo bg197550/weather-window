@@ -254,3 +254,11 @@
 @media (max-width: 760px) {
   .ww-tab[data-ww="long"] .ww-lbl { white-space: normal; line-height: 1.1; overflow: visible; }
 }
+
+/* Seven tabs (Snow section with US outlook): a little tighter again. */
+@media (max-width: 760px) {
+  .ww-tabbar:has(> .ww-tab:nth-child(7)) .ww-tab { font-size: 11px; letter-spacing: -0.02em; padding-left: 0; padding-right: 0; }
+}
+@media (max-width: 380px) {
+  .ww-tabbar:has(> .ww-tab:nth-child(7)) .ww-tab { font-size: 10.5px; }
+}

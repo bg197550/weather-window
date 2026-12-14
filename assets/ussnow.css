@@ -1,0 +1,62 @@
+/* US snow outlook page (us-snow.html). Loaded after app.css, nav.css and theme.css. */
+.us { max-width: 1100px; margin: 0 auto; padding: 16px 16px 100px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.us > .card { min-width: 0; }
+.us .card { padding: 18px 20px; margin: 0; }
+.us h2 { margin: 0 0 6px; }
+.us h3 { margin: 0 0 12px; font-size: 1.05rem; }
+.us-sub { font-size: 0.85rem; font-weight: 600; color: var(--ww-muted); margin-left: 6px; }
+.us-headline { font-size: 1.2rem; font-weight: 700; color: var(--ww-gold); margin: 6px 0; line-height: 1.35; }
+.us-meta, .us-note { color: var(--ww-muted); font-size: 0.85rem; margin: 6px 0 0; }
+.us-warn { color: #f3dfae; font-size: 0.85rem; margin: 6px 0 0; }
+
+.us .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.us .seg button { border: 1px solid var(--ww-control-line); background: transparent; color: var(--ww-text); font: inherit; font-size: 0.85rem; padding: 6px 11px; border-radius: 999px; cursor: pointer; }
+.us .seg button.active { background: var(--ww-selected); color: #082832; border-color: var(--ww-selected); font-weight: 700; }
+
+.us-map { height: 520px; border-radius: var(--ww-r-tile); overflow: hidden; background: #0b0e12; }
+.us-bub { display: grid; place-items: center; border-radius: 50%; font-weight: 800; color: #082832; background: #f2c780; border: 2px solid #fff; box-shadow: 0 1px 4px #000a; font-size: 12px; line-height: 1; }
+.us-bub.zero { background: #3a5566; color: #cfe0ea; border-color: #6d8a9b; font-weight: 600; }
+.us-bub.big { background: #fff; color: #082832; border-color: #f2c780; border-width: 3px; }
+.us-pop b { display: block; margin-bottom: 4px; }
+.us-pop table { border-collapse: collapse; font-size: 12px; }
+.us-pop td { padding: 1px 6px 1px 0; }
+
+.us-regions { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+.us-region { background: var(--ww-tile); border-radius: var(--ww-r-tile); padding: 12px 14px; }
+.us-region header { display: flex; align-items: baseline; gap: 8px; justify-content: space-between; margin-bottom: 6px; }
+.us-region h4 { margin: 0; font-size: 1rem; }
+.us-tag { font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.us-tag.big { color: #082832; background: var(--ww-gold); border-color: var(--ww-gold); }
+.us-tag.solid { color: var(--ww-gold); }
+.us-tag.light { color: var(--ww-ice); }
+.us-tag.quiet { color: var(--ww-muted); }
+.us-region p { margin: 0; line-height: 1.45; font-size: 0.92rem; }
+.us-region.big { outline: 2px solid var(--ww-gold); }
+
+.us-figure { margin: 0; }
+.us-figure img { display: block; width: 100%; height: auto; border-radius: var(--ww-r-tile); background: #fff; }
+.us-figure figcaption { color: var(--ww-muted); font-size: 0.8rem; margin-top: 6px; }
+
+#us-wpc h4 { margin: 12px 0 6px; font-size: 0.95rem; }
+#us-wpc h4:first-child { margin-top: 0; }
+#us-wpc ul { margin: 0; padding-left: 18px; }
+#us-wpc li { margin: 4px 0; line-height: 1.45; }
+#us-wpc .src { color: var(--ww-muted); font-size: 0.8rem; margin: 6px 0 0; }
+
+.us-tablewrap { overflow-x: auto; }
+.us-table { border-collapse: collapse; width: 100%; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.us-table th, .us-table td { padding: 5px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--ww-hair); }
+.us-table th:first-child, .us-table td:first-child { text-align: left; position: sticky; left: 0; background: var(--ww-surface); }
+.us-table thead th { color: var(--ww-muted); font-weight: 600; }
+.us-table tr.reg th { text-align: left; padding-top: 14px; color: var(--ww-gold); font-size: 0.9rem; }
+.us-table td.hi { font-weight: 800; color: var(--ww-gold); }
+.us-table td.tot { font-weight: 800; }
+.us-table td.rng { color: var(--ww-muted); font-size: 0.8rem; }
+.us-table td.dim { color: #5f7a8a; }
+
+@media (max-width: 760px) {
+  .us { padding: 10px 10px 100px; }
+  .us .card { padding: 14px; }
+  .us-map { height: 420px; }
+  .us-headline { font-size: 1.08rem; }
+}

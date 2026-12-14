@@ -1,0 +1,147 @@
+/* US snow outlook page: reads data/us-snow.json (built by scripts/update-us-snow.mjs on the data branch). */
+(function () {
+  const URL_DATA = "https://raw.githubusercontent.com/bg197550/weather-window/data/us-snow.json";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const dow = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
+  const md = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const inch = (x) => (x >= 0.5 ? `${Math.round(x)}″` : "0");
+  const when = (iso) => (iso ? new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "");
+  let data = null,
+    map = null,
+    layer = null,
+    period = "all";
+
+  function head() {
+    $("us-headline").textContent = data.headline;
+    const d = data.dates;
+    const age = (Date.now() - new Date(data.generatedAt)) / 36e5;
+    $("us-meta").textContent = `${dow(d[0])} ${md(d[0])} – ${dow(d[d.length - 1])} ${md(d[d.length - 1])} · updated ${when(data.generatedAt)}${age > 18 ? " (older than usual)" : ""}`;
+    if (data.warnings?.length) {
+      $("us-warn").hidden = false;
+      $("us-warn").textContent = data.warnings.join(" · ");
+    }
+  }
+
+  function regions() {
+    $("us-regions").innerHTML = data.regions
+      .map(
+        (r) => `<article class="us-region ${r.level === "big" ? "big" : ""}"><header><h4>${esc(r.name)}</h4><span class="us-tag ${esc(r.level)}">${esc(r.label)}${r.max >= 1 ? ` · up to ${inch(r.max)}` : ""}</span></header><p>${esc(r.text)}</p></article>`,
+      )
+      .join("");
+  }
+
+  const value = (r) => (period === "all" ? r.total : r.days?.[period] || 0);
+  function bubbles() {
+    if (layer) layer.remove();
+    layer = L.layerGroup().addTo(map);
+    const rs = data.resorts.filter((r) => r.days).sort((a, b) => value(a) - value(b));
+    for (const r of rs) {
+      const v = value(r);
+      const size = Math.round(Math.min(58, 24 + Math.sqrt(v) * 5.5));
+      const cls = v < 0.5 ? "zero" : v >= (period === "all" ? 24 : 10) ? "big" : "";
+      const icon = L.divIcon({ className: "", html: `<div class="us-bub ${cls}" style="width:${size}px;height:${size}px">${inch(v)}</div>`, iconSize: [size, size] });
+      const rows = data.dates.map((d, k) => `<tr><td>${dow(d)} ${md(d)}</td><td>${inch(r.days[k])}</td>${r.rain?.[k] >= 0.1 ? `<td>rain ${r.rain[k].toFixed(1)}″</td>` : "<td></td>"}</tr>`).join("");
+      L.marker([r.lat, r.lon], { icon, title: `${r.name}: ${inch(v)}`, zIndexOffset: Math.round(v * 10) })
+        .bindPopup(`<div class="us-pop"><b>${esc(r.name)}, ${esc(r.state)} · ${inch(r.total)} in 7 days</b><table>${rows}</table><small>Models: ${inch(r.low)}–${inch(r.high)}</small></div>`)
+        .addTo(layer);
+    }
+  }
+  function dayButtons() {
+    const btns = [["all", "7-day total"], ...data.dates.map((d, k) => [k, `${dow(d)} ${md(d).split(" ")[1]}`])];
+    $("us-days").innerHTML = btns.map(([k, l]) => `<button type="button" data-k="${k}" class="${String(k) === String(period) ? "active" : ""}" aria-pressed="${String(k) === String(period)}">${esc(l)}</button>`).join("");
+    $("us-days").onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      period = b.dataset.k === "all" ? "all" : +b.dataset.k;
+      dayButtons();
+      bubbles();
+    };
+  }
+  function drawMap() {
+    if (!window.L) {
+      $("us-map").textContent = "The map could not load.";
+      return;
+    }
+    if (!map) {
+      map = L.map("us-map", { scrollWheelZoom: false, minZoom: 3, maxZoom: 10 }).setView([41.5, -97], 4);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "Basemap © Esri · Forecast Open-Meteo (ECMWF, GFS, GEM)" }).addTo(map);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16 }).addTo(map);
+      if (innerWidth < 760) map.setView([41, -98], 3);
+    }
+    dayButtons();
+    bubbles();
+  }
+
+  function wpcMaps() {
+    const list = data.maps || [];
+    if (!list.length) {
+      $("us-wpc-card").hidden = true;
+      return;
+    }
+    let cur = list[0].id;
+    const show = () => {
+      const m = list.find((x) => x.id === cur);
+      $("us-wpcimg").src = `${m.url}?t=${Math.floor(Date.now() / 36e5)}`;
+      $("us-wpcimg").alt = `NOAA Weather Prediction Center map: ${m.group}, ${m.label}`;
+      $("us-wpccap").innerHTML = `${esc(m.group)} · ${esc(m.label)} · <a href="${esc(m.url)}" target="_blank" rel="noopener">NOAA WPC</a>`;
+      $("us-maptabs").innerHTML = list.map((x) => `<button type="button" data-id="${x.id}" class="${x.id === cur ? "active" : ""}" aria-pressed="${x.id === cur}">${esc(x.group)}: ${esc(x.label)}</button>`).join("");
+    };
+    $("us-maptabs").onclick = (e) => {
+      const b = e.target.closest("button");
+      if (b) {
+        cur = b.dataset.id;
+        show();
+      }
+    };
+    $("us-wpcimg").onerror = () => ($("us-wpccap").textContent = "This NOAA map is not available right now.");
+    show();
+  }
+
+  function wpcText() {
+    const w = data.wpc;
+    if (!w) {
+      $("us-disc").hidden = true;
+      return;
+    }
+    const part = (p, title) =>
+      p && (p.headlines?.length || p.snow?.length)
+        ? `<h4>${title}</h4><ul>${[...(p.headlines || []), ...(p.snow || []).slice(0, p.headlines?.length ? 2 : 4)].map((s) => `<li>${esc(s)}</li>`).join("")}</ul><p class="src">Issued ${esc(when(p.issued))} · <a href="${esc(p.url)}" target="_blank" rel="noopener">full discussion</a></p>`
+        : "";
+    $("us-wpc").innerHTML = part(w.short, "Next 2–3 days") + part(w.extended, "Days 3–7") || "<p>No discussion available.</p>";
+  }
+
+  function table() {
+    const d = data.dates;
+    const headRow = `<thead><tr><th>Ski area</th>${d.map((x) => `<th>${dow(x)}<br>${md(x).split(" ")[1]}</th>`).join("")}<th>7 days</th><th>Models</th></tr></thead>`;
+    const body = data.regions
+      .map((reg) => {
+        const rs = data.resorts.filter((r) => r.region === reg.key && r.days).sort((a, b) => b.total - a.total);
+        return `<tr class="reg"><th colspan="${d.length + 3}">${esc(reg.name)}</th></tr>${rs
+          .map((r) => `<tr><td>${esc(r.name)}, ${esc(r.state)}</td>${r.days.map((v) => `<td class="${v >= 6 ? "hi" : v < 0.5 ? "dim" : ""}">${inch(v)}</td>`).join("")}<td class="tot">${inch(r.total)}</td><td class="rng">${inch(r.low)}–${inch(r.high)}</td></tr>`)
+          .join("")}`;
+      })
+      .join("");
+    $("us-table").innerHTML = headRow + `<tbody>${body}</tbody>`;
+    $("us-method").textContent = `${data.method} Bold gold = 6″ or more in a day. Model snowfall uses a fixed snow-to-liquid ratio, so light, cold snow can run deeper than shown.`;
+  }
+
+  async function load() {
+    try {
+      const r = await fetch(`${URL_DATA}?t=${Date.now()}`, { cache: "no-cache" });
+      if (!r.ok) throw Error(r.status);
+      data = await r.json();
+    } catch (e) {
+      $("us-headline").textContent = "The outlook isn't available yet. It's rebuilt every 6 hours; try again shortly.";
+      return;
+    }
+    head();
+    regions();
+    drawMap();
+    wpcMaps();
+    wpcText();
+    table();
+  }
+  load();
+  setInterval(() => document.visibilityState === "visible" && load(), 30 * 60 * 1000);
+})();

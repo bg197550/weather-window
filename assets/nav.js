@@ -1,6 +1,6 @@
 /* One navigation for every Weather Window page, in two sections that match the app bar's Weather · Surf · Snow.
    Weather (any town or mountain): Forecast · Insights · Radar · Storm map · Precip models · Long range.
-   Snow (one mountain at a time): Snow forecast · Cams · All mountains · Snowpack.
+   Snow (one mountain at a time): Snow forecast · Cams · All mountains · Snowpack · US outlook (national 7-day snow).
    Phones get the same items in a bottom bar, with shorter labels.
    The current place and the current mountain are shared by every page through localStorage; picking a mountain
    in either section carries over to the other. */
@@ -48,6 +48,7 @@ window.WW = (function () {
       { key: "resortreports", label: "Snow Reports", short: "Reports", icon: "▤", href: (b) => `${b}snow-reports/` },
       { key: "snowmap", label: "Snow map", short: "Map", icon: "◈", href: (b, c, m) => `${b}snow/#map/${regionOf(m, c)}` },
       { key: "snowpack", label: "Snowpack", icon: "≈", href: (b, c, m) => `${b}snow/#snowpack/${regionOf(m, c)}` },
+      { key: "ussnow", label: "US outlook", short: "US", icon: "◐", href: (b) => `${b}us-snow.html` },
     ],
   };
   let base = "",

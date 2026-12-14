@@ -22,6 +22,15 @@ The URL keeps the current section, location and view (for example `#utah/deer-va
 
 Resorts (NWS gridded snowfall 24/48/72 h at mid-mountain and peak, snow level, avalanche links, mountain alerts), Models (16-day GFS / ECMWF / AIFS / GEM snowfall by resort), Snowpack (measured USDA NRCS SNOTEL depth, 24 h and 7-day change, SWE) and Hourly (NWS 48-hour chart plus the point forecast for any resort). Utah only.
 
+## US snow outlook (`us-snow.html`)
+
+Snow section → **US outlook**. A national 7-day snow outlook, rebuilt every 6 hours by `.github/workflows/update-us-snow.yml` (`scripts/update-us-snow.mjs` → `us-snow.json` on the `data` branch):
+
+- A headline and a written outlook for each region (Pacific Northwest, California, Northern Rockies, Utah, Colorado, Southwest, Upper Midwest, New England, New York, Mid-Atlantic): how big, when most of it falls, the top ski areas, the model spread and any rain.
+- A map of 7-day (or single-day) snowfall at about 55 ski areas, from the mean of ECMWF, GFS and GEM (Open-Meteo) at mid-mountain elevation.
+- NOAA Weather Prediction Center maps (snow odds, precipitation and forecast charts; only those the job could load are listed) and the WPC forecasters' headlines.
+- A day-by-day table for every ski area.
+
 ## Offline
 
 `sw.js` keeps the last copy of each page and of the forecast data (NWS, Open-Meteo, the long-range and SNOTEL files), so the dashboard still opens without signal; a banner says you're offline and each card keeps its issue time. Map tiles, radar loops, webcams and videos are never cached.
