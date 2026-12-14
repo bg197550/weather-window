@@ -1,4 +1,4 @@
-/* US snow outlook: 7-day snowfall at ~50 ski areas across the lower 48, a written outlook by region,
+/* US snow outlook: 7-day snowfall at ~60 ski areas across the lower 48 and Western Canada, a written outlook by region,
    the Weather Prediction Center's (WPC) forecaster headlines, and a list of WPC map images that are online.
    Usage: node scripts/update-us-snow.mjs <out.json> [previous.json]
    Snowfall is the mean of ECMWF, GFS and GEM (Open-Meteo, at each resort's mid-mountain elevation); low/high
@@ -14,6 +14,12 @@ const DAYS = 7;
 
 /* [name, state, lat, lon, mid-mountain elevation m] by region. */
 const REGIONS = [
+  ["wcanada", "Western Canada", [
+    ["Whistler Blackcomb", "BC", 50.08, -122.92, 1500], ["Mt. Washington", "BC", 49.742, -125.297, 1300], ["Revelstoke", "BC", 50.96, -118.165, 1650],
+    ["Kicking Horse", "BC", 51.297, -117.048, 1850], ["Fernie", "BC", 49.463, -115.087, 1500], ["Red Mountain", "BC", 49.105, -117.846, 1600],
+    ["Whitewater", "BC", 49.443, -117.15, 1900], ["Sun Peaks", "BC", 50.883, -119.886, 1750], ["Big White", "BC", 49.722, -118.929, 1950],
+    ["Lake Louise", "AB", 51.442, -116.162, 2100], ["Sunshine Village", "AB", 51.079, -115.78, 2250], ["Marmot Basin", "AB", 52.8, -118.083, 2050],
+  ]],
   ["pnw", "Pacific Northwest", [
     ["Mt. Baker", "WA", 48.857, -121.665, 1300], ["Stevens Pass", "WA", 47.745, -121.089, 1450], ["Alpental", "WA", 47.443, -121.426, 1150],
     ["Crystal Mountain", "WA", 46.935, -121.475, 1650], ["White Pass", "WA", 46.637, -121.391, 1550], ["Mt. Hood Meadows", "OR", 45.331, -121.665, 1750],

@@ -1,4 +1,4 @@
-/* US snow outlook page: reads data/us-snow.json (built by scripts/update-us-snow.mjs on the data branch). */
+/* US + Western Canada snow outlook page: reads data/us-snow.json (built by scripts/update-us-snow.mjs on the data branch). */
 (function () {
   const URL_DATA = "https://raw.githubusercontent.com/bg197550/weather-window/data/us-snow.json";
   const $ = (id) => document.getElementById(id);
@@ -42,7 +42,7 @@
       .filter((x) => x.rs.length && x.rs[0].total >= 1)
       .sort((a, b) => b.rs[0].total - a.rs[0].total);
     let text;
-    if (!ranked.length) text = "No storms worth noting: little or no snow at US ski areas over the next 7 days.";
+    if (!ranked.length) text = "No storms worth noting: little or no snow at ski areas over the next 7 days.";
     else {
       const [one, two] = ranked;
       const lead = one.rs[0];
@@ -94,10 +94,10 @@
       return;
     }
     if (!map) {
-      map = L.map("us-map", { scrollWheelZoom: false, minZoom: 3, maxZoom: 10 }).setView([41.5, -97], 4);
+      map = L.map("us-map", { scrollWheelZoom: false, minZoom: 3, maxZoom: 10 }).setView([43.5, -100], 4);
       L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "Basemap © Esri · Forecast Open-Meteo (ECMWF, GFS, GEM)" }).addTo(map);
       L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16 }).addTo(map);
-      if (innerWidth < 760) map.setView([41, -98], 3);
+      if (innerWidth < 760) map.setView([44, -100], 3);
     }
     dayButtons();
     bubbles();

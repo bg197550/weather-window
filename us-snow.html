@@ -11,9 +11,9 @@
     <link rel="icon" href="icons/icon-192.png" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="assets/app.css?v=20261213-refresh" />
-    <link rel="stylesheet" href="assets/nav.css?v=20261214-storms" />
+    <link rel="stylesheet" href="assets/nav.css?v=20261214-canada" />
     <link rel="stylesheet" href="assets/theme.css?v=20261213-refresh" />
-    <link rel="stylesheet" href="assets/ussnow.css?v=20261214-storms" />
+    <link rel="stylesheet" href="assets/ussnow.css?v=20261214-canada" />
   </head>
   <body>
     <header class="suite">
@@ -25,7 +25,7 @@
     <div class="suite-nav"><nav class="suite-nav-inner" aria-label="Snow sections"></nav></div>
     <main class="us">
       <section class="card us-head">
-        <h2>US snow outlook <span class="us-sub">next 7 days</span></h2>
+        <h2>US &amp; Western Canada snow outlook <span class="us-sub">next 7 days</span></h2>
         <p id="us-headline" class="us-headline">Loading the outlook…</p>
         <p id="us-meta" class="us-meta"></p>
         <p id="us-warn" class="us-warn" hidden></p>
@@ -34,7 +34,7 @@
       <section class="card">
         <h3>Where the snow falls</h3>
         <div class="us-days seg" id="us-days" role="group" aria-label="Map period"></div>
-        <div id="us-map" class="us-map" role="region" aria-label="Map of forecast snowfall at US ski areas"></div>
+        <div id="us-map" class="us-map" role="region" aria-label="Map of forecast snowfall at US and Western Canada ski areas"></div>
         <p class="us-note">Each bubble is a ski area's forecast snowfall in inches, at mid-mountain. Tap a bubble for the day-by-day numbers.</p>
       </section>
 
@@ -60,9 +60,9 @@
         <p class="us-note" id="us-method"></p>
       </section>
     </main>
-    <script src="assets/nav.js?v=20261214-storms"></script>
+    <script src="assets/nav.js?v=20261214-canada"></script>
     <script>WW.init({ base: "", group: "snow", active: "ussnow" });</script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="assets/ussnow.js?v=20261214-storms"></script>
+    <script src="assets/ussnow.js?v=20261214-canada"></script>
   </body>
 </html>
