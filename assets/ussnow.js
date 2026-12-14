@@ -36,6 +36,8 @@
     const d = data.dates;
     return best.a === best.b ? `on ${dow(d[best.a])}` : `${dow(d[best.a])}–${dow(d[best.b])}`;
   }
+  const NO_THE = ["wcanada", "sierra", "utah", "colorado", "newengland", "newyork"];
+  const place = (reg) => `${NO_THE.includes(reg.key) ? "" : "the "}<b>${esc(reg.name)}</b>`;
   function storms() {
     const ranked = data.regions
       .map((reg) => ({ reg, rs: data.resorts.filter((r) => r.region === reg.key && r.days).sort((a, b) => b.total - a.total) }))
@@ -51,11 +53,11 @@
       const next = one.rs.slice(1, 3).filter((r) => r.total >= lead.total * 0.6);
       const close = next.length ? `, with ${next.map((r) => `${esc(r.name)} ${inch(r.total)}`).join(" and ")} close behind` : "";
       if (lead.total >= 12)
-        text = `The biggest storm hits the <b>${esc(one.reg.name)}</b>${win ? `, mostly ${win}` : ""}. <b>${esc(lead.name)}</b> is in line for about <b>${inch(lead.total)}</b> of snow${range}${close}.`;
-      else text = `No big storms this week. The most snow is in the <b>${esc(one.reg.name)}</b>${win ? `, mostly ${win}` : ""}: about <b>${inch(lead.total)}</b> at ${esc(lead.name)}${close}.`;
+        text = `The biggest storm hits ${place(one.reg)}${win ? `, mostly ${win}` : ""}. <b>${esc(lead.name)}</b> is in line for about <b>${inch(lead.total)}</b> of snow${range}${close}.`;
+      else text = `No big storms this week. The most snow is in ${place(one.reg)}${win ? `, mostly ${win}` : ""}: about <b>${inch(lead.total)}</b> at ${esc(lead.name)}${close}.`;
       if (two && two.rs[0].total >= 12) {
         const w2 = peak(two.rs);
-        text += ` A second storm brings up to <b>${inch(two.rs[0].total)}</b> to the <b>${esc(two.reg.name)}</b>${w2 ? ` ${w2}` : ""}, led by ${esc(two.rs[0].name)}.`;
+        text += ` A second storm brings up to <b>${inch(two.rs[0].total)}</b> to ${place(two.reg)}${w2 ? ` ${w2}` : ""}, led by ${esc(two.rs[0].name)}.`;
       }
     }
     $("us-regions").innerHTML = `<p>${text}</p>`;
