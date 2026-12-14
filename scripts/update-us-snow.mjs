@@ -164,12 +164,38 @@ function outlook(dates, all) {
 }
 
 /* ---- WPC forecaster text ---- */
+/* NWS API first (type codes differ by office, so look the code up), then WPC's own page. */
+let wnhTypes = null;
 async function product(code) {
-  const list = await get(`https://api.weather.gov/products/types/${code}/locations/KWNH`);
-  const id = list["@graph"]?.[0]?.id;
-  if (!id) throw Error(`No ${code} product`);
-  const p = await get(`https://api.weather.gov/products/${id}`);
-  return { text: p.productText || "", issued: p.issuanceTime };
+  try {
+    if (!wnhTypes) {
+      const t = await get("https://api.weather.gov/products/locations/KWNH/types");
+      wnhTypes = (t["@graph"] || []).map((x) => x.productCode);
+      console.log("KWNH product types:", wnhTypes.join(" "));
+    }
+    const try1 = [code, code.slice(0, 3)].filter((c) => wnhTypes.includes(c));
+    for (const c of try1) {
+      const list = await get(`https://api.weather.gov/products/types/${c}/locations/KWNH`);
+      for (const item of (list["@graph"] || []).slice(0, 6)) {
+        const p = await get(`https://api.weather.gov/products/${item.id}`);
+        if (new RegExp(code.slice(3), "i").test(p.productText?.slice(0, 200) || "") || c === code) return { text: p.productText || "", issued: p.issuanceTime };
+      }
+    }
+    throw Error(`No ${code} in the NWS API`);
+  } catch (e) {
+    console.log(e.message, "- trying the WPC page");
+    const html = await get(`https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=${code.toLowerCase()}&fmt=reg`, "text");
+    const pre = html.match(/<pre[^>]*>([\s\S]*?)<\/pre>/i);
+    if (!pre) throw Error(`No ${code} text on the WPC page`);
+    const text = pre[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+    const m = text.match(/(\d{3,4}) (AM|PM) (E[SD]T) \w{3} (\w{3}) (\d{1,2}) (\d{4})/);
+    let issued = null;
+    if (m) {
+      const hh = m[1].padStart(4, "0");
+      issued = new Date(`${m[4]} ${m[5]} ${m[6]} ${(+hh.slice(0, 2) % 12) + (m[2] === "PM" ? 12 : 0)}:${hh.slice(2)} ${m[3] === "EDT" ? "GMT-0400" : "GMT-0500"}`).toISOString();
+    }
+    return { text, issued };
+  }
 }
 const clean = (s) => s.replace(/\s+/g, " ").replace(/\.\.\.$/, "").trim();
 function headlines(text) {
