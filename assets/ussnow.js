@@ -7,6 +7,17 @@
   const md = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
   const inch = (x) => (x >= 0.5 ? `${Math.round(x)}″` : "0");
   const when = (iso) => (iso ? new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "");
+  /* Ski areas that stand in for cat-ski operators' terrain: [operators, ski area, note]. */
+  const CAT = [
+    ["K3 and Mustang", "Revelstoke (upper)", "Watch the upper-mountain base and new-snow totals, not the village figures."],
+    ["Chatter Creek", "Kicking Horse", "Near Golden."],
+    ["Skeena", "Shames Mountain", "Near Terrace. Ask Skeena which ski area they consider closest."],
+    ["Skeena", "Hudson Bay Mountain", "Near Smithers. Ask Skeena which ski area they consider closest."],
+    ["Flowline", "Big White", "Southern Monashees in general. Ask Flowline where they stage; that decides the better match."],
+    ["Flowline", "Silver Star", "Southern Monashees in general. Ask Flowline where they stage; that decides the better match."],
+    ["Baldface and Retallack", "Whitewater", "Near Nelson."],
+  ];
+  const catFor = (name) => [...new Set(CAT.filter((c) => c[1] === name).map((c) => c[0]))];
   let data = null,
     map = null,
     layer = null,
@@ -63,6 +74,17 @@
     $("us-regions").innerHTML = `<p>${text}</p>`;
   }
 
+  function catWatch() {
+    const d = data.dates;
+    const rows = CAT.map(([op, name, note]) => {
+      const r = data.resorts.find((x) => x.name === name && x.days);
+      if (!r) return `<tr><td>${esc(op)}</td><td>${esc(name)}</td><td colspan="3" class="dim">No forecast this run</td><td class="note">${esc(note)}</td></tr>`;
+      const k = r.days.indexOf(Math.max(...r.days));
+      return `<tr><td>${esc(op)}</td><td>${esc(name)}</td><td class="tot">${inch(r.total)}</td><td>${r.days[k] >= 0.5 ? `${inch(r.days[k])} ${dow(d[k])}` : "–"}</td><td class="rng">${inch(r.low)}–${inch(r.high)}</td><td class="note">${esc(note)}</td></tr>`;
+    }).join("");
+    $("us-cat").innerHTML = `<thead><tr><th>Operator</th><th>Ski area to follow</th><th>7 days</th><th>Biggest day</th><th>Models</th><th>Notes</th></tr></thead><tbody>${rows}</tbody>`;
+  }
+
   const value = (r) => (period === "all" ? r.total : r.days?.[period] || 0);
   function bubbles() {
     if (layer) layer.remove();
@@ -72,10 +94,11 @@
       const v = value(r);
       const size = Math.round(Math.min(58, 24 + Math.sqrt(v) * 5.5));
       const cls = v < 0.5 ? "zero" : v >= (period === "all" ? 24 : 10) ? "big" : "";
-      const icon = L.divIcon({ className: "", html: `<div class="us-bub ${cls}" style="width:${size}px;height:${size}px">${inch(v)}</div>`, iconSize: [size, size] });
+      const ops = catFor(r.name);
+      const icon = L.divIcon({ className: "", html: `<div class="us-bub ${cls}${ops.length ? " cat" : ""}" style="width:${size}px;height:${size}px">${inch(v)}${ops.length ? '<span class="us-cattag">CAT</span>' : ""}</div>`, iconSize: [size, size] });
       const rows = data.dates.map((d, k) => `<tr><td>${dow(d)} ${md(d)}</td><td>${inch(r.days[k])}</td>${r.rain?.[k] >= 0.1 ? `<td>rain ${r.rain[k].toFixed(1)}″</td>` : "<td></td>"}</tr>`).join("");
-      L.marker([r.lat, r.lon], { icon, title: `${r.name}: ${inch(v)}`, zIndexOffset: Math.round(v * 10) })
-        .bindPopup(`<div class="us-pop"><b>${esc(r.name)}, ${esc(r.state)} · ${inch(r.total)} in 7 days</b><table>${rows}</table><small>Models: ${inch(r.low)}–${inch(r.high)}</small></div>`)
+      L.marker([r.lat, r.lon], { icon, title: `${r.name}: ${inch(v)}`, zIndexOffset: Math.round(v * 10) + (ops.length ? 2000 : 0) })
+        .bindPopup(`<div class="us-pop"><b>${esc(r.name)}, ${esc(r.state)} · ${inch(r.total)} in 7 days</b>${ops.length ? `<i>Cat-ski watch: ${esc(ops.join(", "))}</i>` : ""}<table>${rows}</table><small>Models: ${inch(r.low)}–${inch(r.high)}</small></div>`)
         .addTo(layer);
     }
   }
@@ -150,7 +173,7 @@
       .map((reg) => {
         const rs = data.resorts.filter((r) => r.region === reg.key && r.days).sort((a, b) => b.total - a.total);
         return `<tr class="reg"><th colspan="${d.length + 3}">${esc(reg.name)}</th></tr>${rs
-          .map((r) => `<tr><td>${esc(r.name)}, ${esc(r.state)}</td>${r.days.map((v) => `<td class="${v >= 6 ? "hi" : v < 0.5 ? "dim" : ""}">${inch(v)}</td>`).join("")}<td class="tot">${inch(r.total)}</td><td class="rng">${inch(r.low)}–${inch(r.high)}</td></tr>`)
+          .map((r) => `<tr><td>${esc(r.name)}, ${esc(r.state)}${catFor(r.name).length ? ' <span class="us-cattag inline">CAT</span>' : ""}</td>${r.days.map((v) => `<td class="${v >= 6 ? "hi" : v < 0.5 ? "dim" : ""}">${inch(v)}</td>`).join("")}<td class="tot">${inch(r.total)}</td><td class="rng">${inch(r.low)}–${inch(r.high)}</td></tr>`)
           .join("")}`;
       })
       .join("");
@@ -169,6 +192,7 @@
     }
     head();
     storms();
+    catWatch();
     drawMap();
     wpcMaps();
     wpcText();

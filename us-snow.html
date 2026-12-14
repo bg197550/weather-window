@@ -11,9 +11,9 @@
     <link rel="icon" href="icons/icon-192.png" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="assets/app.css?v=20261213-refresh" />
-    <link rel="stylesheet" href="assets/nav.css?v=20261214-canada2" />
+    <link rel="stylesheet" href="assets/nav.css?v=20261214-cat" />
     <link rel="stylesheet" href="assets/theme.css?v=20261213-refresh" />
-    <link rel="stylesheet" href="assets/ussnow.css?v=20261214-canada2" />
+    <link rel="stylesheet" href="assets/ussnow.css?v=20261214-cat" />
   </head>
   <body>
     <header class="suite">
@@ -43,6 +43,12 @@
         <div id="us-regions" class="us-storms"></div>
       </section>
 
+      <section class="card">
+        <h3>Cat-ski watch</h3>
+        <div class="us-tablewrap"><table class="us-table us-cat" id="us-cat"></table></div>
+        <p class="us-note">The nearest ski area stands in for each operator's terrain; these areas are marked CAT on the map and in the table below. Revelstoke (upper) is forecast at about 2,100 m, near the top of the lifts.</p>
+      </section>
+
       <section class="card" id="us-wpc-card">
         <h3>NOAA maps</h3>
         <div class="us-maptabs seg" id="us-maptabs" role="group" aria-label="NOAA map"></div>
@@ -60,9 +66,9 @@
         <p class="us-note" id="us-method"></p>
       </section>
     </main>
-    <script src="assets/nav.js?v=20261214-canada2"></script>
+    <script src="assets/nav.js?v=20261214-cat"></script>
     <script>WW.init({ base: "", group: "snow", active: "ussnow" });</script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="assets/ussnow.js?v=20261214-canada2"></script>
+    <script src="assets/ussnow.js?v=20261214-cat"></script>
   </body>
 </html>
