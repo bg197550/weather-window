@@ -297,8 +297,20 @@ const RESORTS = [
         relay: "61e1c348e73e870b5583f203",
         hls: "https://b15.hdrelay.com/camera/61e1c2e0faf0bf0b5629ac59/relay/playlist.m3u8",
       },
-      { name: "Mt. Ogden", snapshot: "https://www.skiutah.com/files/blob/webcam/1590681040" },
-      { name: "John Paul Lodge", snapshot: "https://www.skiutah.com/files/blob/webcam/140020919" },
+      {
+        name: "Top of DeMoisy",
+        snapshot: "https://b15.hdrelay.com/camera/64cd66793523045919f02c58/snapshot",
+        relay: "64d11bfc3523045919f02c59",
+        hls: "https://b15.hdrelay.com/camera/64cd66793523045919f02c58/relay/playlist.m3u8",
+      },
+      {
+        name: "Mt. Ogden",
+        snapshot: "https://app.prismcam.com/public/helpers/realtime_preview.php?c=54&s=720",
+      },
+      {
+        name: "John Paul Lodge",
+        snapshot: "https://app.prismcam.com/public/helpers/realtime_preview.php?c=115&s=720",
+      },
     ],
     region: "utah",
     forecast: "snowbasin",

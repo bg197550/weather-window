@@ -127,3 +127,9 @@ test("Snow Park uses Deer Valley's current player and both webcam views render a
   assert.doesNotMatch(html,/yt-facade/);
  }
 });
+
+test("Snowbasin lists the resort's current cameras and no dead Ski Utah images",()=>{
+ const r=cams().resorts.find(r=>r.id==="snowbasin");
+ assert.deepEqual(Array.from(r.cams,c=>c.name),["Snowstake Cam","Earl's Plaza","Needles","Strawberry Patio","Base Area","Middle Bowl Base","Base of Wildcat","Top of DeMoisy","Mt. Ogden","John Paul Lodge"]);
+ assert.ok(!r.cams.some(c=>c.snapshot.includes("skiutah.com")));
+});
