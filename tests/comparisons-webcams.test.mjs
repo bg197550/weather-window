@@ -133,3 +133,10 @@ test("Snowbasin lists the resort's current cameras and no dead Ski Utah images",
  assert.deepEqual(Array.from(r.cams,c=>c.name),["Snowstake Cam","Earl's Plaza","Needles","Strawberry Patio","Base Area","Middle Bowl Base","Base of Wildcat","Top of DeMoisy","Mt. Ogden","John Paul Lodge"]);
  assert.ok(!r.cams.some(c=>c.snapshot.includes("skiutah.com")));
 });
+
+test("HDRelay playlists get a fresh address each visit; other streams are unchanged",()=>{
+ const s=cams();
+ assert.match(s.streamURL("https://b15.hdrelay.com/camera/x/relay/playlist.m3u8"),/playlist\.m3u8\?t=\d+$/);
+ const other="https://streamer1.brownrice.com/a/a.stream/main_playlist.m3u8";
+ assert.equal(s.streamURL(other),other);
+});

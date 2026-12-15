@@ -648,6 +648,11 @@ const safe = (x) =>
 function snapshotURL(u) {
   return u + (u.includes("?") ? "&" : "?") + "t=" + Math.floor(Date.now() / 30000);
 }
+/* Chrome's built-in HLS player reuses a partly cached HDRelay playlist on a return visit and fails to decode it,
+   which dropped the video to a still. A new address each time avoids the cached copy. */
+function streamURL(u) {
+  return /^https:\/\/[a-z0-9]+\.hdrelay\.com\//.test(u) ? u + (u.includes("?") ? "&" : "?") + "t=" + Date.now() : u;
+}
 function cameraKind(c) {
   return c.offline ? "offline" : c.external ? "external" : c.hls ? "video" : c.snapshot ? "still" : "player";
 }
@@ -812,7 +817,7 @@ function startVideos() {
         observer.unobserve(v);
         try {
           if (v.canPlayType("application/vnd.apple.mpegurl")) {
-            v.src = v.dataset.hls;
+            v.src = streamURL(v.dataset.hls);
             v.onerror = () => videoStill(v);
             v.play().catch(() => {});
           } else {
@@ -835,7 +840,7 @@ function startVideos() {
               p.destroy();
               videoStill(v);
             });
-            p.loadSource(v.dataset.hls);
+            p.loadSource(streamURL(v.dataset.hls));
             p.attachMedia(v);
             p.on(Hls.Events.MANIFEST_PARSED, () => v.play().catch(() => {}));
           }
