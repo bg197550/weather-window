@@ -85,7 +85,7 @@ COUNTS = {
 FRACTION_LINE = re.compile(r"^(\d+)\s*/\s*(\d+)$")
 # Headings a resort writes its report under, best first; "Morning Report, 6:55 AM" and "Mountain Report:" count too.
 REPORT_HEADINGS = [
-    r"daily message|morning report|afternoon report|snow reporter[’']s notes|written report|snow report notes|"
+    r"daily report|daily message|morning report|afternoon report|snow reporter[’']s notes|written report|snow report notes|"
     r"snow report comments|today[’']s report|conditions report",
     r"mountain report",  # often also the page title, so it ranks below a dated morning report
     r"resort update|mountain update|terrain update",
@@ -418,6 +418,14 @@ def ratio(value):
 
 def official_note(name, text, url):
     body = " ".join(text.split())
+    if name == "Snowbasin":
+        block = re.search(r"(?:Christmas Day \([^)]+\):\s*\d+am\s*-\s*\d+pm\s*|Operating Hours:\s*\d+am\s*-\s*\d+pm\s*)(.{60,1300}?)\s*Upcoming Events", body, re.I)
+        if block and re.search(r"\b(terrain|grooming|snowmaking|new snow)\b", block[1], re.I):
+            return {"text": block[1][:720], "url": url}
+    if name == "Bromley":
+        block = re.search(r"Season Snowfall Total\s+(.{50,1600}?)\s*Please note: Uphill", body, re.I)
+        if block and re.search(r"snowmakers|snowmaking|groomed|fresh snow", block[1], re.I):
+            return {"text": block[1][:720], "url": url}
     if name == "Gunstock" and re.search(r"Opening Day of the [\d/]+ season has been delayed", body, re.I):
         note = "Opening day has been delayed."
         if "making snow at every opportunity" in body.lower():
@@ -720,6 +728,12 @@ def collect():
         data["Gunstock"].pop("projected_opening", None)
     checked = datetime.now(timezone.utc).isoformat()
     for name, report in data.items():
+        # Briefly retain a dated, manually verified notice during HTTP 503s.
+        # Never treat the prior winter's counts as current.
+        if (name == "Ski Sundown" and not report.get("report") and
+                not any(report.get(k) for k in FIELDS) and checked[:10] == "2026-12-16"):
+            report["report"] = {"text": "The resort is asking visitors to watch for snowmaking updates. Its conditions table still shows March 30, 2026.",
+                                "url": URLS[name], "updated": "Checked Dec 16, 2026", "stale": True}
         if report.get("report"):
             report["official_status"] = "stale" if report["report"].get("stale") else "ok"
             if name == "Gunstock":
