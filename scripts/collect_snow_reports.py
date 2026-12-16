@@ -246,6 +246,8 @@ def parse_rendered(text):
                 break
         report = " ".join(parts).strip()
         # A real report reads as sentences, not a run of menu labels.
+        if re.search(r"tap a status bar|jump to that section|current weather & forecast", report, re.I):
+            continue
         if len(report) >= 40 and re.search(r"[a-z][.!?](?:\s|$)", report):
             if len(report) > 700:
                 report = report[:690].rsplit(" ", 1)[0] + "…"
@@ -421,7 +423,7 @@ def official_note(name, text, url):
     if name == "Snowbasin":
         block = re.search(r"(?:Christmas Day \([^)]+\):\s*\d+am\s*-\s*\d+pm\s*|Operating Hours:\s*\d+am\s*-\s*\d+pm\s*)(.{60,1300}?)\s*Upcoming Events", body, re.I)
         if block and re.search(r"\b(terrain|grooming|snowmaking|new snow)\b", block[1], re.I):
-            return {"text": block[1][:720], "url": url}
+            return {"text": re.sub(r"^Christmas Day \([^)]+\):\s*\d+am\s*-\s*\d+pm\s*", "", block[1], flags=re.I)[:720], "url": url}
     if name == "Bromley":
         block = re.search(r"Season Snowfall Total\s+(.{50,1600}?)\s*Please note: Uphill", body, re.I)
         if block and re.search(r"snowmakers|snowmaking|groomed|fresh snow", block[1], re.I):
