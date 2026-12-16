@@ -12,16 +12,17 @@ on:
       - 'scripts/collect_snow_reports.py'
       - '.github/workflows/snow-reports.yml'
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17,47 * * * *'
 
 permissions:
   contents: write
 concurrency:
-  group: data-branch
+  group: resort-snow-reports
   cancel-in-progress: false
 
 jobs:
   collect:
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -56,4 +57,11 @@ jobs:
           git add resort-reports.json
           git diff --cached --quiet && exit 0
           git commit -m "Refresh resort snow reports"
+          # Other collectors publish different files to the same branch.
+          for delay in 2 5 10; do
+            git push origin HEAD:refs/heads/data && exit 0
+            sleep "$delay"
+            git fetch --depth 1 origin data
+            git rebase --onto FETCH_HEAD HEAD~1 HEAD
+          done
           git push origin HEAD:refs/heads/data
