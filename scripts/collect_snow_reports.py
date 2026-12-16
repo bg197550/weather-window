@@ -324,6 +324,11 @@ def apply_rendered(data, rendered):
         if report is None:
             continue
         parsed = parse_rendered(text)
+        note = official_note(name, text, url)
+        if note:
+            if note.get("stale"):
+                parsed = {}
+            parsed["report"] = note
         if name in NO_REPORT:
             parsed.pop("report", None)
         for field in ("lifts", "trails", "snow", "season"):
@@ -411,6 +416,27 @@ def ratio(value):
     return None
 
 
+def official_note(name, text, url):
+    body = " ".join(text.split())
+    if name == "Gunstock" and re.search(r"Opening Day of the [\d/]+ season has been delayed", body, re.I):
+        note = "Opening day has been delayed."
+        if "making snow at every opportunity" in body.lower():
+            note += " Snowmaking continues as weather permits."
+        return {"text": note, "url": url}
+    if name == "Ski Sundown":
+        m = re.search(r"Last Updated\s*:?\s*([A-Za-z]+ \d{1,2}, \d{4})", body, re.I)
+        if m:
+            try:
+                age = datetime.now(timezone.utc).date() - datetime.strptime(m[1], "%B %d, %Y").date()
+            except ValueError:
+                return
+            if age.days > 2:
+                return {"text": "The official conditions table is out of date. Current lift and trail counts are unconfirmed.", "updated": m[1], "url": url, "stale": True}
+        status = re.search(r"\bStatus:\s*(\d+%\s+Open)\b", body, re.I)
+        if status and m:
+            return {"text": "Terrain status – " + status[1], "updated": m[1], "url": url}
+
+
 def parse_official(name, page, markup):
     document = html.fromstring(markup)
     for element in document.xpath("//script|//style|//noscript"):
@@ -452,6 +478,18 @@ def parse_official(name, page, markup):
         trail_states = document.xpath('//*[@data-header="Currently Open"]/img/@alt')
         if trail_states and set(trail_states) <= {"yes", "no"}:
             result["trails"] = f'{trail_states.count("yes")} / {len(trail_states)}'
+    note = official_note(name, content, page)
+    if note:
+        result["report"] = note
+        if note.get("stale"):
+            for field in FIELDS:
+                result[field] = None
+    else:
+        for node in document.xpath("//main//p | //article//p"):
+            paragraph = " ".join(node.text_content().split())
+            if 45 <= len(paragraph) <= 1100 and re.search(r"\b(today|overnight|this morning|opening day|currently)\b", paragraph, re.I) and re.search(r"\b(snowmaking|groomed|fresh snow|inches of snow|trails open|lifts open|powder|opening day)\b", paragraph, re.I) and not re.search(r"tickets|subscribe|book now|discount|season pass|last season", paragraph, re.I):
+                result["report"] = {"text": paragraph[:470] + ("…" if len(paragraph) > 470 else ""), "url": page}
+                break
     result["updates"] = sorted(updates, key=lambda item: item["url"] == page)[:3]
     result["_youtube"] = next((link for link in document.xpath("//a/@href") if YOUTUBE_CHANNEL.match(link)), None)
     return result
@@ -682,8 +720,13 @@ def collect():
         data["Gunstock"].pop("projected_opening", None)
     checked = datetime.now(timezone.utc).isoformat()
     for name, report in data.items():
+        if report.get("report"):
+            report["official_status"] = "stale" if report["report"].get("stale") else "ok"
+            if name == "Gunstock":
+                report.pop("opening_status", None)
+                report.pop("projected_opening", None)
         report["checked"] = checked
-        report["status"] = "ok" if any(report.get(field) for field in FIELDS) else "unavailable"
+        report["status"] = "ok" if report.get("report") or any(report.get(field) for field in FIELDS) else "unavailable"
         count = sum(bool(report.get(field)) for field in FIELDS)
         print(f"{name}: {count}/{len(FIELDS)} statistics, official source {report['official_status']}")
     if not any(report["status"] == "ok" for report in data.values()):
