@@ -140,3 +140,10 @@ test("HDRelay playlists get a fresh address each visit; other streams are unchan
  const other="https://streamer1.brownrice.com/a/a.stream/main_playlist.m3u8";
  assert.equal(s.streamURL(other),other);
 });
+
+test("Sundance lists the resort's current cameras; Snow Stake links to the resort page",()=>{
+ const s=cams(),r=s.resorts.find(r=>r.id==="sundance");
+ assert.deepEqual(Array.from(r.cams,c=>c.name),["Mandan Summit","Sundance Base","Bearclaw Summit","Snow Stake"]);
+ assert.ok(s.camera(r,r.cams[3]).includes(`href="${r.source}"`));
+ assert.ok(!s.resorts.some(r=>r.cams.some(c=>c.snapshot?.includes("skiutah.com"))));
+});

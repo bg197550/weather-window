@@ -27,7 +27,6 @@ const CANDIDATES = [
   ["jay-peak", "Summit Cam (SnowStash)", "img:https://storage.googleapis.com/prism-cam-00058/1080-watermark.jpg"],
   ["snowbasin", "Wildcat (SnowStash)", "img:https://img.hdrelay.com/frames/61864e5d-bba4-4906-b134-0fdf9426d5a0/default/last.jpg"],
   ["sundance", "Ray's Lift Summit (SnowStash)", "img:https://b9.hdrelay.com/camera/636ec93547fa8645ab27e878/snapshot"],
-  ["sundance", "Ray's Lift Base (Ski Utah)", "img:https://www.skiutah.com/files/blob/webcam/1175860327"],
   ["sundance", "Mandan Summit (Ski Utah)", "img:https://www.skiutah.com/files/blob/webcam/1286533593"],
   ["deer-valley", "Snow Park Lodge (SnowStash)", "yt:E7Hh7Q6qIKk"],
   ["deer-valley", "Silver Lake Lodge (SnowStash)", "yt:5isUB8vvMWg"],

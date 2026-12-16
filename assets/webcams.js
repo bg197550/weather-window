@@ -329,11 +329,12 @@ const RESORTS = [
         name: "Sundance Base",
         snapshot: "https://app.prismcam.com/public/helpers/realtime_preview.php?c=75&s=720",
       },
-      { name: "Ray's Lift Base", snapshot: "https://www.skiutah.com/files/blob/webcam/1175860327" },
       {
         name: "Bearclaw Summit",
         snapshot: "https://app.prismcam.com/public/helpers/realtime_preview.php?c=74&s=720",
       },
+      // Sundance's Verkada player stays blank when embedded on this site, so link to it instead.
+      { name: "Snow Stake", external: true },
     ],
     region: "utah",
     forecast: "",
