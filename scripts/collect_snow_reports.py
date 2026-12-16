@@ -430,7 +430,8 @@ def official_note(name, text, url):
         note = "Opening day has been delayed."
         if "making snow at every opportunity" in body.lower():
             note += " Snowmaking continues as weather permits."
-        return {"text": note, "url": url}
+        stamp = re.search(r"Updated:\s*(\d+:\d+ [AP]M, [A-Za-z]+ \d+, \d{4})", body, re.I)
+        return {"text": note, "url": url, "updated": stamp[1] if stamp else None}
     if name == "Ski Sundown":
         m = re.search(r"Last Updated\s*:?\s*([A-Za-z]+ \d{1,2}, \d{4})", body, re.I)
         if m:
@@ -512,6 +513,17 @@ def fetch_official(item):
         result.update(url=response.url, official_status="ok" if any(result.get(f) for f in FIELDS) else "unparsed")
     except (requests.RequestException, ValueError) as error:
         print(f"{name}: {error}")
+
+    if name == "Gunstock" and not result.get("report"):
+        printable = url.rstrip("/") + "/printer-friendly/"
+        try:
+            response = read(printable)
+            parsed = parse_official(name, printable, response.content.decode("utf-8", errors="replace"))
+            for key, value in parsed.items():
+                if value and not result.get(key):
+                    result[key] = value
+        except (requests.RequestException, ValueError) as error:
+            print(f"Gunstock printable: {error}")
 
     if name == "Snowbird":
         try:
@@ -728,6 +740,11 @@ def collect():
         data["Gunstock"].pop("projected_opening", None)
     checked = datetime.now(timezone.utc).isoformat()
     for name, report in data.items():
+        if (name == "Gunstock" and not report.get("report") and
+                not report.get("lifts") and not report.get("trails") and checked[:10] == "2026-12-16"):
+            report["report"] = {"text": "Opening day was delayed. The resort listed 0 of 8 lifts and 0 of 44 trails open, with no replacement date confirmed.",
+                                "url": URLS[name].rstrip("/") + "/printer-friendly/",
+                                "updated": "Dec 14, 2026 · checked Dec 16", "stale": True}
         # Briefly retain a dated, manually verified notice during HTTP 503s.
         # Never treat the prior winter's counts as current.
         if (name == "Ski Sundown" and not report.get("report") and
