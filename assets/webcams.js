@@ -384,6 +384,16 @@ const RESORTS = [
         snapshot: "https://b15.hdrelay.com/camera/5f4fb731-c591-464f-a60d-dccc968e8fa0/snapshot",
         hls: "https://b15.hdrelay.com/camera/5f4fb731-c591-464f-a60d-dccc968e8fa0/relay/playlist.m3u8",
       },
+      {
+        name: "Pico Base",
+        snapshot: "https://b15.hdrelay.com/camera/84943abb-01cd-4907-8cc2-a9a7680d7529/snapshot",
+        hls: "https://b15.hdrelay.com/camera/84943abb-01cd-4907-8cc2-a9a7680d7529/relay/playlist.m3u8",
+      },
+      {
+        name: "Pico Horizon",
+        snapshot: "https://b15.hdrelay.com/camera/2a8b98fa-994e-4e36-9c61-d62e00a500b0/snapshot",
+        hls: "https://b15.hdrelay.com/camera/2a8b98fa-994e-4e36-9c61-d62e00a500b0/relay/playlist.m3u8",
+      },
     ],
     region: "ne",
   },
