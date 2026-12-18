@@ -448,7 +448,7 @@ const RESORTS = [
     id: "jay-peak",
     name: "Jay Peak",
     area: "Northern Vermont",
-    forecast: "",
+    forecast: "jay-peak",
     source: "https://jaypeakresort.com/resort/photo-day",
     cams: [
       {
@@ -468,7 +468,7 @@ const RESORTS = [
     id: "bromley",
     name: "Bromley",
     area: "Southern Vermont",
-    forecast: "",
+    forecast: "bromley",
     source: "https://bromley.com/webcams",
     cams: [
       {
@@ -513,7 +513,7 @@ const RESORTS = [
     id: "loon",
     name: "Loon",
     area: "White Mountains, NH",
-    forecast: "",
+    forecast: "loon",
     source: "https://www.loonmtn.com/mountain-report",
     cams: [
       {
@@ -539,7 +539,7 @@ const RESORTS = [
     id: "sunday-river",
     name: "Sunday River",
     area: "Western Maine",
-    forecast: "",
+    forecast: "sunday-river",
     source: "https://www.sundayriver.com/mountain-report",
     region: "ne",
     cams: [
@@ -573,7 +573,7 @@ const RESORTS = [
     id: "sugarloaf",
     name: "Sugarloaf",
     area: "Western Maine",
-    forecast: "",
+    forecast: "sugarloaf",
     source: "https://www.sugarloaf.com/mountain-report",
     region: "ne",
     cams: [
@@ -599,7 +599,7 @@ const RESORTS = [
     id: "wachusett",
     name: "Wachusett",
     area: "Central Massachusetts",
-    forecast: "",
+    forecast: "wachusett",
     source: "https://www.wachusett.com/the-mountain/media-center/webcams/",
     cams: [
       {
@@ -629,7 +629,7 @@ const RESORTS = [
     id: "ski-sundown",
     name: "Ski Sundown",
     area: "Northwest Connecticut",
-    forecast: "",
+    forecast: "ski-sundown",
     source: "https://skisundown.com/the-mountain/mountain-information/#webcam",
     cams: [
       {
@@ -643,7 +643,7 @@ const RESORTS = [
     id: "mohawk-mountain",
     name: "Mohawk Mountain",
     area: "Northwest Connecticut",
-    forecast: "",
+    forecast: "mohawk-mountain",
     source: "https://www.mohawkmtn.com/the-mountain/webcam/",
     cams: [
       { name: "Summit", embed: "https://v.angelcam.com/iframe?v=8dl5672grx&autoplay=1" },

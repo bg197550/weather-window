@@ -333,7 +333,7 @@ async function loadSnowForecast(region) {
   const max = Math.max(4, ...results.flatMap((x) => x.cells.map((c) => c.range?.[1] || 0)));
   const best = Math.max(...results.map((x) => x.next5mid));
   const firstModel = results[0]?.cells.findIndex((c) => c.src === "model");
-  const area = (r) => (region === "ne" ? { "Stratton Mountain": "Vermont", Killington: "Vermont", Stowe: "Vermont", Gunstock: "New Hampshire" }[r.name] || "New England" : r.name === "Snowbasin" ? "Ogden Valley" : /Deer Valley|Canyons|Park City/.test(r.name) ? "Park City" : "Cottonwood Canyons");
+  const area = (r) => (region === "ne" ? { "Stratton Mountain": "Vermont", Killington: "Vermont", Stowe: "Vermont", Gunstock: "New Hampshire", Bromley: "Vermont", "Jay Peak": "Vermont", Loon: "New Hampshire", "Sunday River": "Maine", Sugarloaf: "Maine", Wachusett: "Massachusetts", "Ski Sundown": "Connecticut", "Mohawk Mountain": "Connecticut" }[r.name] || "New England" : r.name === "Snowbasin" ? "Ogden Valley" : /Deer Valley|Canyons|Park City/.test(r.name) ? "Park City" : "Cottonwood Canyons");
   el.innerHTML = results
     .map((x) => {
       const top = x.next5mid === best && best >= 1;

@@ -24,6 +24,14 @@ const NAMES = {
   killington: ["Killington", "ne"],
   stowe: ["Stowe", "ne"],
   gunstock: ["Gunstock", "ne"],
+  bromley: ["Bromley", "ne"],
+  "jay-peak": ["Jay Peak", "ne"],
+  loon: ["Loon", "ne"],
+  "sunday-river": ["Sunday River", "ne"],
+  sugarloaf: ["Sugarloaf", "ne"],
+  wachusett: ["Wachusett", "ne"],
+  "ski-sundown": ["Ski Sundown", "ne"],
+  "mohawk-mountain": ["Mohawk Mountain", "ne"],
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const prev = prevPath && existsSync(prevPath) ? JSON.parse(readFileSync(prevPath, "utf8")) : { places: {} };

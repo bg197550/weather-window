@@ -27,6 +27,14 @@ window.WW = (function () {
     killington: ["Killington", "ne", "killington"],
     stowe: ["Stowe", "ne", "stowe"],
     gunstock: ["Gunstock", "ne", "gunstock"],
+    bromley: ["Bromley", "ne", "bromley"],
+    "jay-peak": ["Jay Peak", "ne", "jay-peak"],
+    loon: ["Loon", "ne", "loon"],
+    "sunday-river": ["Sunday River", "ne", "sunday-river"],
+    sugarloaf: ["Sugarloaf", "ne", "sugarloaf"],
+    wachusett: ["Wachusett", "ne", "wachusett"],
+    "ski-sundown": ["Ski Sundown", "ne", "ski-sundown"],
+    "mohawk-mountain": ["Mohawk Mountain", "ne", "mohawk-mountain"],
   };
   const NEAR = { snyderville: "canyons-resort", "park-city": "park-city-mountain", utah: "alta", ne: "killington" };
   /* Searched places anywhere (section "world") use the current region for region-wide pages. */

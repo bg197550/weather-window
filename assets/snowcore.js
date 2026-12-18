@@ -41,6 +41,14 @@ const SnowCore = (() => {
     killington: { lat: 43.6045, lon: -72.8201, base: 1165, summit: 4241 },
     stowe: { lat: 44.5437, lon: -72.8143, base: 1559, summit: 3625 },
     gunstock: { lat: 43.5256, lon: -71.3784, base: 900, summit: 2267 },
+    bromley: { lat: 43.2278, lon: -72.9386, base: 1950, summit: 3284 },
+    "jay-peak": { lat: 44.9242, lon: -72.5256, base: 1815, summit: 3862 },
+    loon: { lat: 44.036, lon: -71.6214, base: 860, summit: 3050 },
+    "sunday-river": { lat: 44.4635, lon: -70.896, base: 800, summit: 3140 },
+    sugarloaf: { lat: 45.0314, lon: -70.3131, base: 1417, summit: 4237 },
+    wachusett: { lat: 42.4887, lon: -71.8868, base: 1000, summit: 2006 },
+    "ski-sundown": { lat: 41.887, lon: -72.935, base: 450, summit: 1075 },
+    "mohawk-mountain": { lat: 41.83, lon: -73.3065, base: 960, summit: 1600 },
   };
   const TZ = { utah: "America/Denver", ne: "America/New_York" };
 

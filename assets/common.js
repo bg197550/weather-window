@@ -70,6 +70,14 @@ const ne = [
   { name: "Killington", p: [[43.6045, -72.8201, "Summit · Killington Peak ~4,241 ft"]] },
   { name: "Stowe", p: [[44.5437, -72.8143, "Summit · Mt. Mansfield ~4,393 ft"]] },
   { name: "Gunstock", p: [[43.52563, -71.3784, "Summit · ~2,300 ft"]] },
+  { name: "Bromley", p: [[43.2278, -72.9386, "Summit · ~3,284 ft"]] },
+  { name: "Jay Peak", p: [[44.9242, -72.5256, "Summit · Jay Peak ~3,862 ft"]] },
+  { name: "Loon", p: [[44.036, -71.6214, "Summit · North Peak ~3,050 ft"]] },
+  { name: "Sunday River", p: [[44.4635, -70.896, "Summit · Oz ~3,140 ft"]] },
+  { name: "Sugarloaf", p: [[45.0314, -70.3131, "Summit · ~4,237 ft"]] },
+  { name: "Wachusett", p: [[42.4887, -71.8868, "Summit · ~2,006 ft"]] },
+  { name: "Ski Sundown", p: [[41.887, -72.935, "Summit · ~1,075 ft"]] },
+  { name: "Mohawk Mountain", p: [[41.83, -73.3065, "Summit · ~1,600 ft"]] },
   { name: "NH Seacoast", p: [[42.954, -70.784, "Coast · North Hampton"]] },
   { name: "Portland, ME", p: [[43.659, -70.257, "City"]] },
 ];
@@ -111,6 +119,14 @@ const CAMS = {
   Killington: "killington",
   Stowe: "stowe",
   Gunstock: "gunstock",
+  Bromley: "bromley",
+  "Jay Peak": "jay-peak",
+  Loon: "loon",
+  "Sunday River": "sunday-river",
+  Sugarloaf: "sugarloaf",
+  Wachusett: "wachusett",
+  "Ski Sundown": "ski-sundown",
+  "Mohawk Mountain": "mohawk-mountain",
 };
 /* Relative path to the site root from the current page (the snow and webcams pages sit one folder down). */
 function siteBase() {

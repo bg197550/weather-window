@@ -37,9 +37,11 @@ const ForecastStory = (() => {
       ["Snowbasin", ["snowbasin"]],
     ],
     ne: [
-      ["southern Vermont", ["stratton-mountain", "killington"]],
-      ["Stowe", ["stowe"]],
-      ["Gunstock", ["gunstock"]],
+      ["southern Vermont", ["stratton-mountain", "bromley", "killington"]],
+      ["northern Vermont", ["stowe", "jay-peak"]],
+      ["New Hampshire", ["loon", "gunstock"]],
+      ["western Maine", ["sunday-river", "sugarloaf"]],
+      ["southern New England", ["wachusett", "ski-sundown", "mohawk-mountain"]],
     ],
   };
   const HOLIDAYS = (y) => {
