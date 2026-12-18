@@ -631,23 +631,33 @@ def ski_utah(data, page, markup):
 
 
 def regional_table(data, page, markup):
+    # OnTheSnow regional tables. Two layouts: the older one ("Resort Name", "Lifts Open", "Runs Open",
+    # "3 Day Snowfall", name in <th scope="row">) and the Dec 2026 redesign ("Resort", "Lifts", "Runs",
+    # "Last 3 days", name as the link in the first <td>, plus one-cell summary rows for phones).
+    labels = {"lifts": ("Lifts Open", "Lifts"), "trails": ("Runs Open", "Runs"),
+              "snow": ("3 Day Snowfall", "Last 3 days")}
     document = html.fromstring(markup)
     for table in document.xpath("//table"):
         headers = [clean(cell) for cell in table.xpath("(.//tr)[1]/th")]
-        if not headers or headers[0] != "Resort Name":
+        if not headers or headers[0] not in ("Resort Name", "Resort"):
             continue
-        for row in table.xpath(".//tr[th[@scope='row']]"):
-            names = row.xpath("./th/a")
+        for row in table.xpath(".//tr[position() > 1]"):
+            cells = row.xpath("./th[@scope='row'] | ./td")
+            if len(cells) != len(headers):
+                continue
+            names = cells[0].xpath(".//a")
             if not names:
                 continue
             name = clean(names[0])
             report = data.get(ALIASES.get(name, name))
             if report is None:
                 continue
-            values = dict(zip(headers[1:], map(clean, row.xpath("./td"))))
-            for field, label in (("lifts", "Lifts Open"), ("trails", "Runs Open")):
-                add_field(report, field, ratio(values.get(label)), page)
-            snow = values.get("3 Day Snowfall", "")
+            values = dict(zip(headers[1:], map(clean, cells[1:])))
+            def value(field):
+                return next((values[label] for label in labels[field] if label in values), None)
+            for field in ("lifts", "trails"):
+                add_field(report, field, ratio(value(field)), page)
+            snow = value("snow") or ""
             if re.fullmatch(SNOW, snow, re.I):
                 add_field(report, "snow", snow_value(snow), page, period="72h")
             opening = values.get("Projected Opening", "")

@@ -22,6 +22,25 @@ class SnowReportTests(unittest.TestCase):
         self.assertNotIn("snow", data["Bromley"])
         self.assertEqual(data["Bromley"]["projected_opening"]["date"], "Dec 11")
 
+    def test_regional_table_reads_redesigned_layout(self):
+        data = {"Park City": {}, "Gunstock": {}}
+        regional_table(data, "https://example.org/", """
+            <table><tr><th>Resort</th><th>Pass</th><th>Last 3 days</th><th>Next 7 days</th>
+            <th>Snow depth</th><th>Lifts</th><th>Runs</th></tr>
+            <tr><th scope="rowgroup">Open 11</th></tr>
+            <tr><td><a href="/utah/park-city-mountain-resort/skireport">Park City</a><span>· Epic Pass</span>
+            <div>Updated 1 hour ago</div></td><td></td><td>7"</td><td>18"</td><td>56"</td>
+            <td>22 / 41</td><td>101 / 349</td></tr>
+            <tr><td>Base 56" Lifts 22 / 41 Runs 101 / 349</td></tr>
+            <tr><td><a>Gunstock</a></td><td></td><td>0"</td><td>4"</td><td>-</td><td>0 / 8</td><td>0 / 44</td></tr>
+            </table>
+        """)
+        self.assertEqual(data["Park City"]["lifts"], "22 / 41")
+        self.assertEqual(data["Park City"]["trails"], "101 / 349")
+        self.assertEqual(data["Park City"]["snow"], '7"')
+        self.assertEqual(data["Gunstock"]["lifts"], "0 / 8")
+        self.assertEqual(data["Gunstock"]["trails"], "0 / 44")
+
     def test_official_report_reads_closed_terrain_and_season_total(self):
         report = parse_official("Example", "https://example.org/",
                                 '<main><p>0 Trails Open (of 27)</p><p>4” Season Snowfall Total</p></main>')
