@@ -550,8 +550,12 @@ const RESORTS = [
         embed: "https://www.youtube-nocookie.com/embed/Hstis9bupws?autoplay=1&mute=1&playsinline=1&rel=0",
       },
       {
+        name: "White Cap",
+        embed: "https://www.youtube-nocookie.com/embed/FIMamQdnyIg?autoplay=1&mute=1&playsinline=1&rel=0",
+      },
+      {
         name: "Barker 6",
-        embed: "https://camstreamer.com/embed/UMVuLvA0PbXuVegiSxW7WmqvQyfbTU5waVM6evhv?autoplay=1&mute=1",
+        embed: "https://www.youtube-nocookie.com/embed/tgBnokdBRmQ?autoplay=1&mute=1&playsinline=1&rel=0",
       },
     ],
   },
@@ -564,8 +568,8 @@ const RESORTS = [
     region: "ne",
     cams: [
       {
-        name: "Narrow Gauge",
-        embed: "https://camstreamer.com/embed/zho5hPiyYcvKA4Gl4Rel41VIxtAFoXFz7JweN8b4?autoplay=1&mute=1",
+        name: "Top of Skyline",
+        embed: "https://www.youtube-nocookie.com/embed/4yNO6-W-n2A?autoplay=1&mute=1&playsinline=1&rel=0",
       },
       {
         name: "Bullwinkle’s",
@@ -574,6 +578,10 @@ const RESORTS = [
       {
         name: "Base Area (Beach)",
         embed: "https://camstreamer.com/embed/WKeX4tvgmio4g0yNJMCKZMHyGsnPirY5rE4RjXT7?autoplay=1&mute=1",
+      },
+      {
+        name: "Snow Stake",
+        embed: "https://www.youtube-nocookie.com/embed/6fhCC_0q_as?autoplay=1&mute=1&playsinline=1&rel=0",
       },
     ],
   },
