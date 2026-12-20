@@ -12,12 +12,12 @@ from lxml import html
 import requests
 
 URLS = {'Deer Valley': 'https://www.deervalley.com/explore-the-mountain/mountain-report',
- 'Park City': 'https://www.parkcitymountain.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx',
+ 'Park City': 'https://www.parkcitymountain.com/the-mountain/mountain-conditions/weather-report.aspx',
  'Alta': 'https://www.alta.com/weather',
- 'Snowbird': 'https://www.snowbird.com/mountain-report/',
+ 'Snowbird': 'https://www.snowbird.com/the-mountain/mountain-report/current-conditions-weather/',
  'Solitude': 'https://www.solitudemountain.com/mountain-and-village/conditions-and-maps',
  'Brighton': 'https://www.brightonresort.com/conditions',
- 'Snowbasin': 'https://www.snowbasin.com/the-mountain/conditions/',
+ 'Snowbasin': 'https://www.snowbasin.com/the-mountain/mountain-report/',
  'Sundance': 'https://www.sundanceresort.com/mountain-report/',
  'Killington': 'https://www.killington.com/mountain-report',
  'Stratton': 'https://www.stratton.com/the-mountain/mountain-report',
@@ -44,6 +44,8 @@ FRACTION = r"\d+\s*(?:/|of)\s*\d+"
 RELEVANT = re.compile(r"\b(?:snowfall|fresh snow|new snow|snowmaking|wind holds?|powder|"
                       r"(?:trail|terrain|lift|gondola|quad|mountain|season).{0,45}(?:open|clos)|"
                       r"(?:open|clos).{0,45}(?:trail|terrain|lift|gondola|quad))", re.I)
+# Explainer series (e.g. "Snowmaking101 Lesson 2") match RELEVANT but say nothing about today's conditions.
+EXPLAINER = re.compile(r"101|\blessons?\b|q\s*&\s*a|tutorial|how to|explained", re.I)
 PROMOTION = re.compile(r"purchase|discount|book now|pass sale|college pass|last chance|scroll down|download the app|measurements are taken|description of how|historical snowfall|watch the mountain|create an? .{0,20}account|go card|sign up|subscribe|newsletter|season pass(?:es)? (?:are|on sale)|buy (?:now|tickets)", re.I)
 YOUTUBE_CHANNEL = re.compile(
     r"https?://(?:www\.)?youtube\.com/(?:channel/UC[\w-]{22}|@[\w.-]+|user/[\w.-]+)(?:/|$)", re.I
@@ -533,7 +535,7 @@ def fetch_official(item):
             report = read(api).text
             for field, label, period in (("snow", "24 Hour Total", "24h"), ("season", "Season Total", None)):
                 value = snow_value(search(rf"(?m)^{label}:\s*({SNOW})", report))
-                add_field(result, field, value, api, overwrite=True, period=period)
+                add_field(result, field, value, URLS[name], overwrite=True, period=period)
             if result.get("sources"):
                 result["official_status"] = "ok"
         except requests.RequestException as error:
@@ -546,10 +548,10 @@ def fetch_official(item):
             for field, key in (("lifts", "Lifts"), ("trails", "Trails")):
                 active = [entry for entry in payload.get(key, []) if entry.get("Active")]
                 if active and all(isinstance(entry.get("Status", {}).get("Open"), bool) for entry in active):
-                    add_field(result, field, f'{sum(entry["Status"]["Open"] for entry in active)} / {len(active)}', api, overwrite=True)
+                    add_field(result, field, f'{sum(entry["Status"]["Open"] for entry in active)} / {len(active)}', URLS[name], overwrite=True)
             report = payload.get("Report", {})
             if str(report.get("NewSnowTimeFrame")) == "24" and isinstance(report.get("NewSnow"), (int, float)):
-                add_field(result, "snow", snow_value(str(report["NewSnow"])), api, overwrite=True, period="24h")
+                add_field(result, "snow", snow_value(str(report["NewSnow"])), URLS[name], overwrite=True, period="24h")
             if result.get("sources"):
                 result["official_status"] = "ok"
         except (requests.RequestException, ValueError) as error:
@@ -583,7 +585,7 @@ def parse_youtube_feed(markup, now):
         title = entry.findtext("atom:title", "", namespace)
         video = entry.findtext("yt:videoId", "", namespace)
         published = entry.findtext("atom:published", "", namespace)
-        if not (RELEVANT.search(title) and re.fullmatch(r"[\w-]{11}", video) and published):
+        if EXPLAINER.search(title) or not (RELEVANT.search(title) and re.fullmatch(r"[\w-]{11}", video) and published):
             continue
         date = datetime.fromisoformat(published)
         if now - timedelta(days=14) <= date <= now:

@@ -53,6 +53,8 @@ class SnowReportTests(unittest.TestCase):
             <feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015">
               <entry><title>New snow this morning</title><yt:videoId>abcdefghijk</yt:videoId>
               <published>2026-12-04T08:00:00+00:00</published></entry>
+              <entry><title>Snowmaking101 Lesson 2: Types of Snowguns</title><yt:videoId>wxyzabcdefg</yt:videoId>
+              <published>2026-12-04T07:00:00+00:00</published></entry>
               <entry><title>New snow in November</title><yt:videoId>lmnopqrstuv</yt:videoId>
               <published>2026-11-01T08:00:00+00:00</published></entry>
             </feed>
