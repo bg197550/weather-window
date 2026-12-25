@@ -33,6 +33,7 @@ jobs:
           git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git fetch -q --depth 1 origin data && git checkout -q FETCH_HEAD -- . || true
           cp "$RUNNER_TEMP/us-snow.json" us-snow.json
+          node "$GITHUB_WORKSPACE/scripts/sync-us-snow.mjs" us-snow.json outlook || echo "US map not synced; publishing it as is"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A

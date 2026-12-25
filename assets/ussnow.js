@@ -6,6 +6,9 @@
   const dow = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
   const md = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
   const inch = (x) => (x >= 0.5 ? `${Math.round(x)}″` : "0");
+  /* What the forecast could range over: "3″–9″", or the source when it gives a single number. */
+  const spread = (r) => (r.src === "nws" ? "NWS" : `${inch(r.low)}–${inch(r.high)}`);
+  const spreadNote = (r) => (r.src === "nws" ? "National Weather Service forecast" : r.src === "range" ? `Likely range: ${spread(r)} · same forecast as Forecast range` : `Models: ${spread(r)}`);
   const when = (iso) => (iso ? new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "");
   /* Ski areas that stand in for cat-ski operators' terrain: [operators, ski area, note]. */
   const CAT = [
@@ -60,7 +63,7 @@
       const [one, two] = ranked;
       const lead = one.rs[0];
       const win = peak(one.rs);
-      const range = lead.high - lead.low >= 6 ? ` (models range ${inch(lead.low)}–${inch(lead.high)})` : "";
+      const range = lead.high - lead.low >= 6 ? ` (${lead.src ? "likely" : "models range"} ${inch(lead.low)}–${inch(lead.high)})` : "";
       const next = one.rs.slice(1, 3).filter((r) => r.total >= lead.total * 0.6);
       const close = next.length ? `, with ${next.map((r) => `${esc(r.name)} ${inch(r.total)}`).join(" and ")} close behind` : "";
       if (lead.total >= 12)
@@ -103,7 +106,7 @@
       const icon = L.divIcon({ className: "", html: `<div class="us-bub ${cls}${ops.length ? " cat" : ""}" style="width:${size}px;height:${size}px">${inch(v)}${ops.length ? '<span class="us-cattag">CAT</span>' : ""}</div>`, iconSize: [size, size] });
       const rows = data.dates.map((d, k) => `<tr><td>${dow(d)} ${md(d)}</td><td>${inch(r.days[k])}</td>${r.rain?.[k] >= 0.1 ? `<td>rain ${r.rain[k].toFixed(1)}″</td>` : "<td></td>"}</tr>`).join("");
       L.marker([r.lat, r.lon], { icon, title: `${r.name}: ${inch(v)}`, zIndexOffset: Math.round(v * 10) + (ops.length ? 2000 : 0) })
-        .bindPopup(`<div class="us-pop"><b>${esc(r.name)}, ${esc(r.state)} · ${inch(r.total)} in 7 days</b>${ops.length ? `<i>Cat-ski watch: ${esc(ops.join(", "))}</i>` : ""}<table>${rows}</table><small>Models: ${inch(r.low)}–${inch(r.high)}</small></div>`)
+        .bindPopup(`<div class="us-pop"><b>${esc(r.name)}, ${esc(r.state)} · ${inch(r.total)} in 7 days</b>${ops.length ? `<i>Cat-ski watch: ${esc(ops.join(", "))}</i>` : ""}<table>${rows}</table><small>${spreadNote(r)}</small></div>`)
         .addTo(layer);
     }
   }
@@ -125,7 +128,7 @@
     }
     if (!map) {
       map = L.map("us-map", { scrollWheelZoom: false, minZoom: 3, maxZoom: 10 }).setView([43.5, -100], 4);
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "Basemap © Esri · Forecast Open-Meteo (ECMWF, GFS, GEM)" }).addTo(map);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "Basemap © Esri · Forecast Open-Meteo (ECMWF, GFS, GEM); Utah: NWS and ensembles" }).addTo(map);
       L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16 }).addTo(map);
       if (innerWidth < 760) map.setView([44, -100], 3);
     }
@@ -173,17 +176,17 @@
 
   function table() {
     const d = data.dates;
-    const headRow = `<thead><tr><th>Ski area</th>${d.map((x) => `<th>${dow(x)}<br>${md(x).split(" ")[1]}</th>`).join("")}<th>7 days</th><th>Models</th></tr></thead>`;
+    const headRow = `<thead><tr><th>Ski area</th>${d.map((x) => `<th>${dow(x)}<br>${md(x).split(" ")[1]}</th>`).join("")}<th>7 days</th><th>Range</th></tr></thead>`;
     const body = data.regions
       .map((reg) => {
         const rs = data.resorts.filter((r) => r.region === reg.key && r.days).sort((a, b) => b.total - a.total);
         return `<tr class="reg"><th colspan="${d.length + 3}">${esc(reg.name)}</th></tr>${rs
-          .map((r) => `<tr><td>${esc(r.name)}, ${esc(r.state)}${catFor(r.name).length ? ' <span class="us-cattag inline">CAT</span>' : ""}</td>${r.days.map((v) => `<td class="${v >= 6 ? "hi" : v < 0.5 ? "dim" : ""}">${inch(v)}</td>`).join("")}<td class="tot">${inch(r.total)}</td><td class="rng">${inch(r.low)}–${inch(r.high)}</td></tr>`)
+          .map((r) => `<tr><td>${esc(r.name)}, ${esc(r.state)}${catFor(r.name).length ? ' <span class="us-cattag inline">CAT</span>' : ""}</td>${r.days.map((v) => `<td class="${v >= 6 ? "hi" : v < 0.5 ? "dim" : ""}">${inch(v)}</td>`).join("")}<td class="tot">${inch(r.total)}</td><td class="rng">${spread(r)}</td></tr>`)
           .join("")}`;
       })
       .join("");
     $("us-table").innerHTML = headRow + `<tbody>${body}</tbody>`;
-    $("us-method").textContent = `${data.method} Bold gold = 6″ or more in a day. Model snowfall uses a fixed snow-to-liquid ratio, so light, cold snow can run deeper than shown.`;
+    $("us-method").textContent = `${data.method} Bold gold = 6″ or more in a day. Outside Utah, snowfall uses a fixed snow-to-liquid ratio, so light, cold snow can run deeper than shown.`;
   }
 
   async function load() {
