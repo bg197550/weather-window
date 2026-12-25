@@ -8,7 +8,7 @@
   const inch = (x) => (x >= 0.5 ? `${Math.round(x)}″` : "0");
   /* What the forecast could range over: "3″–9″", or the source when it gives a single number. */
   const spread = (r) => (r.src === "nws" ? "NWS" : `${inch(r.low)}–${inch(r.high)}`);
-  const spreadNote = (r) => (r.src === "nws" ? `National Weather Service forecast${r.nwsThrough && r.nwsThrough < data.dates[data.dates.length - 1] ? ` through ${dow(r.nwsThrough)}, then a model average` : ""}` : r.src === "range" ? `Likely range: ${spread(r)} · same forecast as Forecast range` : `Models: ${spread(r)}`);
+  const spreadNote = (r) => (r.src === "nws" ? `National Weather Service forecast${r.nwsThrough && r.nwsThrough < data.dates[data.dates.length - 1] ? ` through ${dow(r.nwsThrough)}, then ${r.rest === "nbm" ? "NOAA's national blend" : "a model average"}` : ""}` : r.src === "range" ? `Likely range: ${spread(r)} · same forecast as Forecast range` : `Models: ${spread(r)}`);
   const when = (iso) => (iso ? new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "");
   /* Ski areas that stand in for cat-ski operators' terrain: [operators, ski area, note]. */
   const CAT = [

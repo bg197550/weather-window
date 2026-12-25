@@ -3,8 +3,9 @@
    Both data jobs run this just before publishing: after a new US map, and after each new snow outlook.
    Utah and New England: the saved outlook files (summit forecast, 6am to 6am days, likely range).
    Other US ski areas: the NWS snowfall grid, which Forecast range also follows first. It costs no Open-Meteo calls (one
-   more outlook would cost about 54 of the 10,000 free daily calls per run). Some NWS offices only forecast snow about
-   3 days out; the days after that keep the map's own model average.
+   more outlook would cost about 54 of the 10,000 free daily calls per run). NWS offices only
+   have to forecast snow amounts 3 days out, and many Midwest and Eastern ones stop there. The days after that come from
+   NOAA's National Blend of Models (r.nbm, 11 days everywhere in the lower 48), or the map's model average without it.
    Canada keeps the model average. Anything missing or old keeps the numbers already there. */
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -69,7 +70,7 @@ export const FROM_NWS = {
 };
 export const METHOD =
   "Utah and New England: the same summit forecast as Forecast range (National Weather Service, then the ensemble median), with its likely range; Brian Head uses the National Weather Service only. " +
-  "Other US areas: National Weather Service snowfall for as many days as it covers, then the mean of ECMWF, GFS and GEM. Those days run 6am to 6am. " +
+  "Other US areas: National Weather Service snowfall for as many days as the local office covers, then NOAA's National Blend of Models. Those days run 6am to 6am. " +
   "Canada: mean of ECMWF, GFS and GEM daily snowfall from Open-Meteo at each ski area's mid-mountain elevation; the range is the lowest and highest model.";
 
 const r1 = (x) => Math.round(x * 10) / 10;
@@ -94,10 +95,26 @@ export function fromOutlook(r, o, dates, now = Date.now()) {
   return { ...r, days: days.map(r1), total, low: r1(Math.min(total, kept + w.lo)), high: r1(Math.max(total, kept + w.hi)), src: "range" };
 }
 
-/* The same from an NWS grid's snowfall periods (mm). Where the grid stops, the rest of the days come from the map's
-   model average (kept in r.model, so running this again never mixes it twice). Null when it covers under a day. */
+/* NOAA's National Blend snowfall (Open-Meteo hourly, GMT) as inches per 6am-to-6am day; null if a day is missing. */
+export function blendDays(hourly, unit, dates, tz) {
+  const f = /cm/.test(unit || "cm") ? 1 / 2.54 : 1,
+    days = dates.map(() => 0),
+    seen = dates.map(() => 0);
+  (hourly?.time || []).forEach((t, i) => {
+    const v = hourly.snowfall?.[i];
+    if (!Number.isFinite(v)) return;
+    // Each value is the hour before its time stamp.
+    const k = dates.indexOf(SnowCore.localHourKey(Date.parse(t + ":00Z") - 7 * H, tz).slice(0, 10));
+    if (k >= 0) (days[k] += v * f), seen[k]++;
+  });
+  // The first day may be partly over; every later day must be whole.
+  return seen.slice(1).every((n) => n >= 23) ? days.map((x) => Math.round(x * 100) / 100) : null;
+}
+
+/* The same from an NWS grid's snowfall periods (mm). Where the grid stops, the rest of the days come from the National
+   Blend, or the map's model average (kept in r.model, so running this again never mixes it twice). Null when it covers under a day. */
 export function fromNWS(r, periods, dates, tz, now = Date.now()) {
-  const model = r.model || r.days || dates.map(() => 0);
+  const model = r.nbm || r.model || r.days || dates.map(() => 0);
   const today = SnowCore.localHourKey(now, tz).slice(0, 10);
   const nowHour = Math.floor(now / H) * H;
   const snow = new Map();
@@ -125,7 +142,7 @@ export function fromNWS(r, periods, dates, tz, now = Date.now()) {
       through = day;
     } else days[k] += (model[k] || 0) / 24;
   }
-  return { ...r, days: days.map(r1), total: r1(sum(days)), low: null, high: null, src: "nws", nwsThrough: through, model };
+  return { ...r, days: days.map(r1), total: r1(sum(days)), low: null, high: null, src: "nws", nwsThrough: through, rest: r.nbm ? "nbm" : "avg", model: r.model || r.days };
 }
 
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));

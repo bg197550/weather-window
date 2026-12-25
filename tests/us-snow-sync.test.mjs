@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fromOutlook, fromNWS, sync } from "../scripts/sync-us-snow.mjs";
+import { fromOutlook, fromNWS, blendDays, sync } from "../scripts/sync-us-snow.mjs";
 
 const dates = ["2026-12-24", "2026-12-25", "2026-12-26"];
 const built = "2026-12-24T13:00:00.000Z"; // 6am in Utah
@@ -54,6 +54,21 @@ test("days after the NWS grid ends use the model average, and a second run gives
   assert.deepEqual(a.days, [0, 4.5, 9]);
   assert.equal(a.nwsThrough, "2026-12-25");
   assert.deepEqual(fromNWS(a, p, dates, MT, now).days, a.days);
+});
+test("the National Blend fills those days when it is there", () => {
+  const p = [{ validTime: "2026-12-24T13:00:00+00:00/P1DT12H", value: 0 }];
+  const r = fromNWS({ ...resort, nbm: [0, 2, 3] }, p, dates, MT, now);
+  assert.deepEqual(r.days, [0, 1, 3]);
+  assert.equal(r.rest, "nbm");
+  assert.deepEqual(fromNWS(r, p, dates, MT, now).days, r.days);
+});
+test("National Blend hours become 6am–6am days in inches", () => {
+  const t0 = Date.parse("2026-12-24T00:00:00Z");
+  const time = Array.from({ length: 96 }, (_, i) => new Date(t0 + i * 3600000).toISOString().slice(0, 16));
+  // 2.54 cm in the hour ending 6am Dec 25 (still the 24th's day) and in the next hour.
+  const snowfall = time.map((t) => (t === "2026-12-25T13:00" || t === "2026-12-25T14:00" ? 2.54 : 0));
+  assert.deepEqual(blendDays({ time, snowfall }, "cm", dates, MT), [1, 1, 0]);
+  assert.equal(blendDays({ time: time.slice(0, 60), snowfall }, "cm", dates, MT), null);
 });
 test("an NWS grid with under a day left is not used", () => {
   assert.equal(fromNWS(resort, [{ validTime: "2026-12-24T13:00:00+00:00/PT12H", value: 5 }], dates, MT, now), null);
