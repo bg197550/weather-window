@@ -27,7 +27,7 @@ Resorts (NWS gridded snowfall 24/48/72 h at mid-mountain and peak, snow level, a
 Snow section → **US outlook**. A national 7-day snow outlook, rebuilt every 6 hours by `.github/workflows/update-us-snow.yml` (`scripts/update-us-snow.mjs` → `us-snow.json` on the `data` branch):
 
 - A headline and a written outlook for each region (Pacific Northwest, California, Northern Rockies, Utah, Colorado, Southwest, Upper Midwest, New England, New York, Mid-Atlantic): how big, when most of it falls, the top ski areas, the model spread and any rain.
-- A map of 7-day (or single-day) snowfall at about 55 ski areas, from the mean of ECMWF, GFS and GEM (Open-Meteo) at mid-mountain elevation. Utah uses the same summit forecast as Forecast range instead (`scripts/sync-us-snow.mjs`, run by both the US map and snow outlook jobs before they publish; Brian Head uses the NWS grid).
+- A map of 7-day (or single-day) snowfall at about 70 ski areas. Utah and New England use the same summit forecast as Forecast range; other US areas use the NWS snowfall grid, then the mean of ECMWF, GFS and GEM (Open-Meteo, mid-mountain) once the grid ends; Canada uses that mean throughout. `scripts/sync-us-snow.mjs` does this, run by both the US map and snow outlook jobs before they publish.
 - NOAA Weather Prediction Center maps (snow odds, precipitation and forecast charts; only those the job could load are listed) and the WPC forecasters' headlines.
 - A day-by-day table for every ski area.
 

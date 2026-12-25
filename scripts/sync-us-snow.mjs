@@ -1,9 +1,11 @@
-/* Makes the US snow map agree with the Forecast range chart in Utah.
+/* Makes the US snow map agree with the Forecast range chart, wherever that forecast can be had cheaply.
    Usage: node scripts/sync-us-snow.mjs <us-snow.json> <outlook dir>   (rewrites us-snow.json in place)
    Both data jobs run this just before publishing: after a new US map, and after each new snow outlook.
-   Ski areas with an outlook file use its summit forecast (day = 6am to 6am, as on the Snow forecast page) and its
-   likely range. Brian Head has no outlook file, so it uses the NWS snowfall grid, which is what Forecast range follows
-   for the first 7 days, without spending Open-Meteo calls. Anything missing or old keeps the numbers already there. */
+   Utah and New England: the saved outlook files (summit forecast, 6am to 6am days, likely range).
+   Other US ski areas: the NWS snowfall grid, which Forecast range also follows first. It costs no Open-Meteo calls (one
+   more outlook would cost about 54 of the 10,000 free daily calls per run). Some NWS offices only forecast snow about
+   3 days out; the days after that keep the map's own model average.
+   Canada keeps the model average. Anything missing or old keeps the numbers already there. */
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -12,14 +14,63 @@ const SnowCore = createRequire(import.meta.url)("../assets/snowcore.js");
 
 const H = 3600000,
   MAX_AGE = 12 * H,
-  TZ = "America/Denver",
   UA = "WeatherWindow/1.0 (github.com/bg197550/weather-window)";
-export const FROM_OUTLOOK = { Alta: "alta", Snowbird: "snowbird", "Park City": "park-city-mountain", "Deer Valley": "deer-valley", Snowbasin: "snowbasin" };
-/* The point the site's own search uses for this ski area, so its Forecast range reads the same NWS square. */
-export const FROM_NWS = { "Brian Head": { lat: 37.6892, lon: -112.8461 } };
+export const FROM_OUTLOOK = {
+  Alta: "alta", Snowbird: "snowbird", "Park City": "park-city-mountain", "Deer Valley": "deer-valley", Snowbasin: "snowbasin",
+  "Jay Peak": "jay-peak", Stowe: "stowe", Killington: "killington", Stratton: "stratton-mountain",
+  Sugarloaf: "sugarloaf", "Sunday River": "sunday-river", Loon: "loon", Wachusett: "wachusett",
+};
+const L = "America/Los_Angeles", M = "America/Denver", P = "America/Phoenix", C = "America/Chicago", E = "America/New_York";
+/* [lat, lon, time zone]: the points the site's own search uses (ski-areas.json), so a mountain's Forecast range
+   reads the same NWS square. */
+export const FROM_NWS = {
+  "Mt. Baker": [48.8571, -121.6652, L],
+  "Stevens Pass": [47.7374, -121.091, L],
+  "Alpental": [47.4441, -121.4316, L],
+  "Crystal Mountain": [46.9348, -121.4902, L],
+  "White Pass": [46.6241, -121.3969, L],
+  "Mt. Hood Meadows": [45.3352, -121.6618, L],
+  "Timberline": [45.3232, -121.7167, L],
+  "Mt. Bachelor": [43.9939, -121.6829, L],
+  "Anthony Lakes": [44.9612, -118.2409, L],
+  "Palisades Tahoe": [39.1934, -120.2454, L],
+  "Heavenly": [38.9375, -119.9108, L],
+  "Kirkwood": [38.679, -120.0674, L],
+  "Mammoth Mountain": [37.6444, -119.0088, L],
+  "Mt. Shasta Ski Park": [41.3273, -122.2008, L],
+  "Schweitzer": [48.3866, -116.6195, L],
+  "Brundage": [44.9998, -116.1438, M],
+  "Sun Valley": [43.6675, -114.3912, M],
+  "Whitefish": [48.4946, -114.3449, M],
+  "Big Sky": [45.2739, -111.4195, M],
+  "Bridger Bowl": [45.818, -110.9123, M],
+  "Grand Targhee": [43.7864, -110.9478, M],
+  "Jackson Hole": [43.6032, -110.85, M],
+  "Brian Head": [37.6892, -112.8461, M],
+  "Steamboat": [40.461, -106.7769, M],
+  "Winter Park": [39.866, -105.7808, M],
+  "Vail": [39.6238, -106.3655, M],
+  "Breckenridge": [39.4723, -106.0657, M],
+  "Aspen Snowmass": [39.1984, -106.9499, M],
+  "Telluride": [37.9197, -107.8348, M],
+  "Wolf Creek": [37.4632, -106.7904, M],
+  "Taos": [36.5779, -105.451, M],
+  "Arizona Snowbowl": [35.3292, -111.698, P],
+  "Lutsen": [47.6586, -90.7193, C],
+  "Mount Bohemia": [47.3866, -88.0119, E],
+  "Boyne Mountain": [45.165, -84.9435, E],
+  "Whiteface": [44.3739, -73.8779, E],
+  "Gore": [43.6815, -74.0164, E],
+  "Holiday Valley": [42.2598, -78.6737, E],
+  "Snowshoe": [38.4222, -79.9933, E],
+  "Seven Springs": [40.0196, -79.2978, E],
+  "Blue Mountain": [40.8164, -75.5118, E],
+  "Wintergreen": [37.9178, -78.9407, E],
+};
 export const METHOD =
-  "Utah: the same summit forecast as Forecast range (National Weather Service, then the ensemble median), each day running 6am to 6am, with its likely range (Brian Head: National Weather Service only). " +
-  "Everywhere else: mean of ECMWF, GFS and GEM daily snowfall from Open-Meteo at each ski area's mid-mountain elevation; the range is the lowest and highest model.";
+  "Utah and New England: the same summit forecast as Forecast range (National Weather Service, then the ensemble median), with its likely range; Brian Head uses the National Weather Service only. " +
+  "Other US areas: National Weather Service snowfall for as many days as it covers, then the mean of ECMWF, GFS and GEM. Those days run 6am to 6am. " +
+  "Canada: mean of ECMWF, GFS and GEM daily snowfall from Open-Meteo at each ski area's mid-mountain elevation; the range is the lowest and highest model.";
 
 const r1 = (x) => Math.round(x * 10) / 10;
 const sum = (a) => a.reduce((x, y) => x + y, 0);
@@ -43,47 +94,63 @@ export function fromOutlook(r, o, dates, now = Date.now()) {
   return { ...r, days: days.map(r1), total, low: r1(Math.min(total, kept + w.lo)), high: r1(Math.max(total, kept + w.hi)), src: "range" };
 }
 
-/* The same from an NWS grid's snowfall periods (mm); null when the grid ends too early. */
-export function fromNWS(r, periods, dates, now = Date.now()) {
-  if (!periods?.length) return null;
-  const today = SnowCore.localHourKey(now, TZ).slice(0, 10);
-  const days = dates.map((d, k) => (d < today ? r.days?.[k] || 0 : 0)),
-    k0 = Math.max(0, dates.findIndex((d) => d >= today));
+/* The same from an NWS grid's snowfall periods (mm). Where the grid stops, the rest of the days come from the map's
+   model average (kept in r.model, so running this again never mixes it twice). Null when it covers under a day. */
+export function fromNWS(r, periods, dates, tz, now = Date.now()) {
+  const model = r.model || r.days || dates.map(() => 0);
+  const today = SnowCore.localHourKey(now, tz).slice(0, 10);
   const nowHour = Math.floor(now / H) * H;
-  let through = "";
-  for (const q of periods) {
+  const snow = new Map();
+  let end = 0;
+  for (const q of periods || []) {
+    if (!Number.isFinite(q.value)) continue;
     const [from, dur] = q.validTime.split("/"),
       m = dur.match(/P(?:(\d+)D)?T?(?:(\d+)H)?/),
       hours = +(m?.[1] || 0) * 24 + +(m?.[2] || 0),
       a = Date.parse(from);
-    for (let i = 0; i < hours; i++) {
-      const t = a + i * H,
-        day = SnowCore.localHourKey(t - 6 * H, TZ).slice(0, 10);
-      if (day > through) through = day;
-      if (t < nowHour || !Number.isFinite(q.value)) continue;
-      const k = dates.indexOf(day);
-      if (k >= 0 || day < dates[0]) days[Math.max(k0, k)] += q.value / 25.4 / hours;
-    }
+    end = Math.max(end, a + hours * H);
+    for (let i = 0; i < hours; i++) snow.set(a + i * H, q.value / 25.4 / hours);
   }
-  if (through < dates[dates.length - 1]) return null;
-  return { ...r, days: days.map(r1), total: r1(sum(days)), low: null, high: null, src: "nws" };
+  if (end < nowHour + 24 * H) return null;
+  const days = dates.map((d, k) => (d < today ? r.days?.[k] || 0 : 0)),
+    k0 = Math.max(0, dates.findIndex((d) => d >= today)),
+    last = dates[dates.length - 1];
+  let through = null;
+  for (let t = nowHour; ; t += H) {
+    const day = SnowCore.localHourKey(t - 6 * H, tz).slice(0, 10);
+    if (day > last) break;
+    const k = Math.max(k0, dates.indexOf(day));
+    if (t < end) {
+      days[k] += snow.get(t) || 0;
+      through = day;
+    } else days[k] += (model[k] || 0) / 24;
+  }
+  return { ...r, days: days.map(r1), total: r1(sum(days)), low: null, high: null, src: "nws", nwsThrough: through, model };
 }
 
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const within = (promise, ms) => Promise.race([promise, sleep(ms).then(() => { throw Error("timed out"); })]);
+
 export async function sync(data, readOutlook, readNWS, now = Date.now()) {
-  const resorts = [];
-  for (const r of data.resorts) {
+  const one = async (r) => {
     let next = null;
-    if (r.region === "utah")
-      try {
-        if (FROM_OUTLOOK[r.name]) next = fromOutlook(r, await readOutlook(FROM_OUTLOOK[r.name]), data.dates, now);
-        else if (FROM_NWS[r.name]) next = fromNWS(r, await readNWS(FROM_NWS[r.name]), data.dates, now);
-        if (!next) console.log(`${r.name}: no current forecast, keeping ${r.total}″`);
-      } catch (e) {
-        console.log(`${r.name}: ${e.message}, keeping ${r.total}″`);
-      }
-    if (next) console.log(`${r.name}: ${r.total}″ → ${next.total}″`);
-    resorts.push(next || r);
-  }
+    try {
+      if (FROM_OUTLOOK[r.name]) next = fromOutlook(r, await readOutlook(FROM_OUTLOOK[r.name]), data.dates, now);
+      else if (FROM_NWS[r.name]) {
+        const [lat, lon, tz] = FROM_NWS[r.name];
+        next = fromNWS(r, await readNWS({ lat, lon }), data.dates, tz, now);
+      } else return r;
+    } catch (e) {
+      console.log(`${r.name}: ${e.message}, keeping ${r.total}″`);
+      return r;
+    }
+    if (next) console.log(`${r.name}: ${r.total}″ → ${next.total}″${next.nwsThrough ? ` (NWS through ${next.nwsThrough})` : ""}`);
+    else console.log(`${r.name}: no current forecast, keeping ${r.total}″`);
+    return next || r;
+  };
+  // Four at a time, to be polite to api.weather.gov.
+  const resorts = [];
+  for (let i = 0; i < data.resorts.length; i += 4) resorts.push(...(await Promise.all(data.resorts.slice(i, i + 4).map(one))));
   return { ...data, resorts, ...outlook(data.dates, resorts, data.regions.map((x) => [x.key, x.name])), method: METHOD };
 }
 
@@ -92,8 +159,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const data = await sync(
     JSON.parse(readFileSync(file, "utf8")),
     (slug) => JSON.parse(readFileSync(`${dir}/${slug}.json`, "utf8")),
-    async (p) => (await SnowCore.nwsGrid(p, UA, 0)).snow,
+    async (p) => {
+      // api.weather.gov often fails for a moment and works on the next try.
+      const get = () => within(SnowCore.nwsGrid(p, UA, 0), 15000);
+      const g = await get().catch(() => sleep(2000).then(get));
+      return g.snow;
+    },
   );
   writeFileSync(file, JSON.stringify(data) + "\n");
   console.log(data.headline);
+  process.exit(0); // don't wait on a request that timed out
 }

@@ -36,22 +36,43 @@ test("an old or short outlook is not used", () => {
   assert.equal(fromOutlook(resort, file(), dates, now + 13 * 3600000), null);
   assert.equal(fromOutlook(resort, file(), [...dates, "2026-12-27", "2026-12-28"], now), null);
 });
-test("NWS periods split into 6am–6am days; a grid that ends early is not used", () => {
+const MT = "America/Denver";
+test("NWS periods split into 6am–6am days", () => {
   const p = [
     { validTime: "2026-12-25T07:00:00+00:00/PT12H", value: 25.4 }, // midnight–noon Dec 25: half before 6am
     { validTime: "2026-12-25T19:00:00+00:00/P1DT18H", value: 0 },
   ];
-  const r = fromNWS(resort, p, dates, now);
+  const r = fromNWS(resort, p, dates, MT, now);
   assert.deepEqual(r.days, [0.5, 0.5, 0]);
   assert.equal(r.low, null);
-  assert.equal(fromNWS(resort, p.slice(0, 1), dates, now), null);
+  assert.equal(r.nwsThrough, "2026-12-26");
 });
-test("sync changes Utah only, survives a failure, and rewrites the headline", async () => {
-  const other = { ...resort, region: "colorado", name: "Vail", days: [1, 0, 0], total: 1, low: 0, high: 2 };
-  const data = { dates, regions: [{ key: "utah", name: "Utah" }, { key: "colorado", name: "Colorado" }], resorts: [resort, { ...resort, name: "Brian Head", total: 3, days: [1, 1, 1] }, other], headline: "old" };
+test("days after the NWS grid ends use the model average, and a second run gives the same answer", () => {
+  // Grid ends 6pm Dec 25: half of that day and all of the 26th come from the models (9″ a day).
+  const p = [{ validTime: "2026-12-24T13:00:00+00:00/P1DT12H", value: 0 }];
+  const a = fromNWS(resort, p, dates, MT, now);
+  assert.deepEqual(a.days, [0, 4.5, 9]);
+  assert.equal(a.nwsThrough, "2026-12-25");
+  assert.deepEqual(fromNWS(a, p, dates, MT, now).days, a.days);
+});
+test("an NWS grid with under a day left is not used", () => {
+  assert.equal(fromNWS(resort, [{ validTime: "2026-12-24T13:00:00+00:00/PT12H", value: 5 }], dates, MT, now), null);
+  assert.equal(fromNWS(resort, [], dates, MT, now), null);
+});
+test("sync leaves Canada alone, survives a failure, and rewrites the headline", async () => {
+  const other = { ...resort, region: "wcanada", name: "Whistler Blackcomb", days: [1, 0, 0], total: 1, low: 0, high: 2 };
+  const data = { dates, regions: [{ key: "utah", name: "Utah" }, { key: "wcanada", name: "Western Canada" }], resorts: [resort, { ...resort, name: "Brian Head", total: 3, days: [1, 1, 1] }, other], headline: "old" };
   const d = await sync(data, () => file(), async () => { throw Error("down"); }, now);
   assert.equal(d.resorts[0].total, 6);
   assert.equal(d.resorts[1].total, 3);
   assert.deepEqual(d.resorts[2], other);
   assert.match(d.headline, /Utah, up to 6″ at Alta/);
+});
+test("every US ski area on the map has a source", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { FROM_OUTLOOK, FROM_NWS } = await import("../scripts/sync-us-snow.mjs");
+  const src = readFileSync(new URL("../scripts/update-us-snow.mjs", import.meta.url), "utf8");
+  const names = [...src.matchAll(/\["([^"]+)", "([A-Z]{2})", -?\d/g)].filter((m) => !["BC", "AB"].includes(m[2])).map((m) => m[1]);
+  assert.ok(names.length >= 55);
+  assert.deepEqual(names.filter((n) => !FROM_OUTLOOK[n] && !FROM_NWS[n]), []);
 });
