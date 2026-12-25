@@ -8,7 +8,7 @@
   const inch = (x) => (x >= 0.5 ? `${Math.round(x)}″` : "0");
   /* What the forecast could range over: "3″–9″", or the source when it gives a single number. */
   const spread = (r) => (r.src === "nws" ? "NWS" : `${inch(r.low)}–${inch(r.high)}`);
-  const spreadNote = (r) => (r.src === "nws" ? "National Weather Service forecast" : r.src === "range" ? `Likely range: ${spread(r)} · same forecast as Forecast range` : `Models: ${spread(r)}`);
+  const spreadNote = (r) => (r.src === "nws" ? `National Weather Service forecast${r.nwsThrough && r.nwsThrough < data.dates[data.dates.length - 1] ? ` through ${dow(r.nwsThrough)}, then ${r.rest === "nbm" ? "NOAA's national blend" : "a model average"}` : ""}` : r.src === "range" ? `Likely range: ${spread(r)} · same forecast as Forecast range` : `Models: ${spread(r)}`);
   const when = (iso) => (iso ? new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "");
   /* Ski areas that stand in for cat-ski operators' terrain: [operators, ski area, note]. */
   const CAT = [
@@ -128,7 +128,7 @@
     }
     if (!map) {
       map = L.map("us-map", { scrollWheelZoom: false, minZoom: 3, maxZoom: 10 }).setView([43.5, -100], 4);
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "Basemap © Esri · Forecast Open-Meteo (ECMWF, GFS, GEM); Utah: NWS and ensembles" }).addTo(map);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "Basemap © Esri · Forecast NWS and Open-Meteo" }).addTo(map);
       L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16 }).addTo(map);
       if (innerWidth < 760) map.setView([44, -100], 3);
     }
@@ -186,7 +186,7 @@
       })
       .join("");
     $("us-table").innerHTML = headRow + `<tbody>${body}</tbody>`;
-    $("us-method").textContent = `${data.method} Bold gold = 6″ or more in a day. Outside Utah, snowfall uses a fixed snow-to-liquid ratio, so light, cold snow can run deeper than shown.`;
+    $("us-method").textContent = `${data.method} Bold gold = 6″ or more in a day. The model average uses a fixed snow-to-liquid ratio, so light, cold snow can run deeper than shown.`;
   }
 
   async function load() {

@@ -5,6 +5,7 @@
    are the smallest and largest of the three. sync-us-snow.mjs then swaps in the Forecast range numbers for Utah. If a source is down, its part keeps the previous run's data. */
 import { writeFileSync, readFileSync, existsSync } from "node:fs";
 import { outlook } from "./us-snow-text.mjs";
+import { FROM_NWS, blendDays } from "./sync-us-snow.mjs";
 
 const out = process.argv[2] || "data/us-snow.json";
 const prevPath = process.argv[3];
@@ -116,6 +117,29 @@ async function resorts() {
       return { ...p, days, rain, total: r1(days.reduce((a, b) => a + b, 0)), low: r1(Math.min(...totals)), high: r1(Math.max(...totals)), rainTotal: r1(rain.reduce((a, b) => a + b, 0)), models: perModel.length };
     }),
   };
+}
+
+/* ---- NOAA's National Blend, for the days a local NWS office doesn't forecast snow amounts ---- */
+async function addBlend(snow) {
+  const list = snow.resorts.filter((r) => FROM_NWS[r.name]);
+  const u = new URL("https://api.open-meteo.com/v1/forecast");
+  for (const [k, v] of Object.entries({
+    latitude: list.map((r) => FROM_NWS[r.name][0]).join(","),
+    longitude: list.map((r) => FROM_NWS[r.name][1]).join(","),
+    hourly: "snowfall",
+    models: "ncep_nbm_conus",
+    precipitation_unit: "inch",
+    timezone: "GMT",
+    forecast_days: DAYS + 2,
+  }))
+    u.searchParams.set(k, v);
+  const arr = await get(u.href);
+  if (!Array.isArray(arr) || arr.length !== list.length) throw Error("unexpected National Blend response");
+  list.forEach((r, i) => {
+    const nbm = blendDays(arr[i].hourly, arr[i].hourly_units?.snowfall, snow.dates, FROM_NWS[r.name][2]);
+    if (nbm) r.nbm = nbm;
+  });
+  console.log(`National Blend: ${list.filter((r) => r.nbm).length} of ${list.length} ski areas`);
 }
 
 /* ---- WPC forecaster text ---- */
@@ -256,6 +280,11 @@ try {
 } catch (e) {
   console.error("Resort snowfall:", e.message);
   warnings.push("Resort snowfall could not be refreshed" + (prev ? " (showing previous)" : ""));
+}
+try {
+  if (snow) await addBlend(snow);
+} catch (e) {
+  console.log("National Blend unavailable, using the model average instead:", e.message);
 }
 try {
   text = await wpc();
