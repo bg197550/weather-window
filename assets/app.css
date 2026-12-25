@@ -371,24 +371,6 @@ p {
 .lr-block a {
   font-size: 13px;
 }
-.lr-models {
-  display: grid;
-  gap: 7px;
-}
-.lr-models > div {
-  background: #152a31;
-  padding: 9px;
-  border-radius: 8px;
-  font-size: 13px;
-}
-.lr-models b {
-  display: block;
-}
-.lr-models span {
-  display: block;
-  color: var(--ww-muted);
-  margin-top: 3px;
-}
 .brief-list {
   padding-left: 22px;
   line-height: 1.55;
@@ -458,85 +440,6 @@ p {
   background: #1a414c;
   border-color: #2c5d6d;
   font-weight: 700;
-}
-.signal-scroll {
-  overflow-x: auto;
-}
-.signal-matrix {
-  display: grid;
-  grid-template-columns: 125px repeat(3, minmax(190px, 1fr));
-  gap: 8px;
-  min-width: 750px;
-  margin: 18px 0;
-}
-.signal-head,
-.signal-region {
-  font-weight: 700;
-  color: #aec7d7;
-  padding: 10px;
-}
-.signal-cell {
-  border: 1px solid #304e5d;
-  border-radius: 11px;
-  background: var(--ww-surface);
-  padding: 11px;
-  text-align: left;
-}
-.signal-cell.selected {
-  outline: #2094b4 solid 3px;
-}
-.signal-chip {
-  display: block;
-  width: max-content;
-  border-radius: 6px;
-  padding: 5px 8px;
-  margin: 3px 0;
-  font-size: 13px;
-  font-weight: 650;
-}
-.signal-chip.warm {
-  background: #4e2d17;
-  color: #edbdaa;
-}
-.signal-chip.cool {
-  background: #15304a;
-  color: #abd1ec;
-}
-.signal-chip.wet {
-  background: #1d5136;
-  color: #c6eedd;
-}
-.signal-chip.dry {
-  background: #5b491b;
-  color: #eddcb9;
-}
-.signal-chip.neutral,
-.signal-chip.unknown {
-  background: #243037;
-  color: #b1bfca;
-}
-.lr-focus {
-  padding: 22px;
-}
-.lr-focus-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 15px;
-}
-.lr-focus-head h3 {
-  margin: 0 0 5px;
-}
-.lr-focus-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px;
-}
-.lr-focus-grid h4 {
-  margin: 16px 0 8px;
-}
-.lr-focus-grid p {
-  line-height: 1.5;
-  margin: 8px 0;
 }
 .chart-controls {
   display: flex;
@@ -752,16 +655,8 @@ p {
   .long-brief .toolbar {
     display: block;
   }
-  .long-brief .seg {
-    width: max-content;
-    max-width: 100%;
-  }
-  .lr-focus-grid,
   .mountain-cards {
     grid-template-columns: 1fr;
-  }
-  .lr-focus-head {
-    display: block;
   }
   .chart-controls .seg {
     overflow-x: auto;
@@ -769,9 +664,6 @@ p {
   }
   .chart-controls .seg button {
     white-space: nowrap;
-  }
-  .signal-matrix {
-    min-width: 720px;
   }
 }
 .radar-controls {
