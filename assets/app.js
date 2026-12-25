@@ -15,9 +15,7 @@ let tab = "long",
   modelCache = new Map(),
   modelElevation = { utah: 0, ne: 0 },
   longRegion = "utah",
-  longPeriod = 0,
   longData = null,
-  longDataTime = 0,
   modelMetric = { utah: "high", ne: "high" },
   modelDay = { utah: 0, ne: 0 },
   profileResort = 0,
@@ -98,7 +96,7 @@ addEventListener("ww-region", (e) => {
   render();
 });
 function longView() {
-  content.innerHTML = `<div class="toolbar"><div><h2>Long range outlook</h2><p class="sub">NOAA Climate Prediction Center · probabilities relative to normal</p></div><div class="seg" aria-label="Outlook variable"><button data-field="temp" class="${field === "temp" ? "active" : ""}">Temperature</button><button data-field="prcp" class="${field === "prcp" ? "active" : ""}">Precipitation</button></div></div><div class="outlooks">${outlooks.map(([title, dir, temp, prcp, update]) => `<article class="card outlook"><div class="outlook-head"><h3>${title}</h3><span class="muted">${update}</span></div><a href="${CPC + dir}" target="_blank" rel="noopener"><img class="map" alt="NOAA ${title} ${field === "temp" ? "temperature" : "precipitation"} probability outlook" src="${CPC + dir + (field === "temp" ? temp : prcp)}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="state" hidden>Map unavailable. Open NOAA outlook ↗</span></a><div class="outlook-foot"><span class="muted">${field === "temp" ? "Temperature" : "Precipitation"} probability</span><a href="${CPC + dir}" target="_blank" rel="noopener">NOAA outlook ↗</a></div></article>`).join("")}</div><p class="note">Outlook colors show which category is favored, not a specific temperature or snowfall amount. “Equal chances” means no category is clearly favored. The weeks 3–4 precipitation outlook is experimental.</p><section class="long-brief"><div class="toolbar"><div><h2>What matters in Utah and New England</h2><p class="sub">CPC regional guidance and independent ensemble model scenarios</p></div><div class="seg" aria-label="Long range region"><button data-long-region="utah" class="${longRegion === "utah" ? "active" : ""}">Utah</button><button data-long-region="ne" class="${longRegion === "ne" ? "active" : ""}">New England</button></div></div><div id="long-analysis" class="state">Loading long range analysis…</div></section>`;
+  content.innerHTML = `<div class="toolbar"><div><h2>Long range outlook</h2><p class="sub">NOAA Climate Prediction Center · probabilities relative to normal</p></div><div class="seg" aria-label="Outlook variable"><button data-field="temp" class="${field === "temp" ? "active" : ""}">Temperature</button><button data-field="prcp" class="${field === "prcp" ? "active" : ""}">Precipitation</button></div></div><div class="outlooks">${outlooks.map(([title, dir, temp, prcp, update]) => `<article class="card outlook"><div class="outlook-head"><h3>${title}</h3><span class="muted">${update}</span></div><a href="${CPC + dir}" target="_blank" rel="noopener"><img class="map" alt="NOAA ${title} ${field === "temp" ? "temperature" : "precipitation"} probability outlook" src="${CPC + dir + (field === "temp" ? temp : prcp)}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="state" hidden>Map unavailable. Open NOAA outlook ↗</span></a><div class="outlook-foot"><span class="muted">${field === "temp" ? "Temperature" : "Precipitation"} probability</span><a href="${CPC + dir}" target="_blank" rel="noopener">NOAA outlook ↗</a></div></article>`).join("")}</div><p class="note">Outlook colors show which category is favored, not a specific temperature or snowfall amount. “Equal chances” means no category is clearly favored. The weeks 3–4 precipitation outlook is experimental.</p>`;
   const wso = "https://www.wpc.ncep.noaa.gov/wwd/wso/";
   const med = "https://www.wpc.ncep.noaa.gov/wwd/pwpf_d47/";
   const week = "https://www.cpc.ncep.noaa.gov/products/predictions/threats/";
@@ -107,126 +105,12 @@ function longView() {
   // WPC's finished maps (state lines, legend and valid date drawn in). The ArcGIS service has bare shapes only, and its days can lag.
   const daily = [1,2,3,4].map(d => snowCard("Day "+d, wso+"images/WSO_snow_day_"+d+".png", wso, "Probability of winter storm warning snowfall")).join("");
   const extended = [4,5,6,7].map(d => snowCard("Day "+d, med+"gif/prbww_sn25_DAY"+d+"_conus.gif", med+"pwpf_medr.php", "Probability of 0.25 in. liquid-equivalent snow/sleet")).join("");
-  document.querySelector(".long-brief").insertAdjacentHTML("beforebegin", `<section class="long-brief"><div class="toolbar"><div><h2>Snowfall outlook</h2><p class="sub">NOAA / WPC winter storm probabilities · national coverage</p></div></div><h3>Days 1–4 · Winter storm outlook</h3><div class="outlooks storm-maps">${daily}</div><p class="note">Probability of exceeding local winter storm warning snowfall criteria; not forecast inches. Each map covers the 24 hours ending at the time in its title (12Z is 5 AM MST / 7 AM EST). <a href="${wso}" target="_blank" rel="noopener">Official maps and legend ↗</a></p><h3>Days 4–7 · Extended winter weather</h3><div class="outlooks storm-maps">${extended}</div><h3>Days 8–14 · Heavy snow risk</h3><div class="outlooks">${snowCard("Week 2",week+"snow_probhazards_d8_14_contours.png",week,"Experimental heavy snow risk")}</div><p class="note">Beyond week 2, use the temperature and precipitation outlooks above; these are not snowfall forecasts.</p></section>`);
+  content.insertAdjacentHTML("beforeend", `<section class="long-brief"><div class="toolbar"><div><h2>Snowfall outlook</h2><p class="sub">NOAA / WPC winter storm probabilities · national coverage</p></div></div><h3>Days 1–4 · Winter storm outlook</h3><div class="outlooks storm-maps">${daily}</div><p class="note">Probability of exceeding local winter storm warning snowfall criteria; not forecast inches. Each map covers the 24 hours ending at the time in its title (12Z is 5 AM MST / 7 AM EST). <a href="${wso}" target="_blank" rel="noopener">Official maps and legend ↗</a></p><h3>Days 4–7 · Extended winter weather</h3><div class="outlooks storm-maps">${extended}</div><h3>Days 8–14 · Heavy snow risk</h3><div class="outlooks">${snowCard("Week 2",week+"snow_probhazards_d8_14_contours.png",week,"Experimental heavy snow risk")}</div><p class="note">Beyond week 2, use the temperature and precipitation outlooks above; these are not snowfall forecasts.</p></section>`);
   content.querySelectorAll("[data-field]").forEach(
     (b) =>
       (b.onclick = () => {
         field = b.dataset.field;
         longView();
-      }),
-  );
-  content.querySelectorAll("[data-long-region]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        longRegion = b.dataset.longRegion;
-        WW.setRegion(longRegion, true);
-        longView();
-      }),
-  );
-  loadLongRange();
-}
-async function loadLongRange() {
-  const el = document.querySelector("#long-analysis");
-  try {
-    if (!longData || Date.now() - longDataTime > 600000) {
-      let u = LONG_RANGE_URL + "?t=" + Math.floor(Date.now() / 600000);
-      try {
-        longData = await getJSON(u);
-      } catch {
-        longData = await getJSON("data/long-range.json?t=" + Math.floor(Date.now() / 600000));
-      }
-      longDataTime = Date.now();
-    }
-    if (!el || !el.isConnected) return;
-    let d = longData;
-    el.className = "";
-    renderLongBrief(el, d);
-  } catch (err) {
-    if (el && el.isConnected) {
-      el.className = "error";
-      el.innerHTML =
-        "The long range briefing is temporarily unavailable. The NOAA maps and source links above remain available.";
-    }
-  }
-}
-function longModelRead(m, period) {
-  if (m.length < 2) return "There are not enough model forecasts to compare this period.";
-  let warm = m.reduce((a, b) => (b.values.temp > a.values.temp ? b : a)),
-    cool = m.reduce((a, b) => (b.values.temp < a.values.temp ? b : a)),
-    wet = m.reduce((a, b) => (b.values.precip > a.values.precip ? b : a)),
-    dry = m.reduce((a, b) => (b.values.precip < a.values.precip ? b : a)),
-    t = warm.values.temp - cool.values.temp,
-    p = wet.values.precip - dry.values.precip,
-    threshold = period === "Weeks 3–4" ? 1 : 0.5;
-  let parts = [];
-  parts.push(
-    t >= 3
-      ? `${warm.name} is warmest and ${cool.name} coolest, ${t.toFixed(1)}°F apart in period-average temperature`
-      : `Temperature means are fairly close (${t.toFixed(1)}°F spread)`,
-  );
-  parts.push(
-    p >= threshold
-      ? `${wet.name} is wettest and ${dry.name} driest, ${p.toFixed(2)} in apart in period-total precipitation`
-      : `Precipitation totals differ by ${p.toFixed(2)} in`,
-  );
-  if (period === "Weeks 3–4")
-    parts.push(
-      "ECMWF ENS has no data for the full two-week window; compare GEFS and GEM with low confidence",
-    );
-  return parts.join(". ") + ".";
-}
-function signalKind(s, type) {
-  if (!s) return "unknown";
-  if (/equal chances|near normal/i.test(s)) return "neutral";
-  if (type === "temp")
-    return /above.normal|warmer/i.test(s) ? "warm" : /below.normal|cooler/i.test(s) ? "cool" : "neutral";
-  return /above.normal|wetter|active pattern/i.test(s)
-    ? "wet"
-    : /below.normal|drier/i.test(s)
-      ? "dry"
-      : "neutral";
-}
-function signalName(k) {
-  return {
-    warm: "Warmer",
-    cool: "Cooler",
-    wet: "Wetter",
-    dry: "Drier",
-    neutral: "Near normal / mixed",
-    unknown: "No clear signal",
-  }[k];
-}
-function renderLongBrief(el, d) {
-  const r = longRegion,
-    p = d.periods[longPeriod],
-    g = d.guidance[r][longPeriod],
-    m = g.models.filter((x) => x.values),
-    age = Date.now() - Date.parse(d.generatedAt),
-    stale = age > 18 * 3600000;
-  el.innerHTML = `${stale ? `<div class="stale-flag" role="status">▲ <b>Stale data:</b> the long range briefing was last updated ${escapeHTML(ago(Date.parse(d.generatedAt)))}. The automatic refresh may be failing; the NOAA maps above are always current.</div>` : ""}${d.warnings?.length ? `<div class="stale-flag" role="status">▲ Some parts could not be refreshed and show earlier data: ${escapeHTML(d.warnings.join("; "))}</div>` : ""}<p class="muted">CPC outlook categories and model means are different measures. Select a region and horizon for the supporting text. Data checked ${new Date(d.generatedAt).toLocaleString()}.</p><div class="signal-scroll"><div class="signal-matrix" role="group" aria-label="Long range signals"><div class="signal-head">Region</div>${d.periods.map((x) => `<div class="signal-head">${escapeHTML(x.name)}</div>`).join("")}${[
-    "utah",
-    "ne",
-  ]
-    .map(
-      (region) =>
-        `<div class="signal-region">${region === "utah" ? "Utah" : "New England"}</div>${d.periods
-          .map((x, i) => {
-            const t = signalKind(x[region].temperature, "temp"),
-              pr = signalKind(x[region].precipitation, "precip");
-            return `<button class="signal-cell ${r === region && longPeriod === i ? "selected" : ""}" data-signal-region="${region}" data-signal-period="${i}" aria-pressed="${r === region && longPeriod === i}"><span class="signal-chip ${t}">Temp: ${signalName(t)}</span><span class="signal-chip ${pr}">Precip: ${signalName(pr)}</span></button>`;
-          })
-          .join("")}`,
-    )
-    .join(
-      "",
-    )}</div></div><article class="card lr-focus"><div class="lr-focus-head"><div><h3>${r === "utah" ? "Utah · Park City" : "New England · Boston"} · ${escapeHTML(p.name)}</h3><p class="muted">CPC broad-area discussion · model means at the named point</p></div><a href="${p.source}" target="_blank" rel="noopener">Full CPC discussion ↗</a></div><div class="lr-focus-grid"><section><h4>CPC regional context</h4>${p[r].temperature ? `<p><b>Temperature:</b> ${escapeHTML(p[r].temperature)}</p>` : ""}${p[r].precipitation ? `<p><b>Precipitation:</b> ${escapeHTML(p[r].precipitation)}</p>` : ""}<p class="source">Signal chips are a qualitative reading of broad regional text. Check the official maps above for exact boundaries and probabilities.</p></section><section><h4>Where models differ</h4><p>${escapeHTML(longModelRead(m, p.name))}</p><div class="lr-models">${g.models.map((x) => `<div><b>${escapeHTML(x.name)}</b><span>${x.values ? `${x.values.temp.toFixed(1)}°F period mean · ${x.values.precip.toFixed(2)} in total precipitation` : "No data at this lead time"}</span></div>`).join("")}</div></section></div></article>${r === "ne" && longPeriod === 2 && d.modelNote ? `<p class="note"><strong>CPC model note:</strong> ${escapeHTML(d.modelNote)}</p>` : ""}<p class="source">Model windows approximately match CPC horizons. Means are not departures from normal or the official NOAA outlook. Week 3–4 differences are especially uncertain. Model data via <a href="https://open-meteo.com/en/docs/ensemble-mean-api" target="_blank" rel="noopener">Open-Meteo ↗</a>.</p>`;
-  el.querySelectorAll("[data-signal-region]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        longRegion = b.dataset.signalRegion;
-        WW.setRegion(longRegion, true);
-        longPeriod = +b.dataset.signalPeriod;
-        renderLongBrief(el, d);
       }),
   );
 }
@@ -3001,10 +2885,7 @@ refreshAllAlerts();
 if (!longData) {
   getJSON(LONG_RANGE_URL + "?t=" + Math.floor(Date.now() / 600000))
     .then((d) => {
-      if (!longData) {
-        longData = d;
-        longDataTime = Date.now();
-      }
+      if (!longData) longData = d;
     })
     .catch(() => {});
 }
