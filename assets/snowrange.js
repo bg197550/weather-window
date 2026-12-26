@@ -81,7 +81,7 @@ function drawDays(el, o) {
       const t = o.totals[d];
       return `<div><span>Next ${d} days${t.through ? ` · through ${rngDay(t.through)}` : ""}</span><strong>${RNG_IN(t.mid)}</strong><small>likely ${RNG_SPAN(t)}</small></div>`;
     })
-    .join("")}</div>${SnowCore.disagreement(o.totals[5]) ? `<p class="ps-gap"><b>Models disagree:</b> ${escapeHTML(SnowCore.disagreement(o.totals[5]))}</p>` : ""}<div class="ps-days" role="list" tabindex="0" aria-label="Snow by day, scrolls sideways">${shown
+    .join("")}</div>${((g) => (g ? `<p class="ps-gap"><b>NWS and the models differ:</b> ${escapeHTML(g)}</p>` : ""))(SnowCore.versusText(o) || SnowCore.disagreement(o.totals[5]))}<div class="ps-days" role="list" tabindex="0" aria-label="Snow by day, scrolls sideways">${shown
     .map(
       (d, k) =>
         `<div class="ps-day" role="listitem"${k === 0 && early >= 0.05 ? ` title="Includes ${RNG_IN(early)} before 6am"` : ""}><b>${rngLocal(d.date + "T12:00", { weekday: "short" })}</b><small>${rngLocal(d.date + "T12:00", { month: "numeric", day: "numeric" })}</small><b style="margin-top:12px">${RNG_IN((k === 0 ? early : 0) + (d.day?.mid ?? 0) + (d.night?.mid ?? 0))}</b><div class="ps-bars">${bar(d.day, "day")}${bar(d.night, "night")}</div></div>`,
@@ -93,7 +93,8 @@ function drawDays(el, o) {
 function drawRange() {
   const body = document.querySelector("#rng-range .rng-body");
   if (!body || !rngState) return;
-  const o = rngState;
+  // Model lines on the same footing as the runs and the likely range (see SnowCore.modelCum).
+  const o = { ...rngState, dets: rngState.dets.map((d) => ({ ...d, cum: SnowCore.modelCum(rngState, d) })) };
   const hours = Math.min(o.totals[rngDays]?.end ?? rngDays * 24, o.h[o.h.length - 1]);
   const idx = rngIdx(o, hours);
   const { width, phone, L, T, h } = rngBox(body, true);
@@ -155,7 +156,7 @@ function drawRange() {
   o.members.forEach((m) => (fams[m.fam] = (fams[m.fam] || 0) + 1));
   body.innerHTML = `<div class="rng-chips"><span class="rng-chip"><b>${rngDays}-day total</b> ${RNG_IN(t.mid)} <small>likely ${RNG_SPAN(t)}</small></span><span class="rng-chip rng-chip-soft">${t.runs} ensemble runs</span></div><div class="rng-wrap">${svg}<div class="rng-tip" hidden></div></div><p class="ins-legend rng-legend"><span class="ins-key ins-key-line rng-key-med"></span>Forecast (NWS, then the ensemble median) <span class="ins-key ins-key-band"></span>Likely range (10th–90th percentile) <span class="ins-key rng-key-runs"></span>Each run (${Object.entries(fams)
     .map(([f, c]) => `${c} ${f}`)
-    .join(", ")}) · Labeled lines: single models, each with its own dash pattern</p>`;
+    .join(", ")}) · Labeled lines: single models, each with its own dash pattern${o.nws && o.nws.scale <= 0.95 ? `, adjusted to NWS the same way as the runs (×${o.nws.scale}; HRRR and NBM as they are)` : ""}. About 1 run in 5 lands outside the likely range, so a model can too.</p>`;
   rngHover(body, { L, pw, hours }, (hh) => {
     const i = idx.reduce((b, j) => (Math.abs(o.h[j] - hh) < Math.abs(o.h[b] - hh) ? j : b), idx[0]);
     const v = at(i);

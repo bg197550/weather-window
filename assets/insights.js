@@ -801,17 +801,17 @@ function stormCard(x, section, idx, inner = false) {
   if (x.snowy && x.derive)
     notes.push(
       x.shared
-        ? `<b>How model snow is figured:</b> each model's water at the summit × a snow ratio from its temperature there, counted when its snow level is below the summit: the same numbers as the labeled lines on the Snow forecast chart. Single models aren't adjusted to NWS, so they can sit above or below the likely range.`
+        ? `<b>How model snow is figured:</b> each model's water at the summit × a snow ratio from its temperature there, counted when its snow level is below the summit: the same numbers as the labeled lines on the Snow forecast chart. Where NWS is lighter than the runs, they are adjusted down the same way as the likely range; “Unadjusted” is the model's own amount.`
         : `<b>How model snow is figured:</b> each model's liquid at this point × a snow ratio from its 700 mb temperature, counted only when the NWS snow level is below this point. Global models (9–25 km) smooth the Wasatch, so liquid amounts in the mountains often land in the upper half of the range.`,
     );
-  const table = `<div class="model-table-wrap"><table class="model-table ins-models"><thead><tr><th>Model</th><th>Liquid</th><th>Snow</th><th>${x.current ? "Ends" : "Starts"}</th></tr></thead><tbody>${x.models
+  const table = `<div class="model-table-wrap"><table class="model-table ins-models"><thead><tr><th>Model</th><th>Liquid</th><th>Snow</th>${x.modelSnow ? "<th>Unadjusted</th>" : ""}<th>${x.current ? "Ends" : "Starts"}</th></tr></thead><tbody>${x.models
     .map(
       (m) =>
-        `<tr><th>${escapeHTML(m.name)}</th><td data-label="Liquid">${fmtAmt(m.liquid, false)}</td><td data-label="Snow">${fmtAmt(m.snow, true)}</td><td data-label="${x.current ? "Ends" : "Starts"}">${x.current ? (m.end ? escapeHTML(insWhen(m.end, section)) : "–") : m.onset ? escapeHTML(insWhen(m.onset, section)) : "–"}</td></tr>`,
+        `<tr><th>${escapeHTML(m.name)}</th><td data-label="Liquid">${fmtAmt(m.liquid, false)}</td><td data-label="Snow">${fmtAmt(m.snow, true)}</td>${x.modelSnow ? `<td data-label="Unadjusted">${fmtAmt(m.raw, true)}</td>` : ""}<td data-label="${x.current ? "Ends" : "Starts"}">${x.current ? (m.end ? escapeHTML(insWhen(m.end, section)) : "–") : m.onset ? escapeHTML(insWhen(m.onset, section)) : "–"}</td></tr>`,
     )
     .join("")}${
     x.nws?.liquid
-      ? `<tr class="flag"><th>NWS</th><td data-label="Liquid">${fmtAmt(x.nws.liquid.inches, false)}</td><td data-label="Snow">${x.nws.snow ? fmtAmt(x.nws.snow.inches, true) : "–"}</td><td data-label="${x.current ? "Ends" : "Starts"}">official</td></tr>`
+      ? `<tr class="flag"><th>NWS</th><td data-label="Liquid">${fmtAmt(x.nws.liquid.inches, false)}</td><td data-label="Snow">${x.nws.snow ? fmtAmt(x.nws.snow.inches, true) : "–"}</td>${x.modelSnow ? "<td>–</td>" : ""}<td data-label="${x.current ? "Ends" : "Starts"}">official</td></tr>`
       : ""
   }</tbody></table></div>`;
   const body = `<div class="ins-stats"><div><span>NWS forecast</span><strong>${nwsPart}</strong><small>${unit.toLowerCase()} · official</small></div><div><span>${x.shared ? "Likely range" : "Model range"}</span><strong>${range}</strong><small>10th–90th percentile of ${x.shared ? "the ensemble runs, scaled to NWS" : `${x.members.length} ensemble runs`}</small></div><div><span>Middle outcome</span><strong>${fmtAmt(x.p50, x.snowy)}</strong><small>${x.shared ? "same as Snow forecast" : "ensemble median"}${x.snowy ? ` · ${fmtAmt(x.f ? x.f.liq : x.liqRange[1], false)} water` : ""}</small></div></div>${likely ? `<p class="ins-likely"><b>Most likely:</b> ${escapeHTML(likely)}</p>` : ""}<div class="ins-bars" aria-label="Share of ensemble runs by total">${bars}</div><details class="ins-more"><summary>Technical details</summary><ul class="ins-notes">${notes.map((n) => `<li>${n}</li>`).join("")}</ul>${table}</details>`;
@@ -1612,9 +1612,9 @@ async function loadInsights(pt, section) {
     // Single-model amounts from the shared outlook, so the storm table, the story and the Forecast range chart agree.
     if (o && SnowCore.modelWindow)
       for (const x of storms) {
-        const own = Object.fromEntries(SnowCore.modelWindow(o, ...stormWindow(x)).filter((m) => m.full && Number.isFinite(m.liq)).map((m) => [m.name, { snow: m.snow, liq: m.liq }]));
+        const own = Object.fromEntries(SnowCore.modelWindow(o, ...stormWindow(x)).filter((m) => m.full && Number.isFinite(m.liq)).map((m) => [m.name, { snow: m.snow, raw: m.raw, liq: m.liq }]));
         x.modelSnow = own;
-        for (const m of x.models) if (own[m.name]) Object.assign(m, { snow: own[m.name].snow, liquid: own[m.name].liq });
+        for (const m of x.models) if (own[m.name]) Object.assign(m, { snow: own[m.name].snow, raw: own[m.name].raw, liquid: own[m.name].liq });
       }
     updatePatternSignals(data, section);
     const trendOf = (x) => ({ before: prevTotal(data.prev, x.current ? Date.now() : x.start - 6 * H, x.end + 6 * H), now: mean(x.models.map((m) => m.liquid)) });
@@ -1626,7 +1626,7 @@ async function loadInsights(pt, section) {
         const track = stormTrack(insRegional?.reg, { lat: pt.p[0], lon: pt.p[1] }, ...(win || [x.start, x.end]));
         const nw = win || [x.start, x.end];
         const official = { nws: x.nws?.snow ? { snow: x.nws.snow.inches, full: x.nws.snow.full, through: x.nws.snow.through } : null, nbm: nbmWindow(insRegional?.nbm, nw[0], nw[1]) };
-        return { start: x.start, end: x.end, win, current: x.current, nwsLiq: x.nws?.liquid?.inches, official, merged: x.merged || null, gap: x.gap || null, trend: trendOf(x), track, modelSnow: x.modelSnow || null, ...stormStory(x, data, section) };
+        return { start: x.start, end: x.end, win, current: x.current, nwsLiq: x.nws?.liquid?.inches, official, merged: x.merged || null, gap: x.gap || null, trend: trendOf(x), track, modelSnow: x.modelSnow || null, versus: o && SnowCore.versusText ? SnowCore.versusText(o, win[0], win[1]) : "", ...stormStory(x, data, section) };
       }),
       data,
       section,

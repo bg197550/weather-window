@@ -39,6 +39,7 @@ Rules that keep every page telling the same story (`assets/snowcore.js`, checked
 - **One "likely"**: the 10th–90th percentile of the runs. **One confidence** per storm: the story's.
 - **Totals are whole days** (each ends at 6am), so "Next 5 days" is the sum of the first five day cards.
 - **One number per single model** (`SnowCore.modelWindow` / `modelDay`): the Forecast range lines, the storm table, the story and Model comparison (peak). Precip models shows raw model snowfall, labeled as raw, beside the site forecast.
+- **Models and the likely range share one scale**: the runs are scaled to NWS, so the global models' lines are too, only ever down (`SnowCore.modelCum`); HRRR and NBM are shown as they are. The storm table also lists the unadjusted amount, and a note says when NWS and the typical unadjusted run are far apart.
 - **Water, snow and ratio agree**: water is the NWS liquid while its grid lasts, then the ensemble median. High and low temperatures follow NWS while its grid lasts.
 - **Snow level** uses the model's temperature at the forecast elevation as well as at 700 mb, so cold air dammed at low levels is not called rain.
 - When NWS sits outside 9 in 10 runs, the page says so instead of hiding it in a lopsided range.

@@ -615,6 +615,7 @@ const ForecastStory = (() => {
         else if (sc && !big) why.push(`the runs here mostly agree on ${Math.round(sc.hi) > 1 ? range(sc.lo, sc.hi) : "under an inch"}`);
         notes.push({ label: "Confidence", text: `${cap(level)}${why.length ? ` — ${why.join(", and ")}` : ""}.` });
       }
+      if (s.kind?.versus) notes.push({ label: "NWS vs. models", text: s.kind.versus });
       const tr = s.kind?.trend;
       let trendDir = null;
       if (tr && fin(tr.before) && fin(tr.now) && Math.max(tr.before, tr.now) >= 0.05) {
@@ -924,7 +925,7 @@ const ForecastStory = (() => {
     const hrOff = hr && Math.abs(hr.liq - mean(ms.map((m) => m.liq))) >= 0.1;
     if (!spreadWide && !topsDiffer && !hrOff) return out;
     const p = [];
-    p.push(`Here, ${ms.map((m) => `${m.name} ${sn(m) < 1 ? "under 1″" : `about ${sn(m)}″`}`).join(", ")} (${water(dry.liq)}–${water(wet.liq)} of water).`);
+    p.push(`Here, ${ms.map((m) => `${m.name} ${sn(m) < 1 ? "under 1″" : `about ${sn(m)}″`}`).join(", ")} (${water(dry.liq)}–${water(wet.liq)} of water${ms.some((m) => fin(m.raw) && Math.abs(m.raw - m.snow) >= 1) ? `; amounts adjusted to NWS like the likely range, ${Math.round(Math.min(...ms.filter((m) => fin(m.raw)).map((m) => m.raw)))}–${Math.round(Math.max(...ms.filter((m) => fin(m.raw)).map((m) => m.raw)))}″ before that` : ""}).`);
     if (topsDiffer || tops.size > 1) {
       const groups = [...tops.entries()].sort((a, b) => b[1].length - a[1].length);
       if (groups.length >= 3) p.push(`They scatter the heaviest snow: ${groups.map(([where, names]) => `${names.join(" and ")} on ${where}`).join(", ")}, so where the band sets up is still unsettled.`);

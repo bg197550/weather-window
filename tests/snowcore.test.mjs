@@ -146,3 +146,25 @@ test("a forecast outside nearly every run says so", () => {
   assert.match(SnowCore.disagreement({ mid: 12, runsLo: 0, runsHi: 1 }), /snowier than 9 in 10 model runs here, which top out near 1\.0″/);
   assert.equal(SnowCore.disagreement({ mid: 12, runsLo: 6, runsHi: 18 }), "");
 });
+
+test("single models sit on the same scale as the likely range", () => {
+  // NWS has about half of what the runs and the GFS have.
+  const o = long("Stowe", "ne", (iso) => ({ snow: [{ validTime: `${iso(48)}/PT24H`, value: 127 }] }));
+  const built = Date.parse(o.built), to = built + o.nws.endIndex * 3600000;
+  const [m] = SnowCore.modelWindow(o, built, to), w = SnowCore.windowSnow(o, built, to);
+  assert.ok(o.nws.scale < 0.75 && m.raw > w.hi, "unadjusted, it would sit above the range");
+  assert.ok(Math.abs(m.snow - m.raw * o.nws.scale) < 0.1);
+  assert.ok(m.snow >= w.lo && m.snow <= w.hi, `${m.snow} in ${w.lo}-${w.hi}`);
+  const v = SnowCore.versus(o);
+  assert.ok(Math.abs(v.nws - 5) < 0.1 && v.runs > 7);
+  assert.match(SnowCore.versusText(o), /NWS has 5\.0″ and the typical model run has/);
+  assert.deepEqual(SnowCore.modelCum(o, { label: "NBM", cum: [0, 9] }), [0, 9]);
+});
+
+test("models are never scaled up", () => {
+  const o = long("Alta", "utah", (iso) => ({ snow: [{ validTime: `${iso(48)}/PT24H`, value: 700 }] }));
+  assert.ok(o.nws.scale > 1.4);
+  const built = Date.parse(o.built);
+  const [m] = SnowCore.modelWindow(o, built, built + 90 * 3600000);
+  assert.ok(Math.abs(m.snow - m.raw) < 0.05);
+});

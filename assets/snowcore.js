@@ -587,18 +587,55 @@ const SnowCore = (() => {
     };
     return [at(Math.max(fromMs, t0)), at(toMs)];
   }
-  /* Each single model's own snow and water between two times, by the same snow rules as the runs: the one source for
-     model amounts on every page. full: the model covers the whole window. */
+  /* A single model's running snow on the same footing as the ensemble runs: × the NWS scale while the NWS grid lasts,
+     then × the terrain correction. Without this the "likely" range is adjusted to NWS and the models beside it aren't, so
+     every model can sit outside the range. Only ever down: scaling up makes up for terrain the coarse ensemble smooths
+     out, which these finer models already see in part, and it would inflate a wet outlier. HRRR (3 km) and NBM (already calibrated) resolve terrain and stay as they are. */
+  const FINE = ["HRRR", "NBM"];
+  function modelCum(o, d) {
+    if (FINE.includes(d.label)) return d.cum;
+    const e = o.nws?.endIndex ?? 0,
+      scale = Math.min(1, o.nws?.scale ?? 1),
+      carry = Math.min(1, o.carry ?? 1);
+    let ie = 0;
+    for (let i = 0; i < o.h.length; i++) if (o.h[i] <= e) ie = i;
+    const ve = d.cum[ie];
+    return d.cum.map((v, i) => (v == null ? null : i <= ie ? v * scale : ve * scale + (v - ve) * carry));
+  }
+  /* NWS against the typical model run before any adjustment, between two times inside the NWS days: { nws, runs, factor }
+     when they differ by 2″ or more and by a third or more; otherwise null. Runs up to 2.5 times lighter than NWS are normal
+     in the mountains (coarse terrain), so that isn't reported. */
+  function versus(o, fromMs = Date.parse(o.built), toMs = Infinity) {
+    const s = o.nws?.scale;
+    if (!s || (s > 1 && s < 2.5)) return null;
+    const t0 = Date.parse(o.built),
+      end = Math.min(toMs, t0 + o.nws.endIndex * H);
+    if (end - fromMs < 6 * H) return null;
+    const w = windowSnow(o, fromMs, end),
+      runs = quant(w.values || [], 0.5);
+    if (runs == null) return null;
+    const raw = runs / s;
+    return Math.abs(raw - w.mid) >= 2 && Math.max(raw, w.mid) >= 1.33 * Math.min(raw, w.mid) ? { nws: w.mid, runs: raw, factor: s, endMs: end } : null;
+  }
+  function versusText(o, fromMs, toMs) {
+    const v = versus(o, fromMs, toMs);
+    if (!v) return "";
+    const when = new Date(v.endMs).toLocaleString("en-US", { weekday: "short", hour: "numeric", timeZone: o.tz });
+    return `Through ${when}, NWS has ${inches(v.nws)} and the typical model run has ${inches(v.runs)} before adjustment. The forecast follows NWS, and the likely range${v.factor < 1 ? " and model amounts are" : " is"} adjusted toward it (×${v.factor}).${v.factor <= 0.34 || v.factor >= 2.99 ? " That gap is unusually large, so treat this forecast as uncertain." : ""}`;
+  }
+  /* Each single model's snow and water between two times, by the same snow rules and the same adjustment as the runs: the
+     one source for model amounts on every page. raw: before the adjustment. full: the model covers the whole window. */
   function modelWindow(o, fromMs, toMs) {
     const [a, b] = indexes(o, fromMs, toMs);
     return modelsBetween(o, a, b);
   }
   function modelsBetween(o, a, b) {
     return (o.dets || []).map((d) => {
+      const adj = modelCum(o, d);
       let end = b;
       while (end > a && !fin(d.cum[end])) end--;
       const ok = end > a && fin(d.cum[a]);
-      return { name: d.label, snow: ok ? d.cum[end] - d.cum[a] : null, liq: ok && d.water ? d.water[end] - d.water[a] : null, full: ok && o.h[b] - o.h[end] <= 3 };
+      return { name: d.label, snow: ok ? adj[end] - adj[a] : null, raw: ok ? d.cum[end] - d.cum[a] : null, liq: ok && d.water ? d.water[end] - d.water[a] : null, full: ok && o.h[b] - o.h[end] <= 3 };
     });
   }
   /* The same for one local calendar day ("2026-12-28"), midnight to midnight. */
@@ -723,6 +760,6 @@ const SnowCore = (() => {
   const clear = () => cache.clear();
   /* Is a summary entry fresh enough to use as is? */
   const isFresh = fresh;
-  return { MOUNTAINS, DET, TZ, placeFor, carryRatio, fetchInputs, nwsGrid, build, outlook, forPlace, summary, clear, isFresh, STALE, thin, windowSnow, windowWater, modelWindow, modelDay, disagreement, inches, inchRange, mapDays, localCopy, freezingBetween, snowRatio, snowShare, hourSnow, freezingFt, heightToFt, seriesOf, quant, localHourKey, slugOf };
+  return { MOUNTAINS, DET, TZ, placeFor, carryRatio, fetchInputs, nwsGrid, build, outlook, forPlace, summary, clear, isFresh, STALE, thin, windowSnow, windowWater, modelWindow, modelDay, modelCum, versus, versusText, disagreement, inches, inchRange, mapDays, localCopy, freezingBetween, snowRatio, snowShare, hourSnow, freezingFt, heightToFt, seriesOf, quant, localHourKey, slugOf };
 })();
 if (typeof module === "object" && module.exports) module.exports = SnowCore;

@@ -836,7 +836,7 @@ async function loadModels(place, section) {
     }
     const hasSnow = rows.some((r) => r.values.some((v) => Number.isFinite(v.snow)));
     const snowNote = o
-      ? `Snow is each model on its own at the summit, the same numbers as the labeled lines on the <a href="snow/#mountain/${section}/${slug(place.name)}">Snow forecast</a> chart. The site's forecast blends NWS with ${o.members.length} model runs, so no single model will match it.`
+      ? `Snow is each model at the summit, adjusted down where NWS is lighter than the runs: the same numbers as the labeled lines on the <a href="snow/#mountain/${section}/${slug(place.name)}">Snow forecast</a> chart. The site's forecast blends NWS with ${o.members.length} model runs, so no single model will match it.`
       : hasSnow
         ? `Snow is each model's own raw estimate at this point, with no terrain or temperature adjustment, so it usually runs below the Snow forecast${isMountain(place) ? ", which is for the summit" : ""}.`
         : "";
