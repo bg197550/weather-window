@@ -664,8 +664,8 @@ async function loadDiscussion(place, section) {
   }
   if (!wrap.isConnected) return;
   async function showPoint(pt, k, card, addObservation = false) {
-    const host = card.querySelector(".forecast-periods-host");
-    const meta = card.querySelector(".forecast-point-meta");
+    const host = card.querySelector(addObservation ? ":scope > .forecast-extra-body > .forecast-periods-host" : ":scope > .forecast-periods-host");
+    const meta = card.querySelector(addObservation ? ":scope > .forecast-extra-body > .forecast-point-meta" : ":scope > .forecast-point-meta");
     const p = pt.p;
     if (addObservation) loadObs(p, card.querySelector(".obs-slot"));
     try {
