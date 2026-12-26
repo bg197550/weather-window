@@ -81,7 +81,7 @@ test("sync leaves Canada alone, survives a failure, and rewrites the headline", 
   assert.equal(d.resorts[0].total, 6);
   assert.equal(d.resorts[1].total, 3);
   assert.deepEqual(d.resorts[2], other);
-  assert.match(d.headline, /Utah, up to 6″ at Alta/);
+  assert.match(d.headline, /Utah, about 6″ at Alta/);
 });
 test("every US ski area on the map has a source", async () => {
   const { readFileSync } = await import("node:fs");

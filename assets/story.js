@@ -14,10 +14,11 @@ const ForecastStory = (() => {
   /* "up to 3″" only when the top of the range says more than "under an inch". */
   const upTo = (hi) => (Math.round(hi) > 1 ? `, up to ${inch(hi)}` : "");
   const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
-  /* ", likely 2–8″" from the middle half of the runs; nothing when that says no more than the single amount. */
+  /* ", likely 2–8″": the 10th–90th percentile of the runs, the same "likely" as every other page; nothing when that
+     says no more than the single amount. */
   const likelyText = (n) => {
-    const a = n.p25 ?? n.lo,
-      b = n.p75 ?? n.hi;
+    const a = n.lo,
+      b = n.hi;
     return Math.round(b) > 1 && Math.round(b) > Math.round(a) ? `, likely ${range(a, b)}` : "";
   };
   const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -138,10 +139,26 @@ const ForecastStory = (() => {
       .map((m) => (fin(m.cum[i]) && fin(m.cum[j]) ? m.cum[j] - m.cum[i] : null))
       .filter(fin)
       .sort((x, y) => x - y);
-    const q = (p) => (v.length ? v[Math.min(v.length - 1, Math.max(0, Math.round((v.length - 1) * p)))] : null);
+    // Interpolated percentiles, like every other page, so a range never reads 18″ here and 19″ there.
+    const q = (p) => {
+      if (!v.length) return null;
+      const x = (v.length - 1) * p,
+        k = Math.floor(x);
+      return v[k] + (v[Math.min(k + 1, v.length - 1)] - v[k]) * (x - k);
+    };
     const mid = Math.max(0, (o.mid[j] ?? 0) - (o.mid[i] ?? 0));
-    // lo/hi: the 10th–90th percentile spread; p25/p75: the middle half of runs, which is what "likely" means.
+    // lo/hi: the 10th–90th percentile spread; p25/p75: the middle half of runs.
     return { mid, lo: Math.min(mid, q(0.1) ?? mid), hi: Math.max(mid, q(0.9) ?? mid), p25: Math.min(mid, q(0.25) ?? mid), p75: Math.max(mid, q(0.75) ?? mid), vals: v };
+  }
+  /* Middle water between two hours; null for outlooks saved before they carried it. */
+  function waterBetween(o, a, b) {
+    if (!o.water) return null;
+    const at = (h) => {
+      let i = 0;
+      for (let j = 0; j < o.h.length; j++) if (o.h[j] <= h + 0.5) i = j;
+      return o.water[i] ?? 0;
+    };
+    return Math.max(0, at(b) - at(a));
   }
   /* Scenarios from every ensemble run: low (10th percentile), most likely (the middle number), high (90th),
      the snowiest few runs, and how many runs reach a meaningful threshold above the middle. */
@@ -389,8 +406,13 @@ const ForecastStory = (() => {
       rLow = ratioOf(tempAt(o, low.a + 3));
     const q0 = qualityWord(r0),
       q1 = qualityWord(rLow);
+    // Water from the outlook's own middle water (NWS while it lasts), so water, snow and the ratio always agree.
+    const snow = snowBetween(o, s.wa, s.wb);
+    const w = waterBetween(o, s.wa, s.wb);
+    if (w != null) s.liq = w;
+    const avg = w != null && w >= 0.05 && snow.mid >= 0.5 ? Math.round(snow.mid / w) : null;
     const quality = q0 && q1 && q0 !== q1 ? `${q0.split(" snow")[0]} → ${q1.toLowerCase()}` : q0;
-    return { ...s, snow: snowBetween(o, s.wa, s.wb), l0: first.med, lMin: low.med, lMinMs: Date.parse(o.built) + low.b * H, r0, rLow, quality, ratio: r0 != null ? (rLow != null && rLow !== r0 ? `${Math.min(r0, rLow)}–${Math.max(r0, rLow)}:1` : `${r0}:1`) : null };
+    return { ...s, avg, snow, l0: first.med, lMin: low.med, lMinMs: Date.parse(o.built) + low.b * H, r0, rLow, quality, ratio: avg != null ? `${avg}:1` : r0 != null ? (rLow != null && rLow !== r0 ? `${Math.min(r0, rLow)}–${Math.max(r0, rLow)}:1` : `${r0}:1`) : null };
   }
   /* The story. kinds: Insights' storm descriptions [{start, end, kind, from}] (optional);
      history: earlier runs for this mountain from the region summary, to note meaningful changes. */
@@ -501,7 +523,7 @@ const ForecastStory = (() => {
       }
       // Snow levels against the mountain.
       // A snow level far below the ground here isn't news: say it's all snow instead of quoting 2,700 ft.
-      if (fin(s.l0) && s.l0 < base - 1000) p.push(o.ski ? "Snow levels stay well below the base, so it's all snow." : "Snow levels stay well below this elevation, so it's all snow.");
+      if (fin(s.l0) && (s.l0 < base - 1000 || s.l0 <= 0)) p.push(o.ski ? "Snow levels stay well below the base, so it's all snow." : "Snow levels stay well below this elevation, so it's all snow.");
       else if (fin(s.l0)) {
         const fall = fin(s.lMin) && s.l0 - s.lMin >= 1000;
         let lvl = `Snow levels start around ${ft(s.l0)}`;
@@ -519,8 +541,8 @@ const ForecastStory = (() => {
             ? `${aboutWater(s.liq, true)} of rain${s.nwsLiq ? " in the NWS forecast" : ""}${s.snow.hi >= 0.1 ? `, with less than an inch of snow ${at}` : ""}.`
             : `${aboutWater(s.liq, true)} of water${s.nwsLiq ? " in the NWS forecast" : ""}, and less than an inch of snow ${at}.`
           : `${aboutWater(s.liq, true)} of water${trace ? " in the middle forecast" : ""}, which works out to ${s.snow.mid < 1 ? "under an inch" : `about ${inch(s.snow.mid)}`} ${at}${likelyText(s.snow)}.`;
-      if (s.r0 != null && s.r0 <= 10 && s.snow.mid >= 1) ws += ` It starts heavy and wet (around ${s.r0}:1), which holds totals down${s.rLow > s.r0 + 3 ? `; colder air later makes it lighter (about ${s.rLow}:1)` : ""}.`;
-      else if (s.r0 != null && s.r0 >= 14 && s.snow.mid >= 1) ws += ` Cold air means light, dry snow (about ${s.r0}:1).`;
+      if (s.r0 != null && s.r0 <= 10 && s.snow.mid >= 1) ws += ` It starts heavy and wet, which holds totals down${s.rLow > s.r0 + 3 ? "; colder air later makes it lighter" : ""}.`;
+      else if (s.r0 != null && s.r0 >= 14 && s.snow.mid >= 1 && (s.avg == null || s.avg >= 12)) ws += ` Cold air means light, dry snow (about ${s.avg ?? s.r0}:1).`;
       p.push(ws);
       const ch = changeNote(o, prev, c, s.fromMs, s.toMs, false);
       if (ch) p.push(ch);
@@ -534,7 +556,7 @@ const ForecastStory = (() => {
       const nv = s.fromMs - now < 8 * 24 * H ? nwsView(afdText, { fromMs: s.fromMs, toMs: s.toMs, local: c.local, ski: o.ski }) : null;
       const amtS = (v) => (v < 0.5 ? "0″" : v < 1 ? "under 1″" : inch(v));
       if (sc) {
-        const reach = sc.thr != null ? `. ${sc.hits} of ${sc.n} runs (${oddsText(sc.share)}) reach ${sc.thr}″ or more` : `. None of the ${sc.n} runs go much past ${inch(Math.max(1, sc.top))}`;
+        const reach = sc.thr != null ? `. ${sc.hits} of ${sc.n} runs (${oddsText(sc.share)}) reach ${sc.thr}″ or more` : sc.top < sc.mid ? `. The NWS forecast is snowier than nearly all ${sc.n} runs, which top out near ${inch(Math.max(1, sc.top))}` : `. Few of the ${sc.n} runs go past ${inch(Math.max(1, sc.top))}`;
         const half = Math.round(sc.p75) <= 1 ? "most runs bring under an inch" : Math.round(sc.p75) > Math.round(sc.p25) ? `half the runs fall between ${range(sc.p25, sc.p75)}` : `half the runs land near ${amtS(sc.mid)}`;
         notes.push({ label: "Scenarios", text: `Most likely ${amtS(sc.mid)} ${at}; ${half}. Low end ${amtS(sc.lo)}, high end ${amtS(sc.hi)} (1 in 10 runs beyond either)${reach}.` });
       }
@@ -583,7 +605,8 @@ const ForecastStory = (() => {
         notes.push({ label: "NWS odds", text: `${cap(bits.join("; "))}.` });
       }
       if (sc || nv) {
-        const level = (nv?.unsure && (wide || big)) || (wide && big) ? "low" : nv?.unsure || wide || big ? "fair" : "good";
+        const level = (nv?.unsure && (wide || big)) || (wide && big) ? "low" : nv?.unsure || wide || big ? "moderate" : "high";
+        s.level = level;
         const why = [];
         if (nv?.unsure) why.push("NWS forecasters call this storm uncertain");
         if (offBig || probBig) why.push(official ? "the official forecast is far snowier than the ensemble here" : "the National Blend is far snowier than the ensemble here");
@@ -600,7 +623,7 @@ const ForecastStory = (() => {
         notes.push({ label: "Trend", text: trendDir ? `${cap(trendDir)} than yesterday's model runs (about ${water(tr.before)} → ${water(tr.now)} of water).` : `Little change from yesterday's model runs (about ${water(tr.now)} of water).` });
       }
       const ratio = s.liq >= 0.05 && s.snow.mid >= 0.5 ? Math.min(20, Math.max(6, s.snow.mid / s.liq)) : 12;
-      notes.push(...trackNotes(s.kind?.track, { ratio, at, when: c.when }));
+      notes.push(...trackNotes(s.kind?.track, { ratio, at, when: c.when, own: s.kind?.modelSnow }));
       if (nv?.why) notes.push({ label: "What decides it", text: `“${nv.why}”` });
       if (nv?.scen?.length) notes.push({ label: "NWS forecasters", text: nv.scen.map((x) => `“${x}”`).join(" ") });
       if (offBig || probBig) {
@@ -630,7 +653,7 @@ const ForecastStory = (() => {
       s.meta = { sc, nv, big, wide, offBig, probBig, zp, nbm, nwsS, offTop, nwsBig, official };
 
       const title = `${s.i === 0 ? (s.ongoing ? "Current storm" : "Next storm") : `Storm ${s.i + 1}`} · ${c.dayName(s.fromMs)}${c.dayName(s.fromMs) === c.dayName(s.toMs) ? "" : ` → ${c.dayName(s.toMs)}`}`;
-      return { title, text: p.join(" "), notes };
+      return { title, text: p.join(" "), notes, level: s.level || null, fromMs: s.fromMs, toMs: s.toMs };
     });
 
     // Headline: the stakes, when the outcome is wide open or the storm is big.
@@ -651,6 +674,8 @@ const ForecastStory = (() => {
         headline = `${name(h)}: ${lead} far snowier than the models here. ${cap(bits.join(", and "))}${but}; the ensemble's middle number is ${likely(h)}.`;
       } else if (h?.meta?.big)
         headline = `${name(h)}: wide range. Most likely ${likely(h)} ${where}, but NWS forecasters see ${h.meta.nv.odds ? `${h.meta.nv.odds} odds of ` : "a chance of "}a snowier path with up to ${h.meta.nv.maxIn}″${h.meta.nv.zone ? ` in the ${h.meta.nv.zone}` : ""}.`;
+      else if (h?.meta?.wide && h.meta.sc.thr == null)
+        headline = `${name(h)}: most likely ${likely(h)} ${where}, with a wide range of ${range(h.meta.sc.lo, h.meta.sc.hi)}.`;
       else if (h?.meta?.wide)
         headline = `${name(h)}: most likely ${likely(h)} ${where}, but ${h.meta.sc.hits} of ${h.meta.sc.n} runs (${oddsText(h.meta.sc.share)}) bring ${h.meta.sc.thr}″ or more.`;
       else if (h) headline = `${name(h)}: a significant storm, about ${inch(h.snow.mid)} ${where}${h.snow.hi - h.snow.mid >= 3 ? `, up to ${inch(h.snow.hi)}` : ""}.`;
@@ -691,7 +716,7 @@ const ForecastStory = (() => {
     if (best && best.share >= 0.25) ext.push(`Looking further out, about ${Math.round(best.share * 10) * 10}% of the ${best.n} ensemble runs show another 2″ or more around ${c.dateName(c.at(best.d * 24 + 12))}; too far out to count on.`);
     else if (days.length) ext.push(`Further out, most ensemble runs stay mostly dry through ${c.dateName(c.at(15 * 24 - 12))}.`);
 
-    return { headline, summary: sum1.join(" "), short, extended: ext.join(" "), big: bigPicture(pattern, c), afdQuote };
+    return { headline, summary: sum1.join(" "), short, extended: ext.join(" "), big: bigPicture(pattern, c, S.filter((s) => s.snow.mid >= 2 || s.liq >= 0.2)), afdQuote };
   }
   /* ---- Recent snow: what the last storm actually left, measured at NRCS SNOTEL sites (data/snotel.json). ---- */
   const SNOTEL_NEAR = {
@@ -841,7 +866,9 @@ const ForecastStory = (() => {
       tot = w.reduce((x, y) => x + y, 0) || 1;
     return { lat: core.reduce((x, r, i) => x + r.lat * w[i], 0) / tot, lon: core.reduce((x, r, i) => x + r.lon * w[i], 0) / tot };
   }
-  function trackNotes(t, { ratio = 12, at = "here", when = null } = {}) {
+  /* own: each model's own snow and water here ({ GFS: {snow, liq} }) from the shared outlook, so its amount matches the
+     Forecast range chart and the storm table; without it, the model's water × ratio. */
+  function trackNotes(t, { ratio = 12, at = "here", when = null, own = null } = {}) {
     const out = [];
     if (!t?.regions?.length || !t.home) return out;
     const regs = t.regions.filter((r) => fin(r.liq)).sort((a, b) => b.liq - a.liq);
@@ -876,16 +903,18 @@ const ForecastStory = (() => {
       text = `Aimed right at us: the heaviest band covers ${homeR.name}${others.length ? ` along with ${names(others)}` : ""} (${amount}).`;
     } else if (share >= 0.6)
       text = `The heaviest band sets up ${near ? "just " : ""}${bandDir} of here, over ${names(band)} (${amount}); ${homeR.name} ${gets} about ${water(homeR.liq)}, a bit less.`;
+    else if (homeR.liq >= 0.5)
+      text = `The heaviest amounts fall ${bandDir} of here, over ${names(band)} (${amount}); ${homeR.name} still ${gets} about ${water(homeR.liq)}, a solid hit.`;
     else text = `The storm's core tracks ${bandDir} of here, over ${names(band)} (${amount}); ${homeR.name} ${gets} about ${water(homeR.liq)}, a glancing blow.`;
     // Worth a line when the storm is sizable or its core misses us.
     if (top.liq >= 0.4 || share < 0.6) out.push({ label: "Track", text });
     // Models: only when they disagree here, or put the heaviest snow in different places.
-    const ms = GLOBALS.map((n) => (t.models || []).find((m) => m.name === n)).filter((m) => m && fin(m.liq));
+    const ms = GLOBALS.map((n) => (t.models || []).find((m) => m.name === n)).filter((m) => m && fin(m.liq)).map((m) => (own?.[m.name] ? { ...m, ...own[m.name] } : m));
     if (ms.length < 2) return out;
     const byLiq = [...ms].sort((a, b) => b.liq - a.liq);
     const wet = byLiq[0],
       dry = byLiq.at(-1);
-    const sn = (liq) => Math.round(liq * ratio);
+    const sn = (m) => Math.round(fin(m.snow) ? m.snow : m.liq * ratio);
     const spreadWide = wet.liq - dry.liq >= 0.15 && wet.liq >= 2 * Math.max(dry.liq, 0.05);
     const tops = new Map();
     ms.filter((m) => m.top).forEach((m) => tops.set(m.top, [...(tops.get(m.top) || []), m.name]));
@@ -895,7 +924,7 @@ const ForecastStory = (() => {
     const hrOff = hr && Math.abs(hr.liq - mean(ms.map((m) => m.liq))) >= 0.1;
     if (!spreadWide && !topsDiffer && !hrOff) return out;
     const p = [];
-    p.push(`Here, ${ms.map((m) => `${m.name} ${sn(m.liq) < 1 ? "under 1″" : `about ${sn(m.liq)}″`}`).join(", ")} (${water(dry.liq)}–${water(wet.liq)} of water).`);
+    p.push(`Here, ${ms.map((m) => `${m.name} ${sn(m) < 1 ? "under 1″" : `about ${sn(m)}″`}`).join(", ")} (${water(dry.liq)}–${water(wet.liq)} of water).`);
     if (topsDiffer || tops.size > 1) {
       const groups = [...tops.entries()].sort((a, b) => b[1].length - a[1].length);
       if (groups.length >= 3) p.push(`They scatter the heaviest snow: ${groups.map(([where, names]) => `${names.join(" and ")} on ${where}`).join(", ")}, so where the band sets up is still unsettled.`);
@@ -919,7 +948,7 @@ const ForecastStory = (() => {
       const close = [...ms].sort((x, y) => Math.abs(x.liq - hr.liq) - Math.abs(y.liq - hr.liq))[0];
       const thru = hr.cover < 0.98 && when ? ` through ${when(hr.throughMs)}` : "";
       const cmp = hr.liq > wet.liq + 0.05 ? "wetter than any global model" : hr.liq < dry.liq - 0.05 ? "drier than any global model" : `closest to ${close.name}`;
-      p.push(`The high-resolution HRRR (it only runs 48 hours out) has ${sn(hr.liq) < 1 ? "under 1″" : `about ${sn(hr.liq)}″`}${thru}, ${cmp}.`);
+      p.push(`The high-resolution HRRR (it only runs 48 hours out) has ${sn(hr) < 1 ? "under 1″" : `about ${sn(hr)}″`}${thru}, ${cmp}.`);
     }
     out.push({ label: "Models", text: p.join(" ") });
     return out;
@@ -1003,7 +1032,8 @@ const ForecastStory = (() => {
     return best ? best.x.replace(/^[-*]\s*/, "") : "";
   }
   /* pattern: { regimes:[{fromMs,toMs,cls}], troughs, ridgeDays, mrd, afd, section }; c: the story clock. */
-  function bigPicture(pattern, c) {
+  /* storms: this place's own storms, so the pattern never calls a stretch "dry" while the forecast above has snow in it. */
+  function bigPicture(pattern, c, storms = []) {
     if (!pattern) return [];
     const out = [];
     const words = REGIME[pattern.section] || REGIME.utah;
@@ -1020,15 +1050,22 @@ const ForecastStory = (() => {
     rg = rg.slice(0, 4);
     if (rg.length) {
       const nm = (ms) => (c.dayName(ms).includes(",") ? c.dateName(ms) : c.local(ms).weekday.slice(0, 3));
+      let wetRidge = false;
       const parts = rg.map((r, i) => {
         const a = nm(r.fromMs),
           b = nm(r.toMs);
         const when = i === 0 ? `Through ${b}` : a === b ? a : `${a}–${b}`;
+        const stormy = r.cls === "ridge" && storms.filter((s) => s.fromMs < r.toMs + 12 * H && s.toMs > r.fromMs);
+        if (stormy && stormy.length) {
+          wetRidge = true;
+          const days = stormy.map((s) => (nm(s.fromMs) === nm(s.toMs) ? nm(s.fromMs) : `${nm(s.fromMs)}–${nm(s.toMs)}`));
+          return `${when}: high pressure aloft nearby, dry between storms; it doesn't block the ${days.join(" or ")} storm${days.length > 1 ? "s" : ""}`;
+        }
         return `${when}: ${words[r.cls]}`;
       });
       let tail = "";
       if ((pattern.troughs || 0) >= 3) tail = ` Progressive overall: about ${pattern.troughs} troughs come through in 10 days, roughly one every ${Math.max(2, Math.round(10 / pattern.troughs))} days.`;
-      else if ((pattern.ridgeDays || 0) >= 5) tail = ` A drier stretch overall: high pressure holds about ${pattern.ridgeDays} of the next 10 days.`;
+      else if ((pattern.ridgeDays || 0) >= 5 && !wetRidge) tail = ` A drier stretch overall: high pressure holds about ${pattern.ridgeDays} of the next 10 days.`;
       out.push({ label: "Next 10 days", text: `${parts.join(". ")}.${tail}` });
     }
     for (const l of outlookLines(pattern.mrd, pattern.section)) out.push({ label: `Climate Prediction Center, ${l.label}`, text: l.text });

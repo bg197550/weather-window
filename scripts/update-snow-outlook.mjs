@@ -83,7 +83,7 @@ async function buildOne(slug, name, section, tries) {
 function save(slug, o) {
   const t = SnowCore.thin(o);
   writeFileSync(`${out}/outlook/${slug}.json`, JSON.stringify(t));
-  const { members, dets, levels, mid, times, h, temp, ...meta } = t;
+  const { members, dets, levels, mid, water, times, h, temp, ...meta } = t;
   // Keep the last three days of runs (half-day snow only) so the forecast story can say how the forecast changed.
   const old = prev.places?.[slug];
   if (old?.segments && old.built !== meta.built) {

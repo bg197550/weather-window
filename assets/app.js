@@ -13,7 +13,7 @@ let tab = "long",
   view = { utah: "forecast", ne: "forecast" },
   afdCache = new Map(),
   modelCache = new Map(),
-  modelElevation = { utah: 0, ne: 0 },
+  modelElevation = { utah: 1, ne: 0 },
   longRegion = "utah",
   longData = null,
   modelMetric = { utah: "high", ne: "high" },
@@ -659,10 +659,12 @@ async function loadDiscussion(place, section) {
       const periods = data.forecast.periods || [];
       el.innerHTML =
         `<h3>${escapeHTML(pt.label)}</h3>${pointDetail(pt, gridFeet(data))}` +
+        (k === 0 ? '<div class="snow-line-slot"></div>' : "") +
         '<div class="sky-strip-slot"></div>' +
         '<div class="forecast-observation"><div class="obs-slot" role="status">Loading current observation…</div></div>' +
         detailedPeriods(periods, k, section) +
         issuedLine(data, p, section);
+      if (k === 0) loadSnowLine(place, section, el.querySelector(".snow-line-slot"));
       loadSkyStrip(p, el.querySelector(".sky-strip-slot"), section);
       loadObs(p, el.querySelector(".obs-slot"));
       el.querySelectorAll("[data-period-hourly]").forEach(
@@ -685,6 +687,18 @@ async function loadDiscussion(place, section) {
       }
     }
   });
+}
+
+/* One line on a ski area's Forecast page with the Snow section's numbers, so the two pages read as one forecast. */
+async function loadSnowLine(place, section, slot) {
+  if (!slot || typeof SnowCore === "undefined" || !isMountain(place)) return;
+  try {
+    const o = await SnowCore.forPlace(place, section);
+    if (!slot.isConnected || !o.ski) return;
+    const peak = pointElevFt(place.p[place.p.length - 1]);
+    const t = (d) => `<b>${SnowCore.inches(o.totals[d].mid)}</b> in the next ${d} days (likely ${SnowCore.inchRange(o.totals[d].lo, o.totals[d].hi)})`;
+    slot.innerHTML = `<div class="snow-line">❄ Snow at the summit: ${t(5)}, ${t(10)}. <a href="snow/#mountain/${section}/${slug(place.name)}">Snow forecast ›</a><small>For the ski area's summit, ${o.summit.toLocaleString()} ft${peak != null && Math.abs(peak - o.summit) >= 150 ? ` (the weather below is for the ${peak.toLocaleString()} ft point)` : ""}. The NWS text below gives amounts only for some periods and can be a few hours older.</small></div>`;
+  } catch {}
 }
 
 async function loadAFD(p) {
@@ -767,7 +781,7 @@ function modelFlags(row, section) {
       out.push(`${label} temperatures differ by ${Math.round(Math.max(...values)-Math.min(...values))}°F`);
   }
   const snow = row.values.map(v => v.snow).filter(Number.isFinite);
-  if (section === "utah" && snow.length >= 2 && Math.max(...snow)-Math.min(...snow) >= 3)
+  if (snow.length >= 2 && Math.max(...snow)-Math.min(...snow) >= 3)
     out.push(`snowfall estimates range ${Math.min(...snow).toFixed(1)}–${Math.max(...snow).toFixed(1)} in`);
   return out;
 }
@@ -805,13 +819,33 @@ async function loadModels(place, section) {
       .filter((x) => x.status === "fulfilled" && x.value.data.daily?.time)
       .map((x) => x.value);
     if (data.length < 2) throw Error("Insufficient model data");
-    const rows = modelRows(data, section),
-      flagged = rows
+    const rows = modelRows(data, section);
+    // Snow at a ski area's summit comes from the shared outlook, the same numbers as the labeled lines on the Forecast
+    // range chart. Elsewhere it is the model's own raw snowfall, shown for Utah only.
+    const summit = isMountain(place) && idx === place.p.length - 1;
+    let o = null;
+    if (summit && typeof SnowCore !== "undefined")
+      o = await Promise.race([SnowCore.forPlace(place, section).catch(() => null), new Promise((r) => setTimeout(() => r(null), 12000))]);
+    if (!el?.isConnected) return;
+    for (const r of rows) {
+      const own = o ? SnowCore.modelDay(o, r.date) : [];
+      for (const v of r.values) {
+        const m = own.find((q) => q.name === v.name);
+        v.snow = o ? (m?.full ? m.snow : null) : section === "utah" ? v.snow : null;
+      }
+    }
+    const hasSnow = rows.some((r) => r.values.some((v) => Number.isFinite(v.snow)));
+    const snowNote = o
+      ? `Snow is each model on its own at the summit, the same numbers as the labeled lines on the <a href="snow/#mountain/${section}/${slug(place.name)}">Snow forecast</a> chart. The site's forecast blends NWS with ${o.members.length} model runs, so no single model will match it.`
+      : hasSnow
+        ? `Snow is each model's own raw estimate at this point, with no terrain or temperature adjustment, so it usually runs below the Snow forecast${isMountain(place) ? ", which is for the summit" : ""}.`
+        : "";
+    const flagged = rows
         .map((r) => ({ row: r, notes: modelFlags(r, section) }))
         .filter((x) => x.notes.length)
         .slice(0, 4);
     if (!rows.length) throw Error("No daily guidance");
-    el.innerHTML = `<h3>Model comparison · ${escapeHTML(place.name)}</h3><p class="afd-intro">Daily model guidance at the selected coordinate. These are independent scenarios, not the official NWS forecast.</p>${place.p.length > 1 ? `<div class="model-switch" aria-label="Model point"><button data-model-point="0" class="${idx === 0 ? "active" : ""}">Mid mountain</button><button data-model-point="1" class="${idx === 1 ? "active" : ""}">Peak</button></div>` : ""}<div class="muted">${escapeHTML(p[2])} · next ${rows.length} days · ${data.map((x) => x.name).join(", ")}${data.length < 3 ? " (one model unavailable)" : ""}</div>${modelFreshness(entry, data)}<div class="guidance-intro"><b>Compare scenarios, not certainty</b><span>Choose a day to compare values. Highlighted differences are model spread, not forecast probabilities.</span></div><div id="model-visual"></div><h3 style="margin-top:24px">Differences to watch</h3><div class="model-highlights">${flagged.length ? flagged.map(({ row, notes }) => `<div class="model-highlight"><strong>${escapeHTML(dateLabel(row.date))}</strong> · ${escapeHTML(notes.join("; "))}</div>`).join("") : "<p>No large day-by-day differences cross the comparison thresholds right now.</p>"}</div><div class="model-table-wrap"><table class="model-table"><thead><tr><th>Day</th>${data.map((x) => `<th>${escapeHTML(x.name)}<small>High / low / precip.${section === "utah" ? " / snow" : ""}</small></th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr class="${modelFlags(r, section).length ? "flag" : ""}"><th>${escapeHTML(dateLabel(r.date))}</th>${r.values.map((v) => `<td data-label="${escapeHTML(v.name)}"><span class="model-values"><b>${guidanceValue(v.high,"°F")} <small>high</small></b><b>${guidanceValue(v.low,"°F")} <small>low</small></b><span>${guidanceValue(v.rain," in",2)} <small>precip</small></span>${section === "utah" && Number.isFinite(v.snow) ? `<span>${v.snow.toFixed(1)} in <small>snow</small></span>` : ""}</span></td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="source">Precipitation is liquid equivalent; snow is model-estimated depth. Terrain and model grid elevation can differ from the selected mountain elevation. Highlight thresholds: 8°F high- or low-temperature spread, 0.35 in daily precipitation spread, or 3 in snow spread. Compare timing and trend; avoid treating one model as certain. Data: <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo model API ↗</a>. Official baseline: <a href="https://forecast.weather.gov/MapClick.php?lat=${p[0]}&lon=${p[1]}" target="_blank" rel="noopener">NWS point forecast ↗</a>.</p>`;
+    el.innerHTML = `<h3>Model comparison · ${escapeHTML(place.name)}</h3><p class="afd-intro">Daily model guidance at the selected coordinate. These are independent scenarios, not the official NWS forecast.</p>${place.p.length > 1 ? `<div class="model-switch" aria-label="Model point"><button data-model-point="0" class="${idx === 0 ? "active" : ""}">Mid mountain</button><button data-model-point="1" class="${idx === 1 ? "active" : ""}">Peak</button></div>` : ""}<div class="muted">${escapeHTML(p[2])} · next ${rows.length} days · ${data.map((x) => x.name).join(", ")}${data.length < 3 ? " (one model unavailable)" : ""}</div>${modelFreshness(entry, data)}<div class="guidance-intro"><b>Compare scenarios, not certainty</b><span>Choose a day to compare values. Highlighted differences are model spread, not forecast probabilities.</span></div><div id="model-visual"></div><h3 style="margin-top:24px">Differences to watch</h3><div class="model-highlights">${flagged.length ? flagged.map(({ row, notes }) => `<div class="model-highlight"><strong>${escapeHTML(dateLabel(row.date))}</strong> · ${escapeHTML(notes.join("; "))}</div>`).join("") : "<p>No large day-by-day differences cross the comparison thresholds right now.</p>"}</div><div class="model-table-wrap"><table class="model-table"><thead><tr><th>Day</th>${data.map((x) => `<th>${escapeHTML(x.name)}<small>High / low / precip.${hasSnow ? " / snow" : ""}</small></th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr class="${modelFlags(r, section).length ? "flag" : ""}"><th>${escapeHTML(dateLabel(r.date))}</th>${r.values.map((v) => `<td data-label="${escapeHTML(v.name)}"><span class="model-values"><b>${guidanceValue(v.high,"°F")} <small>high</small></b><b>${guidanceValue(v.low,"°F")} <small>low</small></b><span>${guidanceValue(v.rain," in",2)} <small>precip</small></span>${Number.isFinite(v.snow) ? `<span>${v.snow.toFixed(1)} in <small>snow</small></span>` : ""}</span></td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="source">Precipitation is liquid equivalent. ${snowNote} Terrain and model grid elevation can differ from the selected mountain elevation. Highlight thresholds: 8°F high- or low-temperature spread, 0.35 in daily precipitation spread, or 3 in snow spread. Compare timing and trend; avoid treating one model as certain. Data: <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo model API ↗</a>. Official baseline: <a href="https://forecast.weather.gov/MapClick.php?lat=${p[0]}&lon=${p[1]}" target="_blank" rel="noopener">NWS point forecast ↗</a>.</p>`;
     el.querySelectorAll("[data-model-point]").forEach(
       (b) =>
         (b.onclick = () => {
@@ -977,6 +1011,7 @@ function makePlot(series, labels, unit, type, selected, annotate = false) {
 function renderModelChart(el, rows, section) {
   const target = el.querySelector("#model-visual");
   if (!target || !rows.length) return;
+  if (modelMetric[section] === "snow" && !rows.some((r) => r.values.some((v) => Number.isFinite(v.snow)))) modelMetric[section] = "high";
   const metric = modelMetric[section],
     day = Math.min(modelDay[section], rows.length - 1);
   modelDay[section] = day;
@@ -988,7 +1023,8 @@ function renderModelChart(el, rows, section) {
   const labels = rows.map((r) =>
     new Date(`${r.date}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", day: "numeric" }),
   );
-  target.innerHTML = `<div class="guidance-summary"><div><span>High temperature range</span><strong>${guidanceRange(rows[day].values.map(v=>v.high),"°F")}</strong></div><div><span>Precipitation range</span><strong>${guidanceRange(rows[day].values.map(v=>v.rain)," in",2)}</strong></div><div><span>Models reporting this metric</span><strong>${rows[day].values.filter(v=>Number.isFinite(v[metric])).length} / ${names.length}</strong></div></div><div class="model-visual-layout"><div class="chart-controls"><h3>Daily model paths</h3><div class="seg"><button data-chart-metric="high" class="${metric === "high" ? "active" : ""}">High temperature</button><button data-chart-metric="low" class="${metric === "low" ? "active" : ""}">Low temperature</button><button data-chart-metric="rain" class="${metric === "rain" ? "active" : ""}">Precipitation</button>${section === "utah" ? `<button data-chart-metric="snow" class="${metric === "snow" ? "active" : ""}">Snowfall</button>` : ""}</div></div><div class="model-chart-area"><p class="model-scroll-hint">Swipe chart sideways to see all forecast days. Tap a dot for values.</p>${makePlot(series, labels, metric === "rain" || metric === "snow" ? " in" : "°F", metric === "rain" || metric === "snow" ? "bar" : "line", day, true)}</div><div class="day-pills" aria-label="Select forecast day">${rows.map((r, i) => `<button data-chart-day="${i}" class="${i === day ? "active" : ""}">${escapeHTML(labels[i])}</button>`).join("")}</div><div class="chart-details"><strong>${escapeHTML(dateLabel(rows[day].date))}</strong><div>${rows[day].values.map((v) => `<span><b>${escapeHTML(v.name)}</b> ${guidanceValue(v.high,"°F")} high · ${guidanceValue(v.low,"°F")} low · ${guidanceValue(v.rain," in",2)} precipitation${section === "utah" && Number.isFinite(v.snow) ? ` · ${v.snow.toFixed(1)} in snow` : ""}</span>`).join("")}</div></div></div>`;
+  const hasSnow = rows.some((r) => r.values.some((v) => Number.isFinite(v.snow)));
+  target.innerHTML = `<div class="guidance-summary"><div><span>High temperature range</span><strong>${guidanceRange(rows[day].values.map(v=>v.high),"°F")}</strong></div><div><span>Precipitation range</span><strong>${guidanceRange(rows[day].values.map(v=>v.rain)," in",2)}</strong></div><div><span>Models reporting this metric</span><strong>${rows[day].values.filter(v=>Number.isFinite(v[metric])).length} / ${names.length}</strong></div></div><div class="model-visual-layout"><div class="chart-controls"><h3>Daily model paths</h3><div class="seg"><button data-chart-metric="high" class="${metric === "high" ? "active" : ""}">High temperature</button><button data-chart-metric="low" class="${metric === "low" ? "active" : ""}">Low temperature</button><button data-chart-metric="rain" class="${metric === "rain" ? "active" : ""}">Precipitation</button>${hasSnow ? `<button data-chart-metric="snow" class="${metric === "snow" ? "active" : ""}">Snowfall</button>` : ""}</div></div><div class="model-chart-area"><p class="model-scroll-hint">Swipe chart sideways to see all forecast days. Tap a dot for values.</p>${makePlot(series, labels, metric === "rain" || metric === "snow" ? " in" : "°F", metric === "rain" || metric === "snow" ? "bar" : "line", day, true)}</div><div class="day-pills" aria-label="Select forecast day">${rows.map((r, i) => `<button data-chart-day="${i}" class="${i === day ? "active" : ""}">${escapeHTML(labels[i])}</button>`).join("")}</div><div class="chart-details"><strong>${escapeHTML(dateLabel(rows[day].date))}</strong><div>${rows[day].values.map((v) => `<span><b>${escapeHTML(v.name)}</b> ${guidanceValue(v.high,"°F")} high · ${guidanceValue(v.low,"°F")} low · ${guidanceValue(v.rain," in",2)} precipitation${Number.isFinite(v.snow) ? ` · ${v.snow.toFixed(1)} in snow` : ""}</span>`).join("")}</div></div></div>`;
   target.querySelectorAll("[data-chart-metric]").forEach(
     (b) =>
       (b.onclick = () => {
@@ -1070,7 +1106,7 @@ function renderMountain(el, place, result) {
   const temps=rows.map(x=>x.periods[day].temp);
   el.innerHTML=`<h3>${escapeHTML(place.name)} · mountain profile</h3><p class="afd-intro">Compare mid mountain and peak on the same time axis. Choose a metric and forecast period below.</p>
     ${sameGrid?'<p class="note grid-comparison-note">Both points share one NWS grid. Identical guidance does not mean identical conditions at each elevation.</p>':""}
-    <div class="guidance-summary"><div><span>Selected-period temperature range</span><strong>${guidanceRange(temps,"°F")}</strong></div><div><span>At or below freezing</span><strong>${rows.filter(x=>Number.isFinite(x.periods[day].temp)&&x.periods[day].temp<=32).map(x=>x.name).join(" · ")||(temps.some(Number.isFinite)?"None among available points":"Unavailable")}</strong></div><div><span>Lowest snow level during snowfall · next 72 h</span><strong>${levels.length?Math.round(Math.min(...levels)).toLocaleString()+" ft":"Not available"}</strong></div></div>
+    <div class="guidance-summary"><div><span>Selected-period temperature range</span><strong>${guidanceRange(temps,"°F")}</strong></div><div><span>At or below freezing</span><strong>${rows.filter(x=>Number.isFinite(x.periods[day].temp)&&x.periods[day].temp<=32).map(x=>x.name).join(" · ")||(temps.some(Number.isFinite)?"None among available points":"Unavailable")}</strong></div><div><span>Lowest snow level during snowfall · next 72 h (NWS)</span><strong>${levels.length?Math.round(Math.min(...levels)).toLocaleString()+" ft":"Not available"}</strong></div></div>
     <div class="chart-controls"><div class="seg" aria-label="Mountain metric">${[["temp","Temperature"],["wind","Wind"],["snow","Snowfall"]].map(([id,label])=>`<button data-mountain-metric="${id}" class="${metric===id?"active":""}" aria-pressed="${metric===id}">${label}</button>`).join("")}</div></div>
     ${makePlot(series,labels,metric==="temp"?"°F":metric==="wind"?" mph":" in",metric==="snow"?"bar":"line",day,true)}
     <div class="day-pills" aria-label="Select forecast period">${labels.map((label,i)=>`<button data-mountain-day="${i}" class="${i===day?"active":""}" aria-pressed="${i===day}">${escapeHTML(label)}</button>`).join("")}</div>
@@ -1906,6 +1942,14 @@ async function aiPlaceContext(x, question, compact) {
             String(v.detailedForecast || "").slice(0, compact ? 90 : 180),
         )
         .join("\n");
+    if (isMountain(place) && typeof SnowCore !== "undefined") {
+      try {
+        const o = await SnowCore.forPlace(place, section);
+        const day = {};
+        for (const g of o.segments) day[g.date] = (day[g.date] || 0) + (g.mid || 0);
+        out += `\nThe site's own snow forecast for the summit (${o.summit} ft; NWS, then the ensemble median; use these for snow amounts): ${[5, 10, 15].map((d) => `next ${d} days ${o.totals[d].mid} in, likely ${o.totals[d].lo}-${o.totals[d].hi}`).join("; ")}. By day: ${Object.entries(day).slice(0, 10).map(([d, v]) => `${d} ${v.toFixed(1)} in`).join(", ")}.`;
+      } catch {}
+    }
     if (!compact) {
       try {
         const h = await hourly(p);
@@ -1956,7 +2000,7 @@ async function aiPlaceContext(x, question, compact) {
                           "°F, " +
                           v.rain.toFixed(2) +
                           " in liquid precip" +
-                          (Number.isFinite(v.snow) ? ", " + v.snow.toFixed(1) + " in modeled snow" : ""),
+                          (Number.isFinite(v.snow) ? ", " + v.snow.toFixed(1) + " in raw modeled snow (not the site forecast)" : ""),
                       )
                       .join("; "),
                 )
@@ -2252,7 +2296,7 @@ function precipRange() {
   return {
     startMs: start,
     endMs: start + precipHours * 3600000,
-    label: `Total · next ${hrsLabel(precipHours)}`,
+    label: `Total · next ${hrsLabel(precipHours)}, to ${new Date(start + precipHours * 3600000).toLocaleString("en-US", { weekday: "short", hour: "numeric", timeZone: PRECIP_REGIONS[precipRegion].tz })}`,
   };
 }
 const gridCache = new Map();
@@ -2565,9 +2609,11 @@ async function drawPrecipTable() {
     }),
   );
   if (run !== precipTableRun || !table.isConnected) return;
+  // For snowfall, the site's own summit forecast beside the raw models. It fills in when ready.
+  const anchor = product === "snow" && typeof SnowCore !== "undefined";
   const f = (v) => (v == null ? "–" : v < 0.05 ? "0" : v.toFixed(v < 10 ? 1 : 0) + "″");
   const anyShort = cols.some((c) => c.short && c.vals);
-  table.innerHTML = `<thead><tr><th scope="col">Location</th>${cols
+  table.innerHTML = `<thead><tr><th scope="col">Location</th>${anchor ? '<th scope="col" class="pm-site">Site forecast<br><small>summit</small></th>' : ""}${cols
     .map(
       (c) =>
         `<th scope="col" class="${c.m[0] === precipModel ? "sel" : ""}"><button type="button" data-pm-col="${c.m[0]}" title="Show ${escapeHTML(c.m[1])} on the map">${escapeHTML(c.m[1])}</button></th>`,
@@ -2576,7 +2622,7 @@ async function drawPrecipTable() {
     .map((pl, i) => {
       const row = cols.map((c) => (c.vals ? c.vals[i] : null)),
         max = Math.max(...row.filter((v) => v != null && v >= 0.05));
-      return `<tr><th scope="row">${escapeHTML(pl.name)}</th>${cols
+      return `<tr><th scope="row">${escapeHTML(pl.name)}</th>${anchor ? `<td class="pm-site" data-pm-site="${i}">–</td>` : ""}${cols
         .map((c, k) => {
           const v = row[k];
           return `<td class="${c.m[0] === precipModel ? "sel" : ""}${v != null && v === max ? " top" : ""}">${c.err ? '<span class="muted">n/a</span>' : f(v) + (c.short && c.vals ? "<sup>*</sup>" : "")}</td>`;
@@ -2586,7 +2632,18 @@ async function drawPrecipTable() {
     .join("")}</tbody>`;
   const note = document.querySelector("#pm-table-note");
   if (note)
-    note.innerHTML = `Bold marks the highest model at each location.${anyShort ? " <sup>*</sup>The model's forecast ends before this window, so its total covers less time." : ""}${cols.some((c) => c.err) ? " n/a: that model didn't load (Open-Meteo's free limit may be used up)." : ""} Utah resorts use their mid-mountain point.`;
+    note.innerHTML = `Bold marks the highest model at each location.${anyShort ? " <sup>*</sup>The model's forecast ends before this window, so its total covers less time." : ""}${cols.some((c) => c.err) ? " n/a: that model didn't load (Open-Meteo's free limit may be used up)." : ""} Utah resorts use their mid-mountain point.${anchor ? " Site forecast is the Snow section's number for the ski area's summit over the same window (NWS, then the ensemble median). The model columns are each model's raw snowfall with no terrain adjustment, so in the mountains they usually read lower; compare them with each other, and use the site forecast for amounts." : ""}`;
+  if (anchor)
+    places.forEach(async (pl, i) => {
+      if (!isMountain(pl)) return;
+      try {
+        const o = await SnowCore.forPlace(pl, region);
+        const cell = table.querySelector(`[data-pm-site="${i}"]`);
+        if (run !== precipTableRun || !cell) return;
+        const w = SnowCore.windowSnow(o, range.startMs, range.endMs);
+        cell.innerHTML = `<b>${SnowCore.inches(w.mid)}</b><br><small>${SnowCore.inchRange(w.lo, w.hi)}</small>`;
+      } catch {}
+    });
   table.querySelectorAll("[data-pm-col]").forEach(
     (b) =>
       (b.onclick = () => {

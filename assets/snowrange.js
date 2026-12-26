@@ -2,7 +2,9 @@
    (every ensemble run) and the snow level. All numbers come from SnowCore (assets/snowcore.js), the same
    calculation behind the Snow report table, the Powder map and Insights. Classic script; needs common.js. */
 const RNG_FT = (v) => (v == null ? "–" : `${(Math.round(v / 100) * 100).toLocaleString()} ft`);
-const RNG_IN = (v) => (v == null ? "–" : `${v < 10 ? (Math.round(v * 10) / 10).toFixed(1) : Math.round(v)}″`);
+const RNG_IN = (v) => SnowCore.inches(v);
+const RNG_SPAN = (t) => SnowCore.inchRange(t.lo, t.hi);
+const rngDay = (d) => new Date(d + "T12:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
 const rngLocal = (s, o) => new Date(s + ":00Z").toLocaleString("en-US", { ...o, timeZone: "UTC" });
 let rngDays = 10,
   rngLevelDays = 10,
@@ -57,7 +59,10 @@ function basisText(o) {
 
 /* ---------- day by day ---------- */
 function drawDays(el, o) {
-  const segs = o.segments.filter((s) => s.date >= o.times[0].slice(0, 10)).slice(0, 21);
+  const today = o.times[0].slice(0, 10);
+  const segs = o.segments.filter((s) => s.date >= today).slice(0, 21);
+  // Built before 6am: the rest of last night's snow counts toward the first day, so the days add up to the totals.
+  const early = o.segments.filter((s) => s.date < today).reduce((t, s) => t + (s.mid || 0), 0);
   const days = [];
   for (const s of segs) {
     let d = days.find((x) => x.date === s.date);
@@ -69,20 +74,19 @@ function drawDays(el, o) {
   const bar = (s, half) => {
     if (!s) return `<div class="ps-seg is-empty"></div>`;
     const h = Math.max(s.mid > 0.05 ? 6 : 2, Math.round(((s.mid || 0) / top) * 64));
-    const rng = s.hi > 0.05 ? `${s.lo < 1 ? Math.round(s.lo * 10) / 10 : Math.round(s.lo)}–${Math.round(s.hi)}″` : "0″";
-    return `<div class="ps-seg${s.src === "model" ? " is-model" : ""}" title="${half === "day" ? "Day" : "Night"}: ${RNG_IN(s.mid)} (likely ${rng})${s.temp != null ? `, ${half === "day" ? "high" : "low"} ${s.temp}°F` : ""}"><span class="ps-amt">${s.mid >= 0.1 ? RNG_IN(s.mid) : ""}</span><i style="height:${h}px"></i><small>${half === "day" ? "D" : "N"}</small></div>`;
+    return `<div class="ps-seg${s.src === "model" ? " is-model" : ""}" title="${half === "day" ? "Day" : "Night"}: ${RNG_IN(s.mid)} (likely ${RNG_SPAN(s)})${s.temp != null ? `, ${half === "day" ? "high" : "low"} ${s.temp}°F` : ""}"><span class="ps-amt">${s.mid >= 0.1 ? RNG_IN(s.mid) : ""}</span><i style="height:${h}px"></i><small>${half === "day" ? "D" : "N"}</small></div>`;
   };
   el.innerHTML = `<div class="ins-stats ps-totals">${[5, 10, 15]
     .map((d) => {
       const t = o.totals[d];
-      return `<div><span>Next ${d} days</span><strong>${RNG_IN(t.mid)}</strong><small>likely ${RNG_IN(t.lo)}–${RNG_IN(t.hi)}</small></div>`;
+      return `<div><span>Next ${d} days${t.through ? ` · through ${rngDay(t.through)}` : ""}</span><strong>${RNG_IN(t.mid)}</strong><small>likely ${RNG_SPAN(t)}</small></div>`;
     })
-    .join("")}</div><div class="ps-days" role="list" tabindex="0" aria-label="Snow by day, scrolls sideways">${shown
+    .join("")}</div>${SnowCore.disagreement(o.totals[5]) ? `<p class="ps-gap"><b>Models disagree:</b> ${escapeHTML(SnowCore.disagreement(o.totals[5]))}</p>` : ""}<div class="ps-days" role="list" tabindex="0" aria-label="Snow by day, scrolls sideways">${shown
     .map(
-      (d) =>
-        `<div class="ps-day" role="listitem"><b>${rngLocal(d.date + "T12:00", { weekday: "short" })}</b><small>${rngLocal(d.date + "T12:00", { month: "numeric", day: "numeric" })}</small><b style="margin-top:12px">${RNG_IN((d.day?.mid ?? 0) + (d.night?.mid ?? 0))}</b><div class="ps-bars">${bar(d.day, "day")}${bar(d.night, "night")}</div></div>`,
+      (d, k) =>
+        `<div class="ps-day" role="listitem"${k === 0 && early >= 0.05 ? ` title="Includes ${RNG_IN(early)} before 6am"` : ""}><b>${rngLocal(d.date + "T12:00", { weekday: "short" })}</b><small>${rngLocal(d.date + "T12:00", { month: "numeric", day: "numeric" })}</small><b style="margin-top:12px">${RNG_IN((k === 0 ? early : 0) + (d.day?.mid ?? 0) + (d.night?.mid ?? 0))}</b><div class="ps-bars">${bar(d.day, "day")}${bar(d.night, "night")}</div></div>`,
     )
-    .join("")}</div><p class="ins-legend rng-legend"><span class="ps-key"></span>NWS forecast <span class="ps-key is-model"></span>Models (after the NWS forecast ends) · D = 6am–6pm, N = 6pm–6am · numbers are the middle outcome; hover or tap a bar for its range</p>`;
+    .join("")}</div><p class="ins-legend rng-legend"><span class="ps-key"></span>NWS forecast <span class="ps-key is-model"></span>Models (after the NWS forecast ends) · D = 6am–6pm, N = 6pm–6am · numbers are the middle outcome; hover or tap a bar for its range. “Likely” is the 10th–90th percentile of the model runs.</p>`;
 }
 
 /* ---------- forecast range ---------- */
@@ -90,7 +94,7 @@ function drawRange() {
   const body = document.querySelector("#rng-range .rng-body");
   if (!body || !rngState) return;
   const o = rngState;
-  const hours = Math.min(rngDays * 24, o.h[o.h.length - 1]);
+  const hours = Math.min(o.totals[rngDays]?.end ?? rngDays * 24, o.h[o.h.length - 1]);
   const idx = rngIdx(o, hours);
   const { width, phone, L, T, h } = rngBox(body, true);
   const R = phone ? 94 : 132,
@@ -149,7 +153,7 @@ function drawRange() {
   const svg = `<svg class="rng-svg" width="${width}" height="${h}" viewBox="0 0 ${width} ${h}" role="img" aria-label="Running snow total at ${escapeHTML(o.name)} over the next ${rngDays} days: forecast ${RNG_IN(t.mid)}, likely ${RNG_IN(t.lo)} to ${RNG_IN(t.hi)}.">${nwsZone}${grid}${rngTicks(o, idx, x, T + ph, phone ? 44 : 52)}${runs}${band}${detLines}${mid}${lab}<line class="rng-rule" x1="0" x2="0" y1="${T}" y2="${T + ph}" stroke="#ffffff" visibility="hidden"/><rect class="rng-hit" x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/></svg>`;
   const fams = {};
   o.members.forEach((m) => (fams[m.fam] = (fams[m.fam] || 0) + 1));
-  body.innerHTML = `<div class="rng-chips"><span class="rng-chip"><b>${rngDays}-day total</b> ${RNG_IN(t.mid)} <small>likely ${RNG_IN(t.lo)}–${RNG_IN(t.hi)}</small></span><span class="rng-chip rng-chip-soft">${t.runs} ensemble runs</span></div><div class="rng-wrap">${svg}<div class="rng-tip" hidden></div></div><p class="ins-legend rng-legend"><span class="ins-key ins-key-line rng-key-med"></span>Forecast (NWS, then the ensemble median) <span class="ins-key ins-key-band"></span>Likely range (10th–90th percentile) <span class="ins-key rng-key-runs"></span>Each run (${Object.entries(fams)
+  body.innerHTML = `<div class="rng-chips"><span class="rng-chip"><b>${rngDays}-day total</b> ${RNG_IN(t.mid)} <small>likely ${RNG_SPAN(t)}</small></span><span class="rng-chip rng-chip-soft">${t.runs} ensemble runs</span></div><div class="rng-wrap">${svg}<div class="rng-tip" hidden></div></div><p class="ins-legend rng-legend"><span class="ins-key ins-key-line rng-key-med"></span>Forecast (NWS, then the ensemble median) <span class="ins-key ins-key-band"></span>Likely range (10th–90th percentile) <span class="ins-key rng-key-runs"></span>Each run (${Object.entries(fams)
     .map(([f, c]) => `${c} ${f}`)
     .join(", ")}) · Labeled lines: single models, each with its own dash pattern</p>`;
   rngHover(body, { L, pw, hours }, (hh) => {

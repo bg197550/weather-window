@@ -60,7 +60,7 @@ test("uses the storm list's windows and shares its numbers", () => {
   const win = [t0 - 6 * 3600000, t0 + 30 * 3600000];
   const st = Story.build(o, { section: "utah", now: t0 + 1800000, kinds: [{ start: t0, end: t0 + 24 * 3600000, win, kind: "a Pacific storm" }] });
   const f = Story.facts(o, ...win);
-  assert.match(st.short[0].text, new RegExp(`about ${Math.round(f.snow.mid)}″ at the summit, likely ${Math.round(f.snow.p25)}–${Math.round(f.snow.p75)}″`));
+  assert.match(st.short[0].text, new RegExp(`about ${Math.round(f.snow.mid)}″ at the summit, likely ${Math.round(f.snow.lo)}–${Math.round(f.snow.hi)}″`));
   assert.ok(f.quality && f.ratio);
 });
 test("a rain storm's summary gives the rain, not 'little or nothing'", () => {
@@ -452,4 +452,20 @@ test("Park City side town: blend-only disagreement, no Salt Lake Valley odds or 
   const heads = st.short[0].notes.find((n) => n.label === "Heads up").text;
   assert.match(heads, /^The National Blend of Models \(what NWS forecasts start from\) runs far snowier/);
   assert.doesNotMatch(heads, /lake-effect|Salt Lake Valley/);
+});
+
+test("the headline and pattern never contradict the storm", () => {
+  const o = outlook();
+  const t0 = Date.parse(o.built), H = 3600e3;
+  const st = Story.build(o, { section: "utah", now: t0 + 1800000, pattern: { section: "utah", regimes: [{ fromMs: t0, toMs: t0 + 9 * 24 * H, cls: "ridge" }], ridgeDays: 9 } });
+  assert.doesNotMatch(st.headline, /null/);
+  const p = st.big.find((x) => x.label === "Next 10 days").text;
+  assert.doesNotMatch(p, /overhead: dry|drier stretch/i);
+  assert.match(p, /doesn't block/);
+});
+test("each model's amount comes from the shared outlook when it is passed", () => {
+  const t = { home: { lat: 40.6, lon: -111.6 }, regions: [{ name: "the Cottonwoods", lat: 40.6, lon: -111.6, liq: 1.5 }, { name: "the Tetons", lat: 43.7, lon: -110.9, liq: 3 }], models: [{ name: "GFS", liq: 2, top: "a" }, { name: "GEM", liq: 0.5, top: "b" }] };
+  const out = Object.fromEntries(Story.trackNotes(t, { ratio: 20, own: { GFS: { snow: 24, liq: 1.9 }, GEM: { snow: 6, liq: 0.5 } } }).map((x) => [x.label, x.text]));
+  assert.match(out.Models, /GFS about 24″, GEM about 6″/);
+  assert.doesNotMatch(out.Track, /glancing/);
 });

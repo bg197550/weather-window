@@ -77,23 +77,7 @@ const r1 = (x) => Math.round(x * 10) / 10;
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 
 /* New days, total and range from an outlook file; null when it can't cover the map's dates. */
-export function fromOutlook(r, o, dates, now = Date.now()) {
-  if (!o?.segments?.length || !(now - Date.parse(o.built) < MAX_AGE)) return null;
-  const last = dates[dates.length - 1],
-    segs = o.segments.filter((s) => s.date <= last),
-    end = segs[segs.length - 1];
-  if (!end || end.date !== last || end.half !== "night" || end.b - end.a < 11) return null;
-  // Days already over when the outlook was built keep their number; the hours before 6am count toward the first day.
-  const first = o.times[0].slice(0, 10);
-  const days = dates.map((d) => (d < first ? r.days?.[dates.indexOf(d)] || 0 : 0));
-  const kept = sum(days),
-    k0 = Math.max(0, dates.findIndex((d) => d >= first));
-  for (const s of segs) days[Math.max(k0, dates.indexOf(s.date))] += s.mid;
-  const t0 = Date.parse(o.built),
-    w = SnowCore.windowSnow(o, t0, t0 + end.b * H);
-  const total = r1(sum(days));
-  return { ...r, days: days.map(r1), total, low: r1(Math.min(total, kept + w.lo)), high: r1(Math.max(total, kept + w.hi)), src: "range" };
-}
+export const fromOutlook = (r, o, dates, now = Date.now()) => SnowCore.mapDays(r, o, dates, now, MAX_AGE);
 
 /* NOAA's National Blend snowfall (Open-Meteo hourly, GMT) as inches per 6am-to-6am day; null if a day is missing. */
 export function blendDays(hourly, unit, dates, tz) {

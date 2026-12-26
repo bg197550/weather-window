@@ -2546,6 +2546,9 @@ p {
 .rng-x { border: 1px solid var(--ww-control-line); background: transparent; color: var(--ww-muted); border-radius: 7px; padding: 0 9px; font: inherit; }
 .ps-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .ps-totals { margin: 12px 0 10px; }
+.ps-gap { margin: 0 0 10px; padding: 8px 12px; border-left: 4px solid var(--ww-gold); background: var(--ww-tile); border-radius: 8px; font-size: 14px; }
+.snow-line { margin: 10px 0; padding: 10px 12px; background: var(--ww-tile); border: 1px solid var(--ww-hair); border-radius: 10px; font-size: 14px; }
+.snow-line small { color: var(--ww-muted); display: block; margin-top: 2px; }
 .ps-days { display: grid; grid-template-columns: repeat(10, minmax(52px, 1fr)); gap: 4px; overflow-x: auto; padding-bottom: 4px; }
 .ps-day { text-align: center; background: var(--ww-tile); border: 1px solid var(--ww-hair); border-radius: 10px; padding: 6px 2px 4px; }
 .ps-day > b { display: block; font-size: 13px; }

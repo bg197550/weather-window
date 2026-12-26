@@ -31,6 +31,18 @@ Snow section → **US outlook**. A national 7-day snow outlook, rebuilt every 6 
 - NOAA Weather Prediction Center maps (snow odds, precipitation and forecast charts; only those the job could load are listed) and the WPC forecasters' headlines.
 - A day-by-day table for every ski area.
 
+## One forecast, many views
+
+Rules that keep every page telling the same story (`assets/snowcore.js`, checked by `tests/snowcore.test.mjs` and `tests/story.test.mjs`):
+
+- **One snow forecast per mountain**, for the summit: Snow forecast, All mountains, Snow map, Insights, the Forecast page's snow line, the US map and Ask AI all read it. It is always written as the middle number with its likely range.
+- **One "likely"**: the 10th–90th percentile of the runs. **One confidence** per storm: the story's.
+- **Totals are whole days** (each ends at 6am), so "Next 5 days" is the sum of the first five day cards.
+- **One number per single model** (`SnowCore.modelWindow` / `modelDay`): the Forecast range lines, the storm table, the story and Model comparison (peak). Precip models shows raw model snowfall, labeled as raw, beside the site forecast.
+- **Water, snow and ratio agree**: water is the NWS liquid while its grid lasts, then the ensemble median. High and low temperatures follow NWS while its grid lasts.
+- **Snow level** uses the model's temperature at the forecast elevation as well as at 700 mb, so cold air dammed at low levels is not called rain.
+- When NWS sits outside 9 in 10 runs, the page says so instead of hiding it in a lopsided range.
+
 ## Offline
 
 `sw.js` keeps the last copy of each page and of the forecast data (NWS, Open-Meteo, the long-range and SNOTEL files), so the dashboard still opens without signal; a banner says you're offline and each card keeps its issue time. Map tiles, radar loops, webcams and videos are never cached.
@@ -71,7 +83,7 @@ The app bar (Weather / Surf / Snow and Ask AI) comes from the shared `suite.css`
 - A headline states the stakes when the outcome is wide open (the NWS discussion describes a much snowier scenario than the models at this point, or a meaningful share of ensemble runs reach a higher threshold) or the storm is big.
 - Each storm lists scenarios from every ensemble run (low / most likely / high, and how many runs reach 1, 3, 6 or 12″), a confidence rating, the trend since yesterday's model runs, and — from the NWS Area Forecast Discussion — the forecasters' scenario sentences, the sentence on what decides the outcome, and a heads-up when their amounts are well above the models here.
 - Storm track: water at a transect of mountain points (Idaho/Tetons through northern, central and southern Utah to western Colorado; Vermont to Cape Cod in New England) says where the storm's core goes. The models line (ECMWF, GFS, GEM, ICON, and the HRRR inside 48 hours) appears only when they disagree here or put the heaviest snow in different places, with the reason when there is a signal (trough depth at 500 mb, core position).
-- "Likely" is the middle half of the ensemble runs; the 10th–90th percentile is shown as the low and high ends.
+- "Likely" is the 10th–90th percentile of the ensemble runs, here and on every page; "half the runs" is the middle half.
 - Big picture: the 10-day pattern by day (ridge or trough overhead, northwest, southwest or fast west flow) from 500 mb heights at three points along our latitude, the Climate Prediction Center's 6–10 and 8–14 day reasoning for the region, and the NWS forecasters' pattern sentence.
 - Official forecast: each storm shows the NWS grid snowfall for the spot and the National Blend of Models (the starting point for NWS forecasts, fetched at the summit for ski areas). The NWS discussion's exceedance odds ("~60% chance of exceeding 12″ … Cottonwoods") and blend percentiles are read into an "NWS odds" line. When the official numbers run far above the ensemble, the headline, summary and a heads-up say so, with the causes forecasters name (lake effect, northwest flow, snow-growth zone) and why coarse global ensembles miss them.
 - A multi-day stretch the forecasters describe as one ("The Friday-Wednesday period …") is noted in the summary.

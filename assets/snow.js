@@ -276,16 +276,15 @@ function modelHourly(p, zone) {
   hourlySnowCache.set(key, { time: Date.now(), promise });
   return promise;
 }
-/* A forecast amount as a range, the way OpenSnow shows it (1-2", 3-5", 4-8"). */
-function snowRange(lo, hi) {
-  if (hi < 0.05) return [0, 0];
-  let a = Math.max(0, Math.round(lo - 0.2)),
-    b = Math.round(hi + 0.2);
-  if (b <= a) b = a + 1;
-  if (b - a === 1 && b >= 3) b++;
-  return [Math.max(0, a), b];
-}
-const rangeText = ([a, b]) => (b === 0 ? '0"' : `${a}-${b}"`);
+/* Amounts read the same here as on a mountain's own page: the middle number, with its likely range beside it. */
+const amount = (t) => (t ? SnowCore.inches(t.mid) : "–");
+const likely = (t) => (t ? SnowCore.inchRange(t.lo, t.hi) : "–");
+/* Whole-inch range for the narrow day cells. */
+const cellRange = (c) => {
+  const a = Math.round(c.lo),
+    b = Math.round(c.hi);
+  return b < 1 ? "" : a === b ? `${b}″` : `${a}–${b}″`;
+};
 /* One resort's snow by half-day from the shared outlook (assets/snowcore.js): the file rebuilt every 3 hours,
    or a live build if it is missing or stale. The Snow tab, the map and Insights read the same numbers. */
 async function resortOutlook(r, region) {
@@ -300,18 +299,19 @@ async function resortForecast(r, zone, segs, region) {
   const o = await resortOutlook(r, region);
   const cells = segs.map((g) => {
     const q = o.segments.find((x) => x.date === g.date && x.half === g.half);
-    return { ...g, src: q?.src || "", range: q ? snowRange(q.lo, q.hi) : null, mid: q?.mid ?? null, lo: q?.lo, hi: q?.hi, temp: q?.temp ?? null };
+    return { ...g, src: q?.src || "", mid: q?.mid ?? null, lo: q?.lo, hi: q?.hi, temp: q?.temp ?? null };
   });
   const mids = (a, b) => cells.slice(a * 2, b * 2).reduce((t, x) => t + (x.mid || 0), 0);
   const total = (a, b) => {
-    if (a === 0 && o.totals[b]) return snowRange(o.totals[b].lo, o.totals[b].hi);
-    // A later stretch (days 6–10): the cumulative ranges' difference would overstate it, so sum and pull in.
-    const c = cells.slice(a * 2, b * 2).filter((x) => x.range);
+    if (a === 0 && o.totals[b]) return o.totals[b];
+    if (o.spans?.[`${a}-${b}`]) return o.spans[`${a}-${b}`];
+    // Files saved before outlooks carried later stretches: sum the half days and pull the ends in.
+    const c = cells.slice(a * 2, b * 2).filter((x) => x.mid != null);
     if (!c.length) return null;
     const lo = c.reduce((t, x) => t + (x.lo || 0), 0),
       hi = c.reduce((t, x) => t + (x.hi || 0), 0),
       mid = mids(a, b);
-    return snowRange(mid - (mid - lo) * 0.6, mid + (hi - mid) * 0.6);
+    return { mid, lo: mid - (mid - lo) * 0.6, hi: mid + (hi - mid) * 0.6 };
   };
   const totalMid = (b) => o.totals[b]?.mid ?? mids(0, b);
   return { r, o, elevFt: o.elev, cells, total, mids, totalMid, next5: total(0, 5), later: total(5, 10), next5mid: totalMid(5) };
@@ -330,7 +330,7 @@ async function loadSnowForecast(region) {
     return;
   }
   if (!el.isConnected || region !== forecastRegion || tab !== "forecast") return;
-  const max = Math.max(4, ...results.flatMap((x) => x.cells.map((c) => c.range?.[1] || 0)));
+  const max = Math.max(4, ...results.flatMap((x) => x.cells.map((c) => c.mid || 0)));
   const best = Math.max(...results.map((x) => x.next5mid));
   const firstModel = results[0]?.cells.findIndex((c) => c.src === "model");
   const area = (r) => (region === "ne" ? { "Stratton Mountain": "Vermont", Killington: "Vermont", Stowe: "Vermont", Gunstock: "New Hampshire", Bromley: "Vermont", "Jay Peak": "Vermont", Loon: "New Hampshire", "Sunday River": "Maine", Sugarloaf: "Maine", Wachusett: "Massachusetts", "Ski Sundown": "Connecticut", "Mohawk Mountain": "Connecticut" }[r.name] || "New England" : r.name === "Snowbasin" ? "Ogden Valley" : /Deer Valley|Canyons|Park City/.test(r.name) ? "Park City" : "Cottonwood Canyons");
@@ -339,21 +339,22 @@ async function loadSnowForecast(region) {
       const top = x.next5mid === best && best >= 1;
       const bars = x.cells
         .map((c, k) => {
-          const hgt = c.range ? Math.max(c.range[1] ? 3 : 0, Math.round(((c.range[0] + c.range[1]) / 2 / max) * 56)) : 0;
-          const big = c.range && c.range[1] >= 6;
-          return `<div class="sf-seg ${c.half} ${c.src === "model" ? "is-model" : ""} ${big ? "is-big" : ""}" title="${escapeHTML(`${c.date} ${c.half}: ${c.range ? rangeText(c.range) : "–"}${c.src === "model" ? " (models)" : ""}`)}"><span class="sf-amt">${c.range ? rangeText(c.range) : "–"}</span><i style="height:${hgt}px"></i><span class="sf-temp">${c.temp != null ? c.temp + "°F" : ""}</span>${
+          const known = c.mid != null,
+            hgt = known ? Math.max(c.mid >= 0.05 ? 3 : 0, Math.round((c.mid / max) * 56)) : 0;
+          const big = known && c.mid >= 6;
+          return `<div class="sf-seg ${c.half} ${c.src === "model" ? "is-model" : ""} ${big ? "is-big" : ""}" title="${escapeHTML(`${c.date} ${c.half}: ${known ? `${amount(c)} (likely ${likely(c)})` : "–"}${c.src === "model" ? " (models)" : ""}`)}"><span class="sf-amt">${known ? amount(c) : "–"}</span><i style="height:${hgt}px"></i><span class="sf-rng">${known ? cellRange(c) : ""}</span><span class="sf-temp">${c.temp != null ? c.temp + "°F" : ""}</span>${
             c.half === "day" ? `<span class="sf-day">${k === 0 ? "Today" : new Date(c.from).toLocaleDateString("en-US", { weekday: "short", day: "numeric", timeZone: zone })}</span>` : ""
           }</div>`;
         })
         .join("");
-      return `<article class="sf-card ${top ? "is-top" : ""} ${slug(x.r.name) === focusResort ? "is-focus" : ""}" id="sf-${slug(x.r.name)}"><div class="sf-head"><div><a class="sf-name" href="#mountain/${region}/${slug(x.r.name)}">${escapeHTML(x.r.name)} ›</a><div class="sf-meta">Summit ${x.elevFt ? x.elevFt.toLocaleString() + " ft · " : ""}${escapeHTML(area(x.r))} · <a href="${siteBase()}#${region}/${slug(x.r.name)}/forecast">forecast</a>${CAMS[x.r.name] ? ` · <a href="${siteBase()}webcams/#${CAMS[x.r.name]}">cams</a>` : ""}</div></div><div class="sf-totals"><div><small>Next 5 days</small><b>${x.next5 ? rangeText(x.next5) : "–"}</b></div><div><small>Next 10 days</small><b>${x.total(0, 10) ? rangeText(x.total(0, 10)) : "–"}</b></div></div></div><div class="sf-strip-wrap"><div class="sf-strip">${bars}</div><button type="button" class="sf-next" aria-label="Scroll ${escapeHTML(x.r.name)} forecast">›</button></div></article>`;
+      return `<article class="sf-card ${top ? "is-top" : ""} ${slug(x.r.name) === focusResort ? "is-focus" : ""}" id="sf-${slug(x.r.name)}"><div class="sf-head"><div><a class="sf-name" href="#mountain/${region}/${slug(x.r.name)}">${escapeHTML(x.r.name)} ›</a><div class="sf-meta">Summit ${x.elevFt ? x.elevFt.toLocaleString() + " ft · " : ""}${escapeHTML(area(x.r))} · <a href="${siteBase()}#${region}/${slug(x.r.name)}/forecast">forecast</a>${CAMS[x.r.name] ? ` · <a href="${siteBase()}webcams/#${CAMS[x.r.name]}">cams</a>` : ""}</div></div><div class="sf-totals"><div><small>Next 5 days</small><b>${amount(x.next5)}</b><small>likely ${likely(x.next5)}</small></div><div><small>Next 10 days</small><b>${amount(x.total(0, 10))}</b><small>likely ${likely(x.total(0, 10))}</small></div></div></div><div class="sf-strip-wrap"><div class="sf-strip">${bars}</div><button type="button" class="sf-next" aria-label="Scroll ${escapeHTML(x.r.name)} forecast">›</button></div></article>`;
     })
     .join("") +
-    `<p class="source">New snow at each summit in each 12-hour period (6am–6pm and 6pm–6am), shown as a likely range, with the summit high or low temperature below. ${
+    `<p class="source">New snow at each summit in each 12-hour period (6am–6pm and 6pm–6am): the middle outcome above the bar, the likely range below it, then the summit high or low temperature. ${
       firstModel > 0
         ? `NWS forecast through ${new Date(results[0].cells[firstModel].from).toLocaleDateString("en-US", { weekday: "long", timeZone: zone })}; after that (lighter, striped bars) the median of the GEFS and ECMWF ensembles.`
         : "Striped bars come from the GEFS and ECMWF ensembles beyond the NWS forecast."
-    } Ranges are the 10th–90th percentile of the ensemble runs, scaled to match NWS over its days. Each mountain's name opens its Snow forecast, which uses these same numbers. Highlighted: most snow in the next 5 days. Orange bars: 6″ or more possible.</p>`;
+    } Ranges are the 10th–90th percentile of the ensemble runs, scaled to match NWS over its days. Each mountain's name opens its Snow forecast, which uses these same numbers. Highlighted: most snow in the next 5 days. Orange bars: 6″ or more expected.</p>`;
   if (focusResort) document.querySelector(`#sf-${focusResort}`)?.scrollIntoView({ block: "center" });
   el.querySelectorAll(".sf-next").forEach((b) => {
     const strip = b.previousElementSibling;
@@ -433,12 +434,12 @@ async function loadPowderMap(region) {
       return { d, v, model: x.cells[k * 2]?.src === "model" };
     });
     const mx = Math.max(2, ...days.map((q) => q.v));
-    const pop = `<div class="powder-pop"><b>${escapeHTML(x.r.name)}</b><div class="pp-total">~${Math.round(x.mid)}″ <small>next 15 days${x.range ? ` · ${rangeText(x.range)}` : ""}</small></div><div class="pp-bars">${days
+    const pop = `<div class="powder-pop"><b>${escapeHTML(x.r.name)}</b><div class="pp-total">~${Math.round(x.mid)}″ <small>next 15 days${x.range ? ` · likely ${likely(x.range)}` : ""}</small></div><div class="pp-bars">${days
       .map(
         (q, k) =>
           `<i class="${q.model ? "m" : ""}" style="height:${Math.max(q.v >= 0.5 ? 3 : 1, Math.round((q.v / mx) * 44))}px" title="${new Date(q.d.from + 3 * 3600000).toLocaleDateString("en-US", { weekday: "short", month: "numeric", day: "numeric", timeZone: zone })}: ${q.v < 0.5 ? "0" : Math.round(q.v)}″"></i>`,
       )
-      .join("")}</div><div class="pp-parts"><span>Days 1–5 <b>${x.parts[0] ? rangeText(x.parts[0]) : "–"}</b></span><span>6–10 <b>${x.parts[1] ? rangeText(x.parts[1]) : "–"}</b></span><span>11–15 <b>${x.parts[2] ? rangeText(x.parts[2]) : "–"}</b></span></div><a href="#mountain/${region}/${slug(x.r.name)}">Snow forecast ›</a><a href="${siteBase()}#${region}/${slug(x.r.name)}/forecast">Full weather forecast ›</a></div>`;
+      .join("")}</div><div class="pp-parts"><span>Days 1–5 <b>${amount(x.parts[0])}</b></span><span>6–10 <b>${amount(x.parts[1])}</b></span><span>11–15 <b>${amount(x.parts[2])}</b></span></div><a href="#mountain/${region}/${slug(x.r.name)}">Snow forecast ›</a><a href="${siteBase()}#${region}/${slug(x.r.name)}/forecast">Full weather forecast ›</a></div>`;
     markers.push({ x, m: L.marker([lat, lon], { icon, riseOnHover: true }).addTo(powderMap).bindPopup(pop, { maxWidth: 280 }) });
   }
   // Resorts a mile apart (Alta and Snowbird) would stack: nudge labels apart at the current zoom.
@@ -471,7 +472,7 @@ async function loadPowderMap(region) {
   const best = [...rows].sort((a, b) => b.mid - a.mid);
   if (listEl)
     listEl.innerHTML = `<ol>${best
-      .map((x) => `<li><a href="#mountain/${region}/${slug(x.r.name)}"><span>${escapeHTML(x.r.name)}</span><b>${Math.round(x.mid)}″</b><small>${x.range ? rangeText(x.range) : ""}</small></a></li>`)
+      .map((x) => `<li><a href="#mountain/${region}/${slug(x.r.name)}"><span>${escapeHTML(x.r.name)}</span><b>${Math.round(x.mid)}″</b><small>${x.range ? `likely ${likely(x.range)}` : ""}</small></a></li>`)
       .join("")}</ol>`;
 }
 
@@ -659,7 +660,7 @@ window.suiteContext = function () {
     app: "Snow Report",
     view: TABS[tab],
     text: parts.join("\n\n"),
-    note: "Resort snow totals are NWS gridded forecasts; the model tab is independent global model guidance (GFS, ECMWF, AIFS, GEM); SNOTEL values are measured. Times are Mountain.",
+    note: "Snow amounts are for each summit: the NWS forecast for as long as its grid runs, then the GEFS and ECMWF ensemble median. 'Likely' is the 10th-90th percentile of the model runs. Labeled model lines are single models, not the forecast; SNOTEL values are measured. Times are Mountain.",
   };
 };
 readHash();

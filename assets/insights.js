@@ -18,7 +18,9 @@ let insRegional = null;
 let insKind = "utah",
   insHigh = true,
   insEvents = [],
-  insTrend = null;
+  insTrend = null,
+  insStoryLevels = [];
+const CONF_WORD = { high: "High", moderate: "Moderate", low: "Low" };
 const H = 3600000;
 
 function insFetch(p) {
@@ -693,7 +695,7 @@ function likelyText(x) {
   const first = top[0],
     second = top[1];
   if (first.pct < 35)
-    return `no clear favorite. Ensemble runs spread from ${fmtAmt(x.p10, x.snowy)} to ${fmtAmt(x.p90, x.snowy)} with a median of ${fmtAmt(x.p50, x.snowy)}, so track or timing is still uncertain`;
+    return `no clear favorite. Ensemble runs spread from ${fmtAmt(x.p10, x.snowy)} to ${fmtAmt(x.p90, x.snowy)} around a middle of ${fmtAmt(x.p50, x.snowy)}, so track or timing is still uncertain`;
   if (second && second.pct >= 0.6 * first.pct && second.pct >= 20 && Math.abs(x.dist.indexOf(first) - x.dist.indexOf(second)) > 1)
     return `two camps: ${first.label} (${Math.round(first.pct)}%) or ${second.label} (${Math.round(second.pct)}% of ensemble runs)`;
   if (second && second.pct >= 0.6 * first.pct && second.pct >= 20)
@@ -798,7 +800,9 @@ function stormCard(x, section, idx, inner = false) {
   }
   if (x.snowy && x.derive)
     notes.push(
-      `<b>How model snow is figured:</b> each model's liquid at this point × a snow ratio from its 700 mb temperature, counted only when the NWS snow level is below this point. Global models (9–25 km) smooth the Wasatch, so liquid amounts in the mountains often land in the upper half of the range.`,
+      x.shared
+        ? `<b>How model snow is figured:</b> each model's water at the summit × a snow ratio from its temperature there, counted when its snow level is below the summit: the same numbers as the labeled lines on the Snow forecast chart. Single models aren't adjusted to NWS, so they can sit above or below the likely range.`
+        : `<b>How model snow is figured:</b> each model's liquid at this point × a snow ratio from its 700 mb temperature, counted only when the NWS snow level is below this point. Global models (9–25 km) smooth the Wasatch, so liquid amounts in the mountains often land in the upper half of the range.`,
     );
   const table = `<div class="model-table-wrap"><table class="model-table ins-models"><thead><tr><th>Model</th><th>Liquid</th><th>Snow</th><th>${x.current ? "Ends" : "Starts"}</th></tr></thead><tbody>${x.models
     .map(
@@ -1123,9 +1127,9 @@ function confidenceLine(x, data) {
   const ratio = sorted.length > 1 ? v(sorted[0]) / Math.max(v(sorted[sorted.length - 1]), x.snowy ? 0.5 : 0.02) : 1;
   let s =
     ratio < 1.6
-      ? "<b>Confidence: good.</b> The major models agree on amounts"
+      ? "<b>Confidence: high.</b> The major models agree on amounts"
       : ratio < 3
-        ? `<b>Confidence: fair.</b> ${sorted[0].name} is wettest, ${sorted[sorted.length - 1].name} driest`
+        ? `<b>Confidence: moderate.</b> ${sorted[0].name} is wettest, ${sorted[sorted.length - 1].name} driest`
         : `<b>Confidence: low.</b> ${sorted[0].name} (${fmtAmt(v(sorted[0]), x.snowy)}) and ${sorted[sorted.length - 1].name} (${fmtAmt(v(sorted[sorted.length - 1]), x.snowy)}) are far apart`;
   if (x.onsetSpread >= 6 && !x.current) s += `, and they differ by ~${Math.round(x.onsetSpread)} h on timing`;
   const a = x.current ? Date.now() : x.start - 6 * H,
@@ -1340,8 +1344,8 @@ function bandChart(band, storms, section) {
     )
     .join("");
   const last = idx[idx.length - 1];
-  const label = `Running snow total over the next 10 days: model average ${fmtAmt(band.p50[last], true)}${hasBand ? `, likely range ${fmtAmt(band.p10[last], true)} to ${fmtAmt(band.p90[last], true)}` : ""}.`;
-  return `<svg class="ins-plume" viewBox="0 0 ${w} ${h}" role="img" aria-label="${escapeHTML(label)}">${grid}${shades}${area}${hasBand ? line(band.p10, 'stroke-width="1.5" stroke-dasharray="4 4"') + line(band.p90, 'stroke-width="1.5" stroke-dasharray="4 4"') : ""}${line(band.p50, 'stroke-width="3"')}${labels}</svg><p class="ins-legend"><span class="ins-key ins-key-line"></span>Model average ${hasBand ? `<span class="ins-key ins-key-band"></span>Likely range (spread of ${band.n} ensemble runs) ` : ""}<span class="ins-key ins-key-storm"></span>Storm windows</p>`;
+  const label = `Running snow total over the next 10 days: ${band.shared ? "forecast" : "model average"} ${fmtAmt(band.p50[last], true)}${hasBand ? `, likely range ${fmtAmt(band.p10[last], true)} to ${fmtAmt(band.p90[last], true)}` : ""}.`;
+  return `<svg class="ins-plume" viewBox="0 0 ${w} ${h}" role="img" aria-label="${escapeHTML(label)}">${grid}${shades}${area}${hasBand ? line(band.p10, 'stroke-width="1.5" stroke-dasharray="4 4"') + line(band.p90, 'stroke-width="1.5" stroke-dasharray="4 4"') : ""}${line(band.p50, 'stroke-width="3"')}${labels}</svg><p class="ins-legend"><span class="ins-key ins-key-line"></span>${band.shared ? "Forecast (NWS, then the ensemble median)" : "Model average"} ${hasBand ? `<span class="ins-key ins-key-band"></span>Likely range (spread of ${band.n} ensemble runs) ` : ""}<span class="ins-key ins-key-storm"></span>Storm windows</p>`;
 }
 
 const stormWindow = (x) => [x.current ? Date.now() : x.start - 6 * H, x.end + 6 * H];
@@ -1368,11 +1372,13 @@ function bandFromOutlook(o) {
   };
   return { steps, p10: steps.map((_, d) => Math.min(p(d, 0.1) ?? 0, o.mid[at(d)] ?? 0)), p50: steps.map((_, d) => (d === 0 ? 0 : o.mid[at(d)])), p90: steps.map((_, d) => Math.max(p(d, 0.9) ?? 0, o.mid[at(d)] ?? 0)), n: o.members.length, shared: true };
 }
-function cycleCard(storms, data, section, elevFt, placeName, o) {
+function cycleCard(storms, data, section, elevFt, placeName, o, place2Mid = false) {
   const list = storms
     .map((x, i) => {
       const sl = (v) => (Math.round(v / 100) * 100).toLocaleString(); // same rounding as the story
-      const lvl = x.f && Number.isFinite(x.f.l0)
+      const lvl = o && x.f && Number.isFinite(x.f.l0) && x.f.l0 <= Math.max(0, (o.base ?? o.elev) - 1000)
+        ? `Snow level ${o.ski ? "below the base" : "near the ground"}`
+        : x.f && Number.isFinite(x.f.l0)
         ? `Snow level ${sl(x.f.l0)}${Number.isFinite(x.f.lMin) && Math.abs(x.f.l0 - x.f.lMin) >= 300 ? ` → ${sl(x.f.lMin)}` : ""} ft`
         : x.nws?.level
         ? `Snow level ${(Math.round(x.nws.level.max / 100) * 100).toLocaleString()}${Math.round(x.nws.level.max / 100) !== Math.round(x.nws.level.min / 100) ? ` → ${(Math.round(x.nws.level.min / 100) * 100).toLocaleString()}` : ""} ft (NWS)`
@@ -1394,6 +1400,7 @@ function cycleCard(storms, data, section, elevFt, placeName, o) {
   const band = o ? bandFromOutlook(o) : cycleBand(data, elevFt);
   const last = band ? band.steps.map((_, d) => d).filter((d) => Number.isFinite(band.p50[d])).pop() : null;
   if (o && last != null) {
+    if (o.totals[10].end) band.steps[last] = Date.parse(o.built) + o.totals[10].end * H;
     band.p10[last] = Math.min(o.totals[10].lo, o.totals[10].mid);
     band.p50[last] = o.totals[10].mid;
     band.p90[last] = Math.max(o.totals[10].hi, o.totals[10].mid);
@@ -1405,7 +1412,9 @@ function cycleCard(storms, data, section, elevFt, placeName, o) {
   return `<article class="card afd-card ins-cycle"><div class="ins-head"><h3>${insKind === "utah" ? "Wasatch storm cycle" : "Storms"} · next 10 days</h3><span class="ins-conf">${storms.length} storm${storms.length === 1 ? "" : "s"}</span></div><ol class="ins-cycle-list">${list}</ol>${totals}<p class="ins-cycle-links"><a class="xlink" href="${o?.ski ? `snow/#mountain/${section}/${o.slug}` : `#${section}/${o ? o.slug : WW.place().slug}/snow`}">Snow forecast: day by day, every model run, snow level ›</a> <a class="xlink" href="snow/#forecast/${section}">Compare all mountains ›</a></p><p class="source">${
     o
       ? `Amounts are for ${o.ski ? `the summit (${o.summit.toLocaleString()} ft)` : "ground level"} and match the Snow section (Snow forecast and All mountains): the NWS forecast for its first ~7 days, then the GEFS and ECMWF ensemble median adjusted for this mountain\u2019s terrain (from how the NWS forecast compares with the ensembles here); ranges are the ensemble runs scaled the same way.`
-      : "Amounts use the GFS, ECMWF, GEM and ICON average with snow level and ratio from each model's 700 mb temperature (the shared snow forecast was unavailable)."
+      : place2Mid
+        ? "Mid-mountain amounts are the GFS, ECMWF, GEM and ICON average at that elevation, so they differ from the Snow section, which forecasts the summit. Choose Peak above for the numbers that match it."
+        : "Amounts use the GFS, ECMWF, GEM and ICON average with snow level and ratio from each model's 700 mb temperature (the shared snow forecast was unavailable)."
   }</p></article>`;
 }
 
@@ -1541,6 +1550,7 @@ function storyCard(o, kinds, data, section, sum, pt) {
     const rc = section === "utah" && insSnotel && ForecastStory.recap ? ForecastStory.recap(insSnotel, { slug: o.slug, tz: o.tz }) : null;
     if (section === "utah" && insScore) st.score = ForecastStory.scorecard(insScore);
     if (rc) st.recap = [rc.text, ForecastStory.verify(rc, insPrevFc, data.afd?.afd?.productText), rc.note].filter(Boolean).join(" ");
+    insStoryLevels = st.short;
     const learn = kinds[0]?.learn;
     return ForecastStory.html(st, {
       esc: escapeHTML,
@@ -1595,15 +1605,20 @@ async function loadInsights(pt, section) {
         x.f = f;
         if (!x.snowy && w.mid < 1) continue;
         Object.assign(x, { snowy: true, p10: w.lo, p50: w.mid, p90: w.hi, snowRange: [w.lo, w.mid, w.hi], shared: true });
-        // Bucket shares from the same runs, centered on the middle outcome, so "most likely" agrees with the range.
-        if (w.values?.length >= 5) {
-          const med = w.values[Math.floor(w.values.length / 2)];
-          const k = med > 0.05 ? w.mid / med : 1;
-          x.dist = sharedDist(w.values.map((v) => v * k));
-        }
+        // Bucket shares from the very runs behind the range (already scaled to NWS), so the bars can't show amounts
+        // the range rules out.
+        if (w.values?.length >= 5) x.dist = sharedDist(w.values);
+      }
+    // Single-model amounts from the shared outlook, so the storm table, the story and the Forecast range chart agree.
+    if (o && SnowCore.modelWindow)
+      for (const x of storms) {
+        const own = Object.fromEntries(SnowCore.modelWindow(o, ...stormWindow(x)).filter((m) => m.full && Number.isFinite(m.liq)).map((m) => [m.name, { snow: m.snow, liq: m.liq }]));
+        x.modelSnow = own;
+        for (const m of x.models) if (own[m.name]) Object.assign(m, { snow: own[m.name].snow, liquid: own[m.name].liq });
       }
     updatePatternSignals(data, section);
     const trendOf = (x) => ({ before: prevTotal(data.prev, x.current ? Date.now() : x.start - 6 * H, x.end + 6 * H), now: mean(x.models.map((m) => m.liquid)) });
+    insStoryLevels = [];
     const story = storyCard(
       o,
       storms.map((x) => {
@@ -1611,7 +1626,7 @@ async function loadInsights(pt, section) {
         const track = stormTrack(insRegional?.reg, { lat: pt.p[0], lon: pt.p[1] }, ...(win || [x.start, x.end]));
         const nw = win || [x.start, x.end];
         const official = { nws: x.nws?.snow ? { snow: x.nws.snow.inches, full: x.nws.snow.full, through: x.nws.snow.through } : null, nbm: nbmWindow(insRegional?.nbm, nw[0], nw[1]) };
-        return { start: x.start, end: x.end, win, current: x.current, nwsLiq: x.nws?.liquid?.inches, official, merged: x.merged || null, gap: x.gap || null, trend: trendOf(x), track, ...stormStory(x, data, section) };
+        return { start: x.start, end: x.end, win, current: x.current, nwsLiq: x.nws?.liquid?.inches, official, merged: x.merged || null, gap: x.gap || null, trend: trendOf(x), track, modelSnow: x.modelSnow || null, ...stormStory(x, data, section) };
       }),
       data,
       section,
@@ -1619,9 +1634,14 @@ async function loadInsights(pt, section) {
       pt,
     );
     html += story;
+    // One confidence per storm: the story's, which also weighs what the NWS forecasters say.
+    for (const x of storms) {
+      const s = insStoryLevels.find((q) => q.level && q.fromMs < x.end && q.toMs > x.start);
+      if (s) x.conf = CONF_WORD[s.level];
+    }
     if (storms.length) {
       const which = place && !place.searched ? `${place.name}${place.p.length > 1 ? ` ${pt.p[2]?.split(" · ")[0]?.toLowerCase() || ""}` : ""}` : "";
-      html += cycleCard(storms, data, section, elevOf(pt.p[2]) ?? elevFt, which.trim(), o);
+      html += cycleCard(storms, data, section, elevOf(pt.p[2]) ?? elevFt, which.trim(), o, !basis);
       cycle = storms;
     }
     if (!story) html += summaryCard(storms, data, section);

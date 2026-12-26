@@ -46,8 +46,8 @@ export function outlook(dates, all, regionList) {
   if (!ranked.length) headline = "A quiet week: little or no snow at US ski areas over the next 7 days.";
   else {
     const [a, b] = ranked;
-    headline = `${a.label === "Big storm" ? "Biggest storm" : "Most snow"}: ${a.name}, up to ${inch(a.max)} at ${a.top[0].name}.`;
-    if (b && b.max >= 4) headline += ` Next: ${b.name}, up to ${inch(b.max)} at ${b.top[0].name}.`;
+    headline = `${a.label === "Big storm" ? "Biggest storm" : "Most snow"}: ${a.name}, about ${inch(a.max)} at ${a.top[0].name}.`;
+    if (b && b.max >= 4) headline += ` Next: ${b.name}, about ${inch(b.max)} at ${b.top[0].name}.`;
   }
   return { headline, regions };
 }

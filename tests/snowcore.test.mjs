@@ -81,3 +81,68 @@ test("terrain correction: little snow means little correction; history alone wor
   assert.ok(Math.abs(SnowCore.carryRatio(null, null, { r: 2, w: 0.5 }) - Math.SQRT2) < 1e-9);
   assert.ok(SnowCore.carryRatio(3, 6.8, null) < 0.7 && SnowCore.carryRatio(9.2, 5.8, null) > 1.3);
 });
+
+test("snow level: cold air at a low summit means snow, even when 700 mb alone says rain", () => {
+  // Stowe in a nor'easter: 25°F at 3,625 ft, 23°F at 700 mb (10,000 ft). 700 mb alone puts freezing near 7,500 ft.
+  assert.ok(SnowCore.freezingFt(23, 10000) > 7000);
+  assert.ok(SnowCore.freezingBetween(23, 10000, 25, 3625) < 3625);
+  // Above freezing at the summit: the level sits between the two readings.
+  const f = SnowCore.freezingBetween(20, 10000, 40, 3625);
+  assert.ok(f > 3625 && f < 10000);
+  // Warm air aloft over cold ground stays rain or ice, never snow; high Utah summits keep the 700 mb estimate.
+  assert.ok(SnowCore.freezingBetween(36, 10000, 28, 3625) > 10000);
+  assert.equal(SnowCore.freezingBetween(14, 10000, 20, 10550), SnowCore.freezingFt(14, 10000));
+});
+function long(place, section, nwsOf) {
+  const n = 15 * 24, t0 = Date.UTC(2026, 11, 26, 0);
+  const time = Array.from({ length: n }, (_, i) => new Date(t0 + i * 3600000).toISOString().slice(0, 16));
+  const hourly = { time };
+  for (let m = 0; m < 20; m++) {
+    const sfx = (m ? `_member${String(m).padStart(2, "0")}` : "") + "_ecmwf_ifs025_ensemble";
+    // Half the runs stop at day 11, as the real ones do.
+    hourly["precipitation" + sfx] = time.map((_, i) => (m % 2 && i > 264 ? null : (i > 50 && i < 74) || (i > 150 && i < 170) ? 0.04 * (0.6 + m / 20) : 0));
+    hourly["temperature_2m" + sfx] = time.map(() => 24);
+    hourly["cloud_cover" + sfx] = time.map(() => 80);
+    hourly["temperature_700hPa" + sfx] = time.map(() => 22);
+    hourly["geopotential_height_700hPa" + sfx] = time.map(() => 10000);
+  }
+  const det = { time, precipitation_gfs_seamless: time.map((_, i) => (i > 50 && i < 74 ? 0.05 : 0)), temperature_2m_gfs_seamless: time.map(() => 24), freezing_level_height_gfs_seamless: time.map(() => 1500) };
+  const off = section === "ne" ? 5 : 7, start = t0 + off * 3600000;
+  const iso = (h) => new Date(start + h * 3600000).toISOString().replace(".000Z", "+00:00");
+  const inp = { ens: { timezone: SnowCore.TZ[section], utc_offset_seconds: -off * 3600, hourly_units: { geopotential_height_700hPa: "ft" }, hourly }, g05: null, det: { hourly_units: { freezing_level_height: "ft" }, hourly: det }, nws: nwsOf ? { elevM: 1000, ...nwsOf(iso) } : null };
+  return SnowCore.build(SnowCore.placeFor({ name: place }, section), inp, start + 9 * 3600000);
+}
+const storm = (iso) => ({ snow: [{ validTime: `${iso(48)}/PT24H`, value: 254 }], water: [{ validTime: `${iso(48)}/PT24H`, value: 25.4 }], temp: [{ validTime: `${iso(0)}/PT72H`, value: -10 }] });
+test("a New England storm: the runs, the snow level and NWS tell the same story", () => {
+  const o = long("Stowe", "ne", storm);
+  const t = o.totals[5];
+  assert.ok(t.lo > 3 && t.hi > t.mid, `likely ${t.lo}-${t.hi} brackets ${t.mid}`);
+  assert.ok(o.blocks.filter((b) => b.chance > 0.5).every((b) => b.type === "snow"));
+  assert.equal(SnowCore.disagreement(t), "");
+});
+test("totals are the sum of the day cards, never shrink, and carry water that fits the snow", () => {
+  const o = long("Stowe", "ne", storm);
+  for (const d of [5, 10]) {
+    const dates = [...new Set(o.segments.map((s) => s.date))].slice(0, d);
+    const cards = o.segments.filter((s) => dates.includes(s.date)).reduce((x, s) => x + s.mid, 0);
+    assert.ok(Math.abs(cards - o.totals[d].mid) < 0.6, `${d} days: cards ${cards}, total ${o.totals[d].mid}`);
+    assert.equal(o.totals[d].through, dates.at(-1));
+  }
+  assert.ok(o.mid.every((v, i) => !i || v >= o.mid[i - 1]));
+  for (const k of ["mid", "lo", "hi"]) assert.ok(o.totals[5][k] <= o.totals[10][k] && o.totals[10][k] <= o.totals[15][k]);
+  const built = Date.parse(o.built);
+  assert.ok(Math.abs(SnowCore.windowWater(o, built, built + 80 * 3600000) - 1) < 0.05, "NWS water while its grid lasts");
+  assert.equal(o.segments[0].temp, 14, "temperatures follow NWS");
+});
+test("single models: one number per model for any window or day", () => {
+  const o = long("Stowe", "ne", storm);
+  const built = Date.parse(o.built);
+  const [w] = SnowCore.modelWindow(o, built, built + 90 * 3600000);
+  const days = ["2026-12-28", "2026-12-29"].map((d) => SnowCore.modelDay(o, d)[0]);
+  assert.equal(w.name, "GFS");
+  assert.ok(w.snow > 5 && Math.abs(days.reduce((t, d) => t + d.snow, 0) - w.snow) < 0.1);
+});
+test("a forecast outside nearly every run says so", () => {
+  assert.match(SnowCore.disagreement({ mid: 12, runsLo: 0, runsHi: 1 }), /snowier than 9 in 10 model runs here, which top out near 1\.0″/);
+  assert.equal(SnowCore.disagreement({ mid: 12, runsLo: 6, runsHi: 18 }), "");
+});

@@ -8,7 +8,7 @@
   const inch = (x) => (x >= 0.5 ? `${Math.round(x)}″` : "0");
   /* What the forecast could range over: "3″–9″", or the source when it gives a single number. */
   const spread = (r) => (r.src === "nws" ? "NWS" : `${inch(r.low)}–${inch(r.high)}`);
-  const spreadNote = (r) => (r.src === "nws" ? `National Weather Service forecast${r.nwsThrough && r.nwsThrough < data.dates[data.dates.length - 1] ? ` through ${dow(r.nwsThrough)}, then ${r.rest === "nbm" ? "NOAA's national blend" : "a model average"}` : ""}` : r.src === "range" ? `Likely range: ${spread(r)} · same forecast as Forecast range` : `Models: ${spread(r)}`);
+  const spreadNote = (r) => (r.src === "nws" ? `National Weather Service forecast${r.nwsThrough && r.nwsThrough < data.dates[data.dates.length - 1] ? ` through ${dow(r.nwsThrough)}, then ${r.rest === "nbm" ? "NOAA's national blend" : "a model average"}` : ""}` : r.src === "range" ? `Likely range: ${spread(r)} · same forecast as the mountain's Snow forecast page${r.built ? `, built ${when(r.built)}` : ""}` : `Models: ${spread(r)}`);
   const when = (iso) => (iso ? new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "");
   /* Ski areas that stand in for cat-ski operators' terrain: [operators, ski area, note]. */
   const CAT = [
@@ -189,11 +189,23 @@
     $("us-method").textContent = `${data.method} Bold gold = 6″ or more in a day. The model average uses a fixed snow-to-liquid ratio, so light, cold snow can run deeper than shown.`;
   }
 
+  /* The outlook job sometimes skips a run, and then the Snow pages build a newer forecast in this browser. Use that copy
+     here too, so a mountain never shows one total on this map and another on its own page. Nothing is downloaded. */
+  function freshen() {
+    if (typeof SnowCore === "undefined") return;
+    const OWN = { Alta: "alta", Snowbird: "snowbird", "Park City": "park-city-mountain", "Deer Valley": "deer-valley", Snowbasin: "snowbasin", "Jay Peak": "jay-peak", Stowe: "stowe", Killington: "killington", Stratton: "stratton-mountain", Sugarloaf: "sugarloaf", "Sunday River": "sunday-river", Loon: "loon", Wachusett: "wachusett" };
+    data.resorts = data.resorts.map((r) => {
+      const o = OWN[r.name] && SnowCore.localCopy(OWN[r.name], r.region === "utah" ? "utah" : "ne");
+      return o && !(Date.parse(r.built) >= Date.parse(o.built)) ? SnowCore.mapDays(r, o, data.dates) || r : r;
+    });
+  }
+
   async function load() {
     try {
       const r = await fetch(`${URL_DATA}?t=${Date.now()}`, { cache: "no-cache" });
       if (!r.ok) throw Error(r.status);
       data = await r.json();
+      freshen();
     } catch (e) {
       $("us-headline").textContent = "The outlook isn't available yet. It's rebuilt every 6 hours; try again shortly.";
       return;
