@@ -161,12 +161,24 @@ const SnowCore = (() => {
       .replace(/^-|-$/g, "");
 
   /* ---------- fetching ---------- */
+  const RETRY_MS = [2000, 5000, 10000, 20000];
   async function fetchJSON(url, ua) {
     // In the browser, share downloads with the page's other panels (common.js getJSON).
     if (!ua && typeof getJSON === "function") return getJSON(url);
-    const r = await fetch(url, ua ? { headers: { "User-Agent": ua, Accept: "application/geo+json" } } : { headers: { Accept: "application/json" } });
-    if (!r.ok) throw Error(String(r.status));
-    return r.json();
+    // Data jobs: connections often drop for a moment, so retry the one request, not the whole mountain. Otherwise a
+    // mountain ends up without its model lines or its warm-layer check while its neighbours have them.
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const r = await fetch(url, ua ? { headers: { "User-Agent": ua, Accept: "application/geo+json" } } : { headers: { Accept: "application/json" } });
+        if (r.ok) return await r.json();
+        const e = Error(String(r.status));
+        e.final = r.status < 500 && r.status !== 429;
+        throw e;
+      } catch (e) {
+        if (e.final || attempt >= RETRY_MS.length) throw e;
+        await new Promise((ok) => setTimeout(ok, RETRY_MS[attempt]));
+      }
+    }
   }
   function omURL(base, params) {
     const u = new URL(base);
@@ -176,7 +188,7 @@ const SnowCore = (() => {
   /* Everything one place needs. nwsUA: User-Agent for api.weather.gov in Node (browsers send their own). */
   /* NWS grid squares are 2.5 km, which flattens summits. With search > 0, also check the squares around the
      point and use the highest one, so a summit forecast comes from the highest terrain NWS models there. */
-  const gridOf = (g, cell) => ({ snow: g.snowfallAmount?.values || [], water: g.quantitativePrecipitation?.values || [], temp: g.temperature?.values || [], elevM: g.elevation?.value ?? null, cell });
+  const gridOf = (g, cell) => ({ snow: g.snowfallAmount?.values || [], water: g.quantitativePrecipitation?.values || [], temp: g.temperature?.values || [], updated: g.updateTime || null, elevM: g.elevation?.value ?? null, cell });
   async function nwsGrid(pl, ua, search, cell) {
     if (cell) {
       // A summit square found earlier by the outlook job: one request.
@@ -199,7 +211,7 @@ const SnowCore = (() => {
     if (!best) throw Error("NWS grid unavailable");
     return best;
   }
-  async function fetchInputs(pl, { nwsUA, days = 15, nwsSearch = 0, nwsCell = null } = {}) {
+  async function fetchInputs(pl, { nwsUA, days = 15, nwsSearch = 0, nwsCell = null, nwsData: ready = null } = {}) {
     const tz = TZ[pl.section] || pl.zone || "auto";
     const common = {
       latitude: pl.lat,
@@ -211,7 +223,8 @@ const SnowCore = (() => {
       temperature_unit: "fahrenheit",
     };
     const ENS = "https://ensemble-api.open-meteo.com/v1/ensemble";
-    const nws = nwsGrid(pl, nwsUA, pl.ski ? nwsSearch : 0, pl.ski ? nwsCell : null).catch(() => null);
+    // The job reads every NWS square up front, so all mountains rest on the same NWS issue.
+    const nws = ready ? Promise.resolve(ready) : nwsGrid(pl, nwsUA, pl.ski ? nwsSearch : 0, pl.ski ? nwsCell : null).catch(() => null);
     const [ens, g05, det, nwsData, t850] = await Promise.all([
       fetchJSON(omURL(ENS, { ...common, hourly: "precipitation,temperature_2m,cloud_cover,temperature_700hPa,geopotential_height_700hPa", models: "gfs025,ecmwf_ifs025" })),
       fetchJSON(omURL(ENS, { ...common, hourly: "temperature_700hPa,geopotential_height_700hPa", models: "gfs05" })).catch(() => null),
@@ -537,7 +550,7 @@ const SnowCore = (() => {
       dets: dets.map((d) => ({ ...d, cum: d.cum.map(r2), water: d.water.map(r2) })),
       levels: levels.map((s) => ({ fam: s.fam, det: !!s.det, level: s.level.map((v) => (v == null ? null : shownFt(v))) })),
       temp: tempMed.map((v) => (v == null ? null : Math.round(v))),
-      nws: e > 0 ? { endIndex: e, elev: nwsElev, scale: r2(scale), cell: nws.cell || null, nwsIn: r2(nwsCum[e]), ensIn: r2(ensNws) } : null,
+      nws: e > 0 ? { endIndex: e, elev: nwsElev, scale: r2(scale), cell: nws.cell || null, updated: nws.updated || null, nwsIn: r2(nwsCum[e]), ensIn: r2(ensNws) } : null,
       carry: r2(carry),
       segments: segOut,
       blocks: blockOut,

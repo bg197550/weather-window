@@ -54,14 +54,35 @@ function learnRatio(slug, nws) {
     l = old ? Math.log(old.r) + (L - Math.log(old.r)) * (k / W) : L;
   summary.ratios[slug] = { r: Math.round(Math.exp(l) * 1000) / 1000, W: Math.round(W * 1000) / 1000, w: Math.round(Math.min(1, W / RATIO_FULL) * 100) / 100, updated: new Date().toISOString() };
 }
-// Summit NWS squares first: GitHub reaches NWS reliably, and browsers use these when they build an outlook themselves.
+// Every summit's NWS square first, once per square: mountains that share a square (Alta and Snowbird) or an office then
+// rest on the same NWS issue instead of whichever one was out when their turn came. GitHub reaches NWS reliably, and
+// browsers use these squares when they build an outlook themselves.
+const grids = {};
+const office = (cell) => cell.split("/")[0];
 for (const [slug, [name, section]] of Object.entries(NAMES)) {
   try {
-    const g = await SnowCore.nwsGrid(SnowCore.placeFor({ name, slug }, section), UA, 1);
+    const known = summary.cells[slug];
+    const g = grids[known] || (await SnowCore.nwsGrid(SnowCore.placeFor({ name, slug }, section), UA, 1, known || null));
+    grids[g.cell] = g;
     summary.cells[slug] = g.cell;
-    console.log(`${slug}: summit NWS square ${g.cell} at ${Math.round(g.elevM * 3.28084)} ft`);
+    console.log(`${slug}: summit NWS square ${g.cell} at ${Math.round(g.elevM * 3.28084)} ft, issued ${g.updated}`);
   } catch (e) {
-    console.log(`${slug}: NWS square search failed (${e.message})`);
+    console.log(`${slug}: NWS square failed (${e.message})`);
+  }
+}
+// NWS can hand out a copy from before its latest issue: re-read squares that are behind their office's newest.
+for (let round = 0; round < 3; round++) {
+  const newest = {};
+  for (const g of Object.values(grids)) newest[office(g.cell)] = Math.max(newest[office(g.cell)] || 0, Date.parse(g.updated) || 0);
+  const behind = Object.values(grids).filter((g) => newest[office(g.cell)] - (Date.parse(g.updated) || 0) > 10 * 60000);
+  if (!behind.length) break;
+  console.log(`Behind their office's latest issue: ${behind.map((g) => g.cell).join(", ")}; re-reading`);
+  await sleep(45000);
+  for (const g of behind) {
+    try {
+      const next = await SnowCore.nwsGrid(null, UA, 0, g.cell);
+      if (Date.parse(next.updated) > Date.parse(g.updated)) grids[g.cell] = next;
+    } catch {}
   }
 }
 writeFileSync(`${out}/outlook/summary.json`, JSON.stringify(summary));
@@ -71,7 +92,7 @@ async function buildOne(slug, name, section, tries) {
   const pl = SnowCore.placeFor({ name, slug }, section);
   for (let attempt = 1; attempt <= tries; attempt++) {
     try {
-      return await SnowCore.outlook(pl, { nwsUA: UA, nwsCell: summary.cells[slug] || null, nwsSearch: summary.cells[slug] ? 0 : 1, ratio: summary.ratios[slug] || null });
+      return await SnowCore.outlook(pl, { nwsUA: UA, nwsCell: summary.cells[slug] || null, nwsSearch: summary.cells[slug] ? 0 : 1, nwsData: grids[summary.cells[slug]] || null, ratio: summary.ratios[slug] || null });
     } catch (e) {
       const wait = 30000 * attempt;
       console.log(`${slug}: ${why(e)}${attempt < tries ? `, retrying in ${wait / 1000} s` : ""}`);

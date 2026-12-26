@@ -30,17 +30,36 @@ export function problems(o) {
   return out;
 }
 
+/* Mountains on one NWS square must share one NWS forecast. */
+export function squareProblems(list) {
+  const seen = new Map(),
+    out = [];
+  for (const o of list) {
+    if (!o.nws?.cell) continue;
+    const p = seen.get(o.nws.cell);
+    if (!p) seen.set(o.nws.cell, o);
+    else if (Math.abs(p.nws.nwsIn - o.nws.nwsIn) > 1 && Math.abs(Date.parse(p.built) - Date.parse(o.built)) < 3600000) out.push(`${p.name} and ${o.name} share NWS square ${o.nws.cell} but have ${p.nws.nwsIn} and ${o.nws.nwsIn} in`);
+  }
+  return out;
+}
+
 if (process.argv[2]) {
   let n = 0;
+  const all = [];
   for (const f of readdirSync(process.argv[2]).filter((x) => x.endsWith(".json") && x !== "summary.json")) {
     const o = JSON.parse(readFileSync(`${process.argv[2]}/${f}`, "utf8"));
     if (!o.totals?.[5]?.end) continue;
+    all.push(o);
     const t0 = Date.parse(o.built);
     console.log(`${o.slug}: 5 days ${o.totals[5].mid} (${o.totals[5].lo}-${o.totals[5].hi}), NWS ${o.nws?.nwsIn ?? "-"} vs runs ${o.nws?.ensIn ?? "-"}, warm-layer runs ${o.warmRuns ?? "-"}, models ${SnowCore.modelWindow(o, t0, t0 + o.totals[5].end * 3600000).map((m) => `${m.name} ${m.snow?.toFixed(1) ?? "-"}/${m.raw?.toFixed(1) ?? "-"}`).join(" ")}`);
     for (const p of problems(o)) {
       console.log(`::warning title=${o.name}::${p}`);
       n++;
     }
+  }
+  for (const p of squareProblems(all)) {
+    console.log(`::warning title=NWS square::${p}`);
+    n++;
   }
   console.log(n ? `${n} consistency problem(s)` : "Every mountain is consistent");
 }

@@ -186,3 +186,10 @@ test("the consistency check passes good outlooks and catches the contradictions 
   bad.totals[5] = { ...bad.totals[5], mid: 40 };
   assert.ok(problems(bad).length >= 2);
 });
+
+test("the check catches neighbours built from different NWS issues", async () => {
+  const { squareProblems } = await import("../scripts/check-consistency.mjs");
+  const m = (name, nwsIn) => ({ name, built: "2026-12-26T18:50:00Z", nws: { cell: "SLC/107,165", nwsIn } });
+  assert.equal(squareProblems([m("Alta", 24.6), m("Snowbird", 13.5)]).length, 1);
+  assert.equal(squareProblems([m("Alta", 13.5), m("Snowbird", 13.5)]).length, 0);
+});
