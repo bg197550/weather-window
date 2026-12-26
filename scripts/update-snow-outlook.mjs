@@ -87,7 +87,7 @@ function save(slug, o) {
   // Keep the last three days of runs (half-day snow only) so the forecast story can say how the forecast changed.
   const old = prev.places?.[slug];
   if (old?.segments && old.built !== meta.built) {
-    const hist = [{ built: old.built, segs: old.segments.map((x) => [x.date, x.half, x.mid]) }, ...(summary.history[slug] || [])];
+    const hist = [{ built: old.built, v: old.v ?? 1, segs: old.segments.map((x) => [x.date, x.half, x.mid]) }, ...(summary.history[slug] || [])];
     summary.history[slug] = hist.filter((x, i, a) => Date.now() - Date.parse(x.built) < 72 * 3600000 && a.findIndex((y) => y.built === x.built) === i).slice(0, 16);
   }
   summary.places[slug] = meta;

@@ -168,3 +168,21 @@ test("models are never scaled up", () => {
   const [m] = SnowCore.modelWindow(o, built, built + 90 * 3600000);
   assert.ok(Math.abs(m.snow - m.raw) < 0.05);
 });
+
+test("a warm layer near 5,000 ft over a cold low summit is sleet or rain, not snow", () => {
+  const share = (elev, t850) => SnowCore.snowShare(SnowCore.freezingBetween(20, 10000, 28, elev, t850) - 1100, elev);
+  assert.equal(share(2267, 37), 0, "Gunstock, 37°F at 850 mb");
+  assert.equal(share(2267, 26), 1, "Gunstock, cold all the way up");
+  assert.equal(share(3625, 20), 1, "Stowe");
+  // Without 850 mb data, or at a high Utah summit, nothing changes.
+  assert.equal(SnowCore.freezingBetween(20, 10000, 28, 2267, undefined), SnowCore.freezingBetween(20, 10000, 28, 2267));
+  assert.equal(SnowCore.freezingBetween(14, 10000, 20, 10550, 40), SnowCore.freezingBetween(14, 10000, 20, 10550));
+});
+test("the consistency check passes good outlooks and catches the contradictions it is for", async () => {
+  const { problems } = await import("../scripts/check-consistency.mjs");
+  const o = long("Stowe", "ne", storm);
+  assert.deepEqual(problems(o), []);
+  const bad = structuredClone(o);
+  bad.totals[5] = { ...bad.totals[5], mid: 40 };
+  assert.ok(problems(bad).length >= 2);
+});

@@ -2,18 +2,37 @@ name: Refresh snow outlook
 
 on:
   schedule:
-    - cron: '23 */3 * * *'
+    # GitHub skips many scheduled runs (it was managing about 3 a day), so ask every hour. The "due" job stops there
+    # unless the last outlook is about 3 hours old, so there are still at most 8 or so real builds a day.
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
 
-concurrency:
-  group: data-branch
-  cancel-in-progress: false
-
 jobs:
+  # Outside the data-branch queue: that queue keeps only one waiting run, so checks there would push out other data jobs.
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.due.outputs.go }}
+    steps:
+      - name: Is a new outlook due?
+        id: due
+        run: |
+          last=$(curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/data/outlook/summary.json" | jq -r .updated || true)
+          age=$(( ( $(date +%s) - $(date -d "${last:-1970-01-01}" +%s || echo 0) ) / 60 ))
+          echo "Last outlook: ${last:-none}, $age minutes ago"
+          if [ "${{ github.event_name }}" != schedule ] || [ "$age" -ge 160 ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+
   refresh:
+    needs: due
+    if: needs.due.outputs.go == 'yes'
+    # Publishes to the data branch, one data job at a time.
+    concurrency:
+      group: data-branch
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -26,6 +45,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/new"
           curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/data/outlook/summary.json" -o "$RUNNER_TEMP/prev.json" || true
           node scripts/update-snow-outlook.mjs "$RUNNER_TEMP/new" "$RUNNER_TEMP/prev.json"
+      - name: Check that every mountain tells one story
+        run: node scripts/check-consistency.mjs "$RUNNER_TEMP/new/outlook" || true
       - name: Publish to data branch (single commit, keeps the other data files)
         run: |
           mkdir "$RUNNER_TEMP/data" && cd "$RUNNER_TEMP/data"

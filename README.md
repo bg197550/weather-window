@@ -40,8 +40,10 @@ Rules that keep every page telling the same story (`assets/snowcore.js`, checked
 - **Totals are whole days** (each ends at 6am), so "Next 5 days" is the sum of the first five day cards.
 - **One number per single model** (`SnowCore.modelWindow` / `modelDay`): the Forecast range lines, the storm table, the story and Model comparison (peak). Precip models shows raw model snowfall, labeled as raw, beside the site forecast.
 - **Models and the likely range share one scale**: the runs are scaled to NWS, so the global models' lines are too, only ever down (`SnowCore.modelCum`); HRRR and NBM are shown as they are. The storm table also lists the unadjusted amount, and a note says when NWS and the typical unadjusted run are far apart.
+- **A fix never reads as a forecast change**: raise `METHOD_V` when the calculation changes; runs from another version aren't compared.
+- **Every build is checked**: `scripts/check-consistency.mjs` runs on all mountains after each outlook build and puts warnings on the job.
 - **Water, snow and ratio agree**: water is the NWS liquid while its grid lasts, then the ensemble median. High and low temperatures follow NWS while its grid lasts.
-- **Snow level** uses the model's temperature at the forecast elevation as well as at 700 mb, so cold air dammed at low levels is not called rain.
+- **Snow level** uses the model's temperature at the forecast elevation as well as at 700 mb, so cold air dammed at low levels is not called rain; at summits below about 4,300 ft it also uses 850 mb (~4,800 ft), so a warm layer aloft is not called snow.
 - When NWS sits outside 9 in 10 runs, the page says so instead of hiding it in a lopsided range.
 
 ## Offline

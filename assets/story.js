@@ -337,9 +337,9 @@ const ForecastStory = (() => {
   }
 
   /* An earlier run to compare with: the one closest to a day older than this outlook (at least 9 hours older). */
-  function pickPrev(history, builtMs) {
+  function pickPrev(history, builtMs, v = 1) {
     const age = (x) => builtMs - Date.parse(x.built);
-    const ok = (history || []).filter((x) => age(x) >= 9 * H && age(x) <= 40 * H && x.segs?.length);
+    const ok = (history || []).filter((x) => age(x) >= 9 * H && age(x) <= 40 * H && x.segs?.length && (x.v ?? 1) === v); // same calculation only
     return ok.sort((a, b) => Math.abs(age(a) - 24 * H) - Math.abs(age(b) - 24 * H))[0] || null;
   }
   /* Snow in a window from half-day segments: the same half days in this run and in the earlier one. */
@@ -418,7 +418,7 @@ const ForecastStory = (() => {
      history: earlier runs for this mountain from the region summary, to note meaningful changes. */
   function build(o, { section = "utah", now = Date.now(), sum = null, kinds = [], afdQuote = "", afdText = "", pattern = null, history = null } = {}) {
     const c = clock(o, now);
-    const prev = pickPrev(history || sum?.history?.[o.slug], Date.parse(o.built));
+    const prev = pickPrev(history || sum?.history?.[o.slug], Date.parse(o.built), o.v ?? 1);
     const where = o.ski ? `at the summit (${o.summit.toLocaleString()} ft)` : "here";
     const elev = o.elev,
       base = o.base ?? elev;

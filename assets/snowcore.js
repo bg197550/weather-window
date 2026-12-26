@@ -100,8 +100,15 @@ const SnowCore = (() => {
      thousands of feet too high when cold air is dammed at low levels (nor'easters), so below 700 mb the temperature at
      the forecast elevation decides: under freezing there, the level is below it; above, it's where the line between the
      two temperatures crosses 32°F. Warm air aloft over cold ground (sleet, freezing rain) keeps the higher level. */
-  function freezingBetween(t700F, z700ft, tF, elevFt) {
+  const Z850 = 4800; // usual height of the 850 mb level, ft
+  function freezingBetween(t700F, z700ft, tF, elevFt, t850F) {
     const raw = freezingFt(t700F, z700ft);
+    // A low summit with the 850 mb temperature known: a warm layer up there melts snow on its way down (sleet, freezing
+    // rain or rain below), however cold the summit is; without one, the change happens between the summit and 850 mb.
+    if (raw != null && fin(t850F) && fin(tF) && fin(elevFt) && elevFt < Z850 - 500) {
+      if (t850F > 32) return t700F < 32 ? Z850 + ((t850F - 32) / (t850F - t700F)) * (z700ft - Z850) : raw;
+      if (tF > 32) return elevFt + ((tF - 32) / (tF - t850F)) * (Z850 - elevFt);
+    }
     if (raw == null || !fin(tF) || !fin(elevFt) || elevFt > z700ft - 1500 || t700F > 32) return raw;
     if (tF <= 32) return Math.min(raw, elevFt - ((32 - tF) / 1.8 / 0.0065) * M2FT);
     return elevFt + ((tF - 32) / (tF - t700F)) * (z700ft - elevFt);
@@ -205,25 +212,30 @@ const SnowCore = (() => {
     };
     const ENS = "https://ensemble-api.open-meteo.com/v1/ensemble";
     const nws = nwsGrid(pl, nwsUA, pl.ski ? nwsSearch : 0, pl.ski ? nwsCell : null).catch(() => null);
-    const [ens, g05, det, nwsData] = await Promise.all([
+    const [ens, g05, det, nwsData, t850] = await Promise.all([
       fetchJSON(omURL(ENS, { ...common, hourly: "precipitation,temperature_2m,cloud_cover,temperature_700hPa,geopotential_height_700hPa", models: "gfs025,ecmwf_ifs025" })),
       fetchJSON(omURL(ENS, { ...common, hourly: "temperature_700hPa,geopotential_height_700hPa", models: "gfs05" })).catch(() => null),
       fetchJSON(
         omURL("https://api.open-meteo.com/v1/forecast", {
           ...common,
-          hourly: "precipitation,temperature_2m,freezing_level_height,temperature_700hPa,geopotential_height_700hPa",
+          hourly: "precipitation,temperature_2m,freezing_level_height,temperature_850hPa,temperature_700hPa,geopotential_height_700hPa",
           models: DET.map((m) => m.id).join(","),
         }),
       ).catch(() => null),
       nws,
+      // Only summits below 850 mb need it. Its own request, so the outlook still builds without it.
+      pl.elev && pl.elev < Z850 - 500 ? fetchJSON(omURL(ENS, { ...common, hourly: "temperature_850hPa", models: "gfs05,ecmwf_ifs025" })).catch(() => null) : null,
     ]);
-    return { ens, g05, det, nws: nwsData };
+    return { ens, g05, det, nws: nwsData, t850 };
   }
 
   /* ---------- the outlook ---------- */
   /* Terrain correction for after the NWS days: this run's NWS/ensemble ratio, weighted by how much snow it rests
      on (half weight at 6″), blended with the long-run ratio ({r, w}: geometric mean ratio and its weight, 0–1). */
   const RUN_HALF = 6;
+  /* Raise when the calculation changes enough to move the numbers: older runs then aren't compared with new ones, so a
+     fix never reads as "up from yesterday's forecast". */
+  const METHOD_V = 3;
   function carryRatio(nwsIn, ensIn, longRun) {
     const parts = [];
     if (fin(nwsIn) && fin(ensIn) && ensIn >= 0.3) {
@@ -235,7 +247,7 @@ const SnowCore = (() => {
     // Weight left over (little snow, no history) stays at 1: no correction.
     return w ? Math.exp(parts.reduce((t, p) => t + p[0] * p[1], 0) / Math.max(1, w)) : 1;
   }
-  function build(pl, { ens, g05, det, nws }, nowMs = Date.now(), { ratio: longRun = null } = {}) {
+  function build(pl, { ens, g05, det, nws, t850 = null }, nowMs = Date.now(), { ratio: longRun = null } = {}) {
     const times = ens?.hourly?.time;
     if (!times?.length) throw Error("No ensemble data");
     const tz = TZ[pl.section] || ens.timezone || "UTC";
@@ -247,9 +259,9 @@ const SnowCore = (() => {
     const msAt = (k) => Date.parse(T[k] + ":00Z") - offsetMs; // valid time (end of the hour's precipitation)
     const elev = pl.elev ?? (fin(ens.elevation) ? Math.round((ens.elevation * M2FT) / 10) * 10 : 0);
     const tail = (a) => (a ? a.slice(i0) : []);
-    const levelFrom = (t7, z7, fl, zMul, fMul, t2) =>
+    const levelFrom = (t7, z7, fl, zMul, fMul, t2, t8) =>
       Array.from({ length: n }, (_, k) => {
-        const f = fin(fl?.[k]) ? fl[k] * fMul : fin(z7?.[k]) ? freezingBetween(t7?.[k], z7[k] * zMul, t2?.[k], elev) : null;
+        const f = fin(fl?.[k]) ? fl[k] * fMul : fin(z7?.[k]) ? freezingBetween(t7?.[k], z7[k] * zMul, t2?.[k], elev, t8?.[k]) : null;
         return f == null ? null : f - LEVEL_OFFSET;
       });
     const cumulative = (liq, temp, level) => {
@@ -288,6 +300,12 @@ const SnowCore = (() => {
         }
       }
     }
+    // 850 mb temperature by run: "E07" for ECMWF ENS member 7, "G07" for GEFS.
+    const warm = new Map();
+    if (t850?.hourly?.time) {
+      const off = t850.hourly.time.indexOf(times[i0]);
+      if (off >= 0) for (const [, s] of seriesOf(t850.hourly, "temperature_850hPa")) if (s.values.some(fin)) warm.set((/ecmwf/.test(s.model) ? "E" : "G") + s.member, s.values.slice(off));
+    }
     const P = seriesOf(ens.hourly, "precipitation"),
       T2 = seriesOf(ens.hourly, "temperature_2m"),
       CC = seriesOf(ens.hourly, "cloud_cover");
@@ -299,7 +317,7 @@ const SnowCore = (() => {
       const own = T7.get(id)?.values;
       const temp = tail(T2.get(id)?.values);
       const up = own?.some(fin) ? [tail(own), tail(Z7.get(id)?.values), zE] : p.model === "ncep_gefs025" ? gefsUpper.get(p.member) : null;
-      const level = up ? levelFrom(up[0], up[1], null, up[2], 1, temp) : null;
+      const level = up ? levelFrom(up[0], up[1], null, up[2], 1, temp, warm.get((/ecmwf/.test(p.model) ? "E" : "G") + p.member)) : null;
       const cum = cumulative(liq, temp, level);
       members.push({ fam: FAM[p.model] || p.model, liq, temp, cloud: tail(CC.get(id)?.values), level, cum, last: cum.findLastIndex((v) => v != null) });
       if (level) levels.push({ fam: FAM[p.model] || p.model, level });
@@ -314,7 +332,7 @@ const SnowCore = (() => {
           const g = (v) => det.hourly[`${v}_${m.id}`]?.slice(off) || [];
           const liq = g("precipitation");
           if (!liq.some(fin)) continue;
-          const lv = levelFrom(g("temperature_700hPa"), g("geopotential_height_700hPa"), g("freezing_level_height"), zD, fD, g("temperature_2m"));
+          const lv = levelFrom(g("temperature_700hPa"), g("geopotential_height_700hPa"), g("freezing_level_height"), zD, fD, g("temperature_2m"), g("temperature_850hPa"));
           const level = lv.some((v) => v != null) ? lv : null;
           dets.push({ label: m.label, color: m.color, dash: m.dash, cum: cumulative(liq, g("temperature_2m"), level), water: runningSum(liq) });
           if (level) levels.push({ fam: m.label, level, det: true });
@@ -500,7 +518,8 @@ const SnowCore = (() => {
       spans[`${a}-${b}`] = { mid: r1(w.mid), lo: r1(w.lo), hi: r1(w.hi) };
     }
     return {
-      v: 1,
+      v: METHOD_V,
+      warmRuns: warm.size,
       name: pl.name,
       slug: pl.slug,
       section: pl.section,
@@ -683,7 +702,7 @@ const SnowCore = (() => {
   const DATA = "https://raw.githubusercontent.com/bg197550/weather-window/data/outlook/";
   const STALE = 6 * H,
     LOCAL_TTL = 60 * 60000,
-    LOCAL_KEY = "ww:outlook2:"; // 2: water, whole-day totals and the low-level snow level
+    LOCAL_KEY = "ww:outlook3:"; // 3: warm layer near 5,000 ft; 2: water, whole-day totals and the low-level snow level
   const cache = new Map();
   function cached(key, ttl, make) {
     const hit = cache.get(key);
