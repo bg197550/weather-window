@@ -1654,6 +1654,48 @@ async function loadInsights(pt, section) {
     html += '<article class="card afd-card"><h3>Model guidance</h3><div class="error">Model data is temporarily unavailable.</div></article>';
   }
   html += afdCard(data.afd, section);
+  // A plain copy of the storms this view shows, for the saved text snapshot (scripts/capture-pages.mjs). Nothing on the
+  // page reads it.
+  try {
+    const iso = (ms) => (Number.isFinite(ms) ? new Date(ms).toISOString() : null);
+    const r2 = (v) => (Number.isFinite(v) ? Math.round(v * 100) / 100 : null);
+    window.insLast = {
+      key: el.dataset.key,
+      section,
+      at: new Date().toISOString(),
+      storms: (cycle || []).map((x) => {
+        const w = stormWindow(x),
+          tr = stormTrack(insRegional?.reg, { lat: pt.p[0], lon: pt.p[1] }, ...w),
+          nbm = nbmWindow(insRegional?.nbm, ...w),
+          fam = {};
+        for (const m of x.members || []) (fam[INS_ENS_NAMES[m.model] || m.model] ||= []).push(m);
+        return {
+          start: iso(x.start),
+          end: iso(x.end),
+          window: w.map(iso),
+          current: !!x.current,
+          snowy: !!x.snowy,
+          confidence: x.conf || null,
+          site: x.snowy ? { snowLo: r2(x.p10), snow: r2(x.p50), snowHi: r2(x.p90) } : null,
+          liquidRange: (x.liqRange || []).map(r2),
+          nws: x.nws ? { snow: r2(x.nws.snow?.inches), snowThrough: iso(x.nws.snow?.through), liquid: r2(x.nws.liquid?.inches), snowLevelFt: x.nws.level ?? null } : null,
+          models: (x.models || []).map((m) => ({ name: m.name, liquid: r2(m.liquid), snow: r2(m.snow), rawSnow: r2(m.raw), onset: iso(m.onset), end: iso(m.end) })),
+          ensembles: Object.entries(fam).map(([name, ms]) => {
+            const l = ms.map((m) => m.liquid).sort((a, b) => a - b),
+              s = ms.map((m) => m.snow).sort((a, b) => a - b);
+            return { name, runs: ms.length, liquid: r2(quantile(l, 0.5)), snow: r2(quantile(s, 0.5)), snowLo: r2(quantile(s, 0.1)), snowHi: r2(quantile(s, 0.9)) };
+          }),
+          nbm: nbm ? { liquid: r2(nbm.liq), snow: r2(nbm.snow), cover: r2(nbm.cover) } : null,
+          hrrr: tr?.hrrr ? { liquid: r2(tr.hrrr.liq), cover: r2(tr.hrrr.cover), through: iso(tr.hrrr.throughMs) } : null,
+          regional: (tr?.models || []).map((m) => ({ name: m.name, liquidHere: r2(m.liq), wettestArea: m.top })),
+          dir700: Number.isFinite(x.dir700) ? Math.round(x.dir700) : null,
+          t700min: r2(x.t700min),
+        };
+      }),
+    };
+  } catch (e) {
+    window.insLast = { key: el.dataset.key, section, at: new Date().toISOString(), error: String(e) };
+  }
   el.innerHTML = html;
   el.querySelectorAll("[data-view]").forEach(
     (b) =>

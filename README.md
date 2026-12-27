@@ -59,6 +59,18 @@ Both GitHub Actions jobs publish to the `data` branch (not `main`), so refreshes
 
 The copy of `data/long-range.json` on `main` is only a fallback.
 
+## AI feed (`ai/` on the `data` branch)
+
+So Claude (or any assistant) can answer questions about the dashboard in a chat, `.github/workflows/update-ai-feed.yml` opens every page in headless Chromium about once an hour (`scripts/capture-pages.mjs`, running this checkout's own code) and `scripts/build-ai-feed.mjs` writes what they show:
+
+- `ai/summary.md`: every place in a few lines (next NWS periods, alerts, snow totals, each model's 5-day snow).
+- `ai/locations/<id>.md` and `.json` for every Utah and New England place, towns included: alerts, current observation, every NWS period at every point, the next 48 hours, the site's snow forecast, and each model (ECMWF, GFS, ICON, GEM, HRRR, NBM, GEFS and ECMWF ensembles) by window (24 h to 15 days), by day and by Insights storm, with snow, water and timing, then the Forecast, Insights and Snow page text.
+- `ai/discussions/<OFFICE>.txt`: the latest NWS Area Forecast Discussion for each office the places use, with its issue time.
+- `ai/pages/*.txt`: long range, All mountains, Snowpack, each mountain's Snow forecast and the US outlook.
+- `ai/index.json`: what's where and when it was captured.
+
+Each run replaces the previous copy (the data branch is a single commit), so nothing accumulates. A section a run couldn't read keeps its last good copy, labeled with its own time (`carriedOver`). The snow outlook job also refreshes the feed's snow and model numbers after each build. Insights leaves a plain copy of its storms on `window.insLast` for the capture; nothing on the page reads it.
+
 ## Code layout
 
 | File | What it holds |

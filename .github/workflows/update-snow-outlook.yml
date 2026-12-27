@@ -55,6 +55,8 @@ jobs:
           git fetch -q --depth 1 origin data && git checkout -q FETCH_HEAD -- . || true
           mkdir -p outlook && cp "$RUNNER_TEMP/new/outlook/"*.json outlook/
           node "$GITHUB_WORKSPACE/scripts/sync-us-snow.mjs" us-snow.json outlook || echo "US map not synced; publishing it as is"
+          # The AI feed's snow and model numbers follow every new outlook (the page text waits for the next capture).
+          node "$GITHUB_WORKSPACE/scripts/build-ai-feed.mjs" . || echo "AI feed not refreshed; publishing the outlook as is"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A

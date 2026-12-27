@@ -1,0 +1,89 @@
+name: Refresh AI feed
+
+# Opens every Weather Window page in a headless browser and saves what it shows (NWS forecasts for every place,
+# Insights, each model, the forecast discussions) to ai/ on the data branch, so Claude can read the dashboard in a
+# chat. Each run replaces the last copy; nothing builds up. See scripts/capture-pages.mjs and scripts/build-ai-feed.mjs.
+on:
+  schedule:
+    # GitHub skips many scheduled runs, so ask every hour; the "due" job stops a run when the last capture is recent.
+    - cron: '7 * * * *'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Only these place ids, comma-separated (blank for every place)
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.due.outputs.go }}
+    steps:
+      - name: Is a new capture due?
+        id: due
+        run: |
+          last=$(curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/data/ai/index.json" | jq -r '.capturedAt // empty' || true)
+          age=$(( ( $(date +%s) - $(date -d "${last:-1970-01-01}" +%s || echo 0) ) / 60 ))
+          echo "Last capture: ${last:-none}, $age minutes ago"
+          if [ "${{ github.event_name }}" != schedule ] || [ "$age" -ge 45 ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+
+  # The capture is long and only reads, so it runs outside the data-branch queue; only the publish waits in it.
+  capture:
+    needs: due
+    if: needs.due.outputs.go == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install headless Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.1
+          npx playwright install --with-deps chromium
+      - name: Read every page
+        env:
+          ONLY: ${{ inputs.only }}
+        run: node scripts/capture-pages.mjs . "$RUNNER_TEMP/capture"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capture
+          path: ${{ runner.temp }}/capture
+          retention-days: 1
+
+  publish:
+    needs: capture
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: data-branch
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: capture
+          path: ${{ runner.temp }}/capture
+      - name: Publish to data branch (single commit, keeps the other data files)
+        run: |
+          mkdir "$RUNNER_TEMP/data" && cd "$RUNNER_TEMP/data"
+          git init -q -b data
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth 1 origin data && git checkout -q FETCH_HEAD -- . || true
+          node "$GITHUB_WORKSPACE/scripts/build-ai-feed.mjs" . "$RUNNER_TEMP/capture"
+          du -sh ai
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && { echo "No change"; exit 0; }
+          git commit -q -m "AI feed $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f origin data
