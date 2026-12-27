@@ -44,7 +44,7 @@ async function settle(ms = 90000) {
     .waitForFunction(
       () => {
         const root = document.querySelector("#content") || document.querySelector("main");
-        const busy = [...(root?.querySelectorAll(".state") || [])].filter((e) => !e.hidden && /^(Loading|Checking|Searching)/.test(e.textContent.trim()));
+        const busy = [...(root?.querySelectorAll(".state") || [])].filter((e) => (e.checkVisibility ? e.checkVisibility() : e.offsetParent !== null) && /^(Loading|Checking|Searching)/.test(e.textContent.trim())); // hidden panels (an unopened hourly table) wait for a tap
         return root?.children.length && !busy.length;
       },
       null,
