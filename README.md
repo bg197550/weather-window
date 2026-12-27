@@ -61,7 +61,7 @@ The copy of `data/long-range.json` on `main` is only a fallback.
 
 ## AI feed (`ai/` on the `data` branch)
 
-So Claude (or any assistant) can answer questions about the dashboard in a chat, `.github/workflows/update-ai-feed.yml` opens every page in headless Chromium about once an hour (`scripts/capture-pages.mjs`, running this checkout's own code) and `scripts/build-ai-feed.mjs` writes what they show:
+So Claude (or any assistant) can answer questions about the dashboard in a chat, `.github/workflows/update-ai-feed.yml` opens every page in headless Chromium up to twice an hour and after each other data job, whenever the last capture is 45 minutes old (`scripts/capture-pages.mjs`, running this checkout's own code) and `scripts/build-ai-feed.mjs` writes what they show:
 
 - `ai/summary.md`: every place in a few lines (next NWS periods, alerts, snow totals, each model's 5-day snow).
 - `ai/locations/<id>.md` and `.json` for every Utah and New England place, towns included: alerts, current observation, every NWS period at every point, the next 48 hours, the site's snow forecast, and each model (ECMWF, GFS, ICON, GEM, HRRR, NBM, GEFS and ECMWF ensembles) by window (24 h to 15 days), by day and by Insights storm, with snow, water and timing, then the Forecast, Insights and Snow page text.
