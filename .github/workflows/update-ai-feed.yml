@@ -3,10 +3,12 @@ name: Refresh AI feed
 # Opens every Weather Window page in a headless browser and saves what it shows (NWS forecasts for every place,
 # Insights, each model, the forecast discussions) to ai/ on the data branch, so Claude can read the dashboard in a
 # chat. Each run replaces the last copy; nothing builds up. See scripts/capture-pages.mjs and scripts/build-ai-feed.mjs.
+# What keeps it hourly: every run ends by waiting until about 52 minutes after the last capture and then starting the
+# next run itself (the "next" job). GitHub skips most scheduled runs here (gaps of 7 to 10 hours on Dec 28), so the
+# schedule and the other data jobs only restart the chain if it ever stops. The "due" job skips a capture when the last
+# one is under 45 minutes old, and the one-run-at-a-time queue below keeps it to a single chain.
 on:
   schedule:
-    # GitHub skips most scheduled runs here (the SNOTEL job, set hourly, runs about every 5 hours), so ask twice an
-    # hour and also after every other data job; the "due" job stops a run when the last capture is under 45 minutes old.
     - cron: '7,37 * * * *'
   workflow_run:
     workflows: [Refresh snow outlook, Refresh SNOTEL data, Refresh long range guidance, Refresh US snow outlook, Refresh forecast scorecard, Refresh resort snow reports]
@@ -17,9 +19,14 @@ on:
         description: Only these place ids, comma-separated (blank for every place)
         required: false
         default: ''
+      force:
+        description: Capture even if the last capture is recent
+        type: boolean
+        default: true
 
 permissions:
   contents: write
+  actions: write # the "next" job starts the following run
 
 # One run at a time: a run that waited here checks "due" only once the one before it has published.
 concurrency:
@@ -36,10 +43,13 @@ jobs:
       - name: Is a new capture due?
         id: due
         run: |
-          last=$(curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/data/ai/index.json" | jq -r '.capturedAt // empty' || true)
+          # Read through the API, not raw.githubusercontent.com, whose copy can be minutes old.
+          last=$(gh api "repos/${{ github.repository }}/contents/ai/index.json?ref=data" -H "Accept: application/vnd.github.raw" | jq -r '.capturedAt // empty' || true)
           age=$(( ( $(date +%s) - $(date -d "${last:-1970-01-01}" +%s || echo 0) ) / 60 ))
           echo "Last capture: ${last:-none}, $age minutes ago"
-          if [ "${{ github.event_name }}" = workflow_dispatch ] || [ "$age" -ge 45 ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+          if [ "${{ inputs.force }}" = true ] || [ "$age" -ge 45 ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   # The capture is long and only reads, so it runs outside the data-branch queue; only the publish waits in it.
   capture:
@@ -96,3 +106,23 @@ jobs:
           git diff --cached --quiet && { echo "No change"; exit 0; }
           git commit -q -m "AI feed $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q -f origin data
+
+  # Starts the next run about 52 minutes after the last capture, whatever this run did. While it waits it holds the
+  # one-run queue, so other triggers in the meantime fold into the run it starts.
+  next:
+    needs: [due, capture, publish]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - name: Wait, then start the next run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(gh api "repos/${{ github.repository }}/contents/ai/index.json?ref=data" -H "Accept: application/vnd.github.raw" | jq -r '.capturedAt // empty' || true)
+          wait=$(( $(date -d "${last:-1970-01-01}" +%s || echo 0) + 3120 - $(date +%s) ))
+          [ "$wait" -lt 240 ] && wait=240
+          [ "$wait" -gt 3300 ] && wait=3300
+          echo "Last capture: ${last:-none}; next run in $((wait / 60)) minutes"
+          sleep "$wait"
+          gh workflow run update-ai-feed.yml -R "${{ github.repository }}" --ref main -f force=false
