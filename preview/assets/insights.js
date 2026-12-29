@@ -1690,7 +1690,7 @@ function stormSection(x, i, s, k, o, section) {
     if (f.lMax - f.l0 >= 300) pts.push(f.lMax);
     if (pts.at(-1) - f.lMin >= 300) pts.push(f.lMin);
     level = f.lMax <= 0 ? "Ground" : `${pts.map((v) => (v < 50 ? "ground" : lv(v))).join(" → ")}${pts.at(-1) < 50 ? "" : " ft"}`;
-    note = f.lMax > base + 250 ? (o.ski ? `Rain or mix at the ${base.toLocaleString()} ft base` : "Rain or mix here") : o.ski ? "All snow at the base" : "Snow here";
+    note = f.lMax > base + 250 ? (o.ski ? `Rain or mix at the ${base.toLocaleString()} ft base` : "Rain or mix here") : o.ski ? "All snow at the base" : f.mixed ? "Near the rain line here" : "Snow here";
   }
   const main = snowy ? "Snow" : "Rain";
   const dry = !snowy && (x.p50 ?? 0) < 0.01; // most runs miss us: say so instead of "0.00″ rain"
