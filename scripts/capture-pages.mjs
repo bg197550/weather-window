@@ -58,7 +58,12 @@ async function settle(ms = 90000) {
 async function contentText() {
   return page.evaluate(() => {
     const el = document.querySelector("#content") || document.querySelector("main");
-    return (el?.innerText || "").replace(/\n{3,}/g, "\n\n").trim();
+    // Folded sections hold much of the detail; open them so the saved copy has everything the page can show.
+    const shut = [...(el?.querySelectorAll("details:not([open])") || [])];
+    shut.forEach((d) => (d.open = true));
+    const text = (el?.innerText || "").replace(/\n{3,}/g, "\n\n").trim();
+    shut.forEach((d) => (d.open = false));
+    return text;
   });
 }
 async function go(path, hash) {

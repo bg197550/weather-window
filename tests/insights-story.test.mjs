@@ -105,3 +105,23 @@ test("southwest flow with a trough to the west isn't called high pressure overhe
   const reg = regional((k, id, v) => (v === "geopotential_height_500hPa" ? (k === 100 ? 5500 : k === 101 ? 5680 : 5700) : v === "wind_direction_500hPa" ? 225 : v === "wind_speed_500hPa" ? 60 : 0));
   assert.deepEqual([...patternRegimes(reg, "utah").regimes.map((r) => r.cls)], ["sw"]);
 });
+
+test("day rows: snow and level by local day, storms tagged, sources on one scale", () => {
+  const s = { Date, Intl, Number, Math, Map, Set, URL, console, window: {}, regionZone: () => "America/Denver", escapeHTML: (x) => String(x) };
+  vm.createContext(s);
+  vm.runInContext(body + "\n;globalThis.__d = { dayRows, sourceRows };", s);
+  const now = Date.parse("2026-12-29T16:00:00Z"), day = 24 * H;
+  const o = {
+    ski: true, base: 6530, summit: 9570, elev: 9570, tz: "America/Denver", built: "2026-12-29T13:00:00Z",
+    segments: [{ date: "2026-12-29", mid: 0, temp: 28 }, { date: "2026-12-30", mid: 2, temp: 25 }, { date: "2026-12-30", mid: 3, temp: 20 }],
+    blocks: [{ a: 24, b: 30, liq: 0.1, med: 5900 }, { a: 30, b: 36, liq: 0.2, med: 7000 }, { a: 36, b: 40, liq: 0, med: 8500 }],
+  };
+  const { list } = s.__d.dayRows(o, null, [{ start: now + day, end: now + day + 10 * H }], "utah", now);
+  assert.equal(list.length, 2);
+  assert.equal(list[1].snow, 5);
+  assert.equal(list[1].level, 7000); // the dry block's 8,500 ft doesn't count
+  assert.equal(list[1].high, 25);
+  assert.deepEqual([...list[0].storms, ...list[1].storms], [1]);
+  const src = s.__d.sourceRows({ snowy: true, models: [{ name: "GFS", snow: 21 }] }, { official: { nws: { snow: 16 }, nbm: { snow: 33, cover: 1 } } });
+  assert.deepEqual([...src.map((r) => `${r.name} ${r.v}`)], ["NWS forecast 16", "National Blend 33", "GFS 21"]);
+});

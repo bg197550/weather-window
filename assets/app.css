@@ -2595,3 +2595,62 @@ p {
 .seg a.active, .seg a[aria-current="page"] { background: var(--ww-surface); color: #d9ecf8; box-shadow: 0 1px 5px #13334820; }
 .reports .seg { width: fit-content; margin: 4px 0 8px; }
 .reportstats a { display: inline-block; padding: 6px 0; }
+
+/* Insights page (insightsPage in assets/insights.js) */
+.ins h5 { margin: 0 0 6px; font-size: 14px; font-weight: 650; color: var(--ww-gold); }
+.ins-bl { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.ins-bl li { line-height: 1.5; }
+.ins-bl li:first-child { font-size: 18px; }
+.ins-bl b, .ins-notes b { color: #cfe2e8; }
+.ins-days table { width: 100%; border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; }
+.ins-days th, .ins-days td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--ww-hair); vertical-align: top; }
+.ins-days thead th { color: var(--ww-muted); font-size: 13px; font-weight: 600; }
+.ins-days tbody th { font-weight: 650; white-space: nowrap; width: 22%; }
+.ins-days tbody th span { font-weight: 400; color: var(--ww-muted); }
+.ins-days tbody th small, .ins-days td:not(:last-child) small { display: block; white-space: normal; }
+.ins-days small { color: var(--ww-muted); font-size: 13px; font-weight: 400; }
+.ins-days td:last-child small { margin-left: 3px; }
+.ins-days .best th { box-shadow: inset 3px 0 0 var(--ww-selected); padding-left: 10px; }
+.ins-days .best th small { color: var(--ww-text); }
+.ins-days .snow { width: 34%; }
+.ins-days .snow b { display: inline-block; min-width: 52px; }
+.ins-days .snow i { display: inline-block; width: calc(100% - 60px); height: 10px; vertical-align: middle; }
+.ins-days .snow u { display: block; height: 100%; border-radius: 5px; background: var(--ww-ice); text-decoration: none; }
+.ins-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.ins-tiles > div { background: rgba(10, 30, 44, 0.55); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.ins-tiles span { color: var(--ww-muted); font-size: 13px; font-weight: 650; }
+.ins-tiles strong { font-size: 18px; line-height: 1.25; }
+.ins-tiles > div:first-child strong { font-size: 28px; line-height: 1; }
+.ins-storm-cols { display: grid; gap: 16px; }
+.ins-storm-cols p { margin: 0 0 10px; line-height: 1.55; }
+.ins-storm-cols .ins-notes { margin: 0; padding-left: 18px; }
+.ins-storm-cols p.source, .ins-days p.source { margin-top: 10px; }
+.ins-src ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.ins-src li { display: grid; grid-template-columns: 110px minmax(0, 1fr) 84px; gap: 10px; align-items: center; font-size: 14px; }
+.ins-src li.main { font-weight: 700; }
+.ins-src em { font-style: normal; font-weight: 600; }
+.ins-cycle-list .ins-src em small { color: var(--ww-muted); font-weight: 400; }
+.src-track { position: relative; height: 16px; border-radius: 4px; background: rgba(10, 30, 44, 0.55); }
+.src-track i { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, rgba(125, 214, 226, 0.34) 0 4px, rgba(125, 214, 226, 0.12) 4px 8px); }
+.src-track b { position: absolute; top: 3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #fff; }
+.src-track b.main { top: 0; width: 6px; height: 16px; margin-left: -3px; border-radius: 2px; background: var(--ww-gold); }
+.ins-pair { display: grid; gap: 16px; }
+.ins-ref > summary { cursor: pointer; padding: 16px 20px; border-radius: 14px; background: var(--ww-surface); font-weight: 650; font-size: 17px; }
+.ins-ref[open] > summary { margin-bottom: 8px; }
+@media (min-width: 1000px) {
+  .ins-storm-cols { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .ins-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+@media (max-width: 640px) {
+  .ins-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ins-tiles > div:first-child { grid-column: 1 / -1; }
+  .ins-days th, .ins-days td { padding-right: 6px; font-size: 14px; }
+  .ins-days .snow { width: 27%; }
+  .ins-days .snow b { min-width: 0; }
+  .ins-days .snow i { display: block; width: 100%; height: 8px; margin-top: 4px; }
+  .ins-src li { grid-template-columns: 96px minmax(0, 1fr) 72px; }
+}
+.ins-cycle-list .ins-storm-body details.ins-more > summary { display: list-item; list-style: revert; padding: 10px 0; min-height: 0; }
+@media (min-width: 1100px) {
+  .ins-cycle, .ins-pair, .ins-afd { grid-column: 1 / -1; }
+}
