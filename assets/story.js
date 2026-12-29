@@ -5,7 +5,7 @@
 const ForecastStory = (() => {
   const H = 3600000;
   const fin = Number.isFinite;
-  const ft = (v) => `${(Math.round(v / 100) * 100).toLocaleString()} ft`;
+  const ft = (v) => (v < 50 ? "ground level" : `${(Math.round(v / 100) * 100).toLocaleString()} ft`);
   const inch = (v) => (v < 1 ? "under an inch" : `${Math.round(v)}″`);
   const range = (lo, hi) => (hi < 1 ? "under an inch" : `${Math.max(0, Math.round(lo))}–${Math.round(hi)}″`);
   const water = (v) => `${(Math.round(v * 20) / 20).toFixed(2).replace(/0$/, "")}″`;
@@ -466,8 +466,10 @@ const ForecastStory = (() => {
     // A change worth naming is 2:1 or more; less than that, or "lighter" without snow levels falling, is
     // one kind of snow, named by the storm's overall ratio.
     const turns = q0 && q1 && q0 !== q1 && Math.abs(rLow - r0) >= 2 && (rLow < r0 || high.med - end.med >= 1000);
-    const quality = !turns ? qualityWord(avg ?? (all == null ? null : Math.round(all))) : `${q0.split(" snow")[0]} → ${q1.toLowerCase()}`;
-    return { ...s, avg, snow, l0: lFirst.med, lMax: high.med, lMaxMs: Date.parse(o.built) + Math.max(high.a, s.wa) * H, lMin: end.med, lMinMs: Date.parse(o.built) + end.b * H, r0, rLow, quality, ratio: avg != null ? `${avg}:1` : r0 != null ? (rLow != null && rLow !== r0 ? `${Math.min(r0, rLow)}–${Math.max(r0, rLow)}:1` : `${r0}:1`) : null };
+    // Under 6″ of snow per inch of water means part of it fell as rain, which isn't a kind of snow.
+    const mixed = avg != null && avg < 6;
+    const quality = mixed ? "Wet snow mixed with rain" : !turns ? qualityWord(avg ?? (all == null ? null : Math.round(all))) : `${q0.split(" snow")[0]} → ${q1.toLowerCase()}`;
+    return { ...s, avg, snow, l0: lFirst.med, lMax: high.med, lMaxMs: Date.parse(o.built) + Math.max(high.a, s.wa) * H, lMin: end.med, lMinMs: Date.parse(o.built) + end.b * H, r0, rLow, mixed, quality, ratio: avg != null ? `${avg}:1` : r0 != null ? (rLow != null && rLow !== r0 ? `${Math.min(r0, rLow)}–${Math.max(r0, rLow)}:1` : `${r0}:1`) : null };
   }
   /* The top of the page: what's coming, the best powder morning, how it will ski and the biggest question, from the same
      storm facts as everything below. */
@@ -681,7 +683,8 @@ const ForecastStory = (() => {
             : `${aboutWater(s.liq, true)} of water${s.nwsLiq ? " in the NWS forecast" : ""}, and less than an inch of snow ${at}.`
           : `${aboutWater(s.liq, true)} of water${trace ? " in the middle forecast" : ""}, which works out to ${s.snow.mid < 1 ? "under an inch" : `about ${inch(s.snow.mid)}`} ${at}${likelyText(s.snow)}.`;
       const word = qualityWord(s.avg ?? s.r0);
-      if (s.r0 != null && s.r0 <= 10 && s.snow.mid >= 1) ws += ` It starts heavy and wet, which holds totals down${s.rLow > s.r0 + 3 ? "; colder air later makes it lighter" : ""}.`;
+      if (s.mixed && s.snow.mid >= 1) ws += " Part of that water falls as rain, and the snow is wet.";
+      else if (s.r0 != null && s.r0 <= 10 && s.snow.mid >= 1) ws += ` It starts heavy and wet, which holds totals down${s.rLow > s.r0 + 3 ? "; colder air later makes it lighter" : ""}.`;
       else if (s.quality?.includes("→") && s.rLow > s.r0 && s.snow.mid >= 1) ws += ` The snow gets lighter and drier as colder air arrives (about ${s.avg ?? s.rLow}:1 overall).`;
       else if (word && s.snow.mid >= 1) ws += /^Light/.test(word) ? ` Cold air means light, dry snow (about ${s.avg ?? s.r0}:1).` : ` ${word} (about ${s.avg ?? s.r0}:1).`;
       p.push(ws);

@@ -1633,7 +1633,7 @@ function daysCard(o, data, storms, section, best) {
       const amt = d.snow >= 0.5 ? `${Math.round(d.snow)}″` : rain ? `${d.liq.toFixed(1)}″ rain` : d.liq >= 0.02 ? "trace" : "–";
       const lvl = d.level == null ? "–" : d.level <= 0 ? "ground" : `${(Math.round(d.level / 100) * 100).toLocaleString()} ft`;
       const mix = d.level != null && d.level > base + 250 && d.liq >= 0.05;
-      return `<tr${d.date === best?.date ? ' class="best"' : ""}><th scope="row">${nm} <span>${noon.getUTCDate()}</span>${tags ? `<small>${tags}</small>` : ""}</th><td class="snow"><b>${amt}</b><i aria-hidden="true"><u style="width:${d.snow < 0.5 ? 0 : ((d.snow / top) * 100).toFixed(0)}%"></u></i></td><td>${lvl}${mix ? `<small>rain${o.ski ? " at base" : " possible"}</small>` : ""}</td><td>${d.high == null ? "–" : `${Math.round(d.high)}°`}</td><td>${d.wind == null ? "–" : `${Math.round(d.wind / 5) * 5}`}<small>mph</small></td></tr>`;
+      return `<tr${d.date === best?.date ? ' class="best"' : ""}><th scope="row">${nm} <span>${noon.getUTCDate()}</span>${tags ? `<small>${tags}</small>` : ""}</th><td class="snow"><b>${amt}</b><i aria-hidden="true"><u style="width:${d.snow < 0.5 ? 0 : ((d.snow / top) * 100).toFixed(0)}%"></u></i></td><td>${lvl}${mix ? `<small>rain${o.ski ? " at base" : " possible"}</small>` : ""}</td><td>${d.high == null ? "–" : `${Math.round(d.high)}°`}</td><td>${d.wind == null ? "–" : d.wind < 5 ? "light" : `${Math.round(d.wind / 5) * 5}<small>mph</small>`}</td></tr>`;
     })
     .join("");
   const t10 = o.totals?.[10];
@@ -1689,14 +1689,15 @@ function stormSection(x, i, s, k, o, section) {
     const pts = [f.l0];
     if (f.lMax - f.l0 >= 300) pts.push(f.lMax);
     if (pts.at(-1) - f.lMin >= 300) pts.push(f.lMin);
-    level = f.lMax <= 0 ? "Ground" : `${pts.map((v) => lv(Math.max(0, v))).join(" → ")} ft`;
+    level = f.lMax <= 0 ? "Ground" : `${pts.map((v) => (v < 50 ? "ground" : lv(v))).join(" → ")}${pts.at(-1) < 50 ? "" : " ft"}`;
     note = f.lMax > base + 250 ? (o.ski ? `Rain or mix at the ${base.toLocaleString()} ft base` : "Rain or mix here") : o.ski ? "All snow at the base" : "Snow here";
   }
   const main = snowy ? "Snow" : "Rain";
+  const dry = !snowy && (x.p50 ?? 0) < 0.01; // most runs miss us: say so instead of "0.00″ rain"
   const tiles = [
-    [main, `${fmtAmt(x.p50, snowy)}`, x.p10 != null ? `likely ${rngAmt(x.p10, x.p90, snowy)}` : ""],
+    [main, dry ? "Likely dry" : fmtAmt(x.p50, snowy), x.p10 == null ? "" : dry ? `up to ${fmtAmt(x.p90, false)} if it comes closer` : `likely ${rngAmt(x.p10, x.p90, snowy)}`],
     ["Snow level", level, note],
-    snowy && f?.quality ? ["Snow quality", f.quality.replace(/ snow$/, ""), `${f.ratio}, from ${f.liq.toFixed(1)}″ of water`] : null,
+    snowy && f?.quality ? ["Snow quality", f.quality.replace(/ snow$/, ""), f.mixed ? `from ${f.liq.toFixed(1)}″ of water` : `${f.ratio}, from ${f.liq.toFixed(1)}″ of water`] : null,
   ].filter(Boolean);
   const notes = s?.notes || [];
   const li = (n) => `<li><b>${escapeHTML(n.label)}:</b> ${escapeHTML(n.text)}</li>`;
@@ -1704,7 +1705,7 @@ function stormSection(x, i, s, k, o, section) {
   const more = notes.filter((n) => !WHY_LABELS.includes(n.label));
   // Local knowledge, kept as words until past storms show how much it's worth in inches.
   const local = o.slug === "deer-valley" && snowy && x.dir700 >= 190 && x.dir700 < 248 ? "Deer Valley tends to do well in southwest flow like this. The amounts here don't include a boost for it." : "";
-  return `<li><details${i === 0 ? " open" : ""}><summary><b>Storm ${i + 1}</b><span>${escapeHTML(x.current ? `Now → ${partOfDay(x.end, section)}` : `${cap(partOfDay(x.start, section))} → ${partOfDay(x.end, section)}`)}</span><span class="amt">${fmtAmt(x.p50, snowy)}${snowy ? "" : " rain"} ${x.p10 != null ? `<small class="rng">(${rngAmt(x.p10, x.p90, snowy)})</small>` : ""}</span><span class="ins-conf ins-conf-${(x.conf || "na").toLowerCase()}">${x.conf ? `${x.conf} confidence` : "Too far out to rate"}</span><span class="ins-open" aria-hidden="true"></span></summary><div class="ins-storm-body"><div class="ins-tiles">${tiles.map(([a, b, c]) => `<div><span>${a}</span><strong>${escapeHTML(b)}</strong><small>${escapeHTML(c)}</small></div>`).join("")}</div><div class="ins-storm-cols"><div>${s ? `<p>${escapeHTML(s.brief)}</p>` : ""}${local ? `<p class="ins-local"><b>Local note:</b> ${local}</p>` : ""}${s?.across ? `<p>${escapeHTML(s.across)}</p>` : ""}${why.length ? `<h5>How sure is this?</h5><ul class="ins-notes">${why.map(li).join("")}</ul>` : ""}</div>${sourcesChart(x, k)}</div><details class="ins-more"><summary>Odds, storm track and model details</summary>${more.length ? `<ul class="ins-notes">${more.map(li).join("")}</ul>` : ""}${stormCard(x, section, i, true, true)}</details></div></details></li>`;
+  return `<li><details${i === 0 ? " open" : ""}><summary><b>Storm ${i + 1}</b><span>${escapeHTML(x.current ? `Now → ${partOfDay(x.end, section)}` : `${cap(partOfDay(x.start, section))} → ${partOfDay(x.end, section)}`)}</span><span class="amt">${dry ? "Likely dry" : `${fmtAmt(x.p50, snowy)}${snowy ? "" : " rain"}`} ${x.p10 != null && !dry ? `<small class="rng">(${rngAmt(x.p10, x.p90, snowy)})</small>` : ""}</span><span class="ins-conf ins-conf-${(x.conf || "na").toLowerCase()}">${x.conf ? `${x.conf} confidence` : "Too far out to rate"}</span><span class="ins-open" aria-hidden="true"></span></summary><div class="ins-storm-body"><div class="ins-tiles">${tiles.map(([a, b, c]) => `<div><span>${a}</span><strong>${escapeHTML(b)}</strong><small>${escapeHTML(c)}</small></div>`).join("")}</div><div class="ins-storm-cols"><div>${s ? `<p>${escapeHTML(s.brief)}</p>` : ""}${local ? `<p class="ins-local"><b>Local note:</b> ${local}</p>` : ""}${s?.across ? `<p>${escapeHTML(s.across)}</p>` : ""}${why.length ? `<h5>How sure is this?</h5><ul class="ins-notes">${why.map(li).join("")}</ul>` : ""}</div>${sourcesChart(x, k)}</div><details class="ins-more"><summary>Odds, storm track and model details</summary>${more.length ? `<ul class="ins-notes">${more.map(li).join("")}</ul>` : ""}${stormCard(x, section, i, true, true)}</details></div></details></li>`;
 }
 function insightsPage(st, storms, kinds, o, data, section, pt) {
   const best = st.bottom?.find((b) => b.date) || null;

@@ -536,3 +536,10 @@ test("bottom line: storms, best powder morning, and a blend far above NWS reads 
   assert.doesNotMatch(lab["What to watch"], /lake effect|northwest flow/);
   assert.doesNotMatch(Story.html(st), /<h4>Summary<\/h4>/);
 });
+test("snow that's part rain isn't given a snow-to-water ratio as if it were powder", () => {
+  const o = outlook();
+  o.water = o.mid.map((v) => v / 3);
+  const f = Story.facts(o, Date.parse(o.built), Date.parse(o.built) + 30 * 3600e3);
+  assert.equal(f.quality, "Wet snow mixed with rain");
+  assert.match(Story.build(o, { section: "utah", now: Date.parse("2026-11-17T13:30:00Z") }).short[0].text, /Part of that water falls as rain/);
+});
