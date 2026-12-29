@@ -528,9 +528,9 @@ test("bottom line: storms, best powder morning, and a blend far above NWS reads 
   ];
   const st = Story.build(o, { section: "utah", kinds, now: t0 + 1800e3 });
   const b = Object.fromEntries(st.bottom.map((x) => [x.label, x.text]));
-  assert.match(b["What's coming"], /^Two storms worth watching: about 11″ Tuesday–Wednesday, then about 18″ Friday–Saturday\. Together that's about 29″ at the summit\.$/);
-  assert.match(b["Best powder morning"], /^Saturday, with about 11″/);
-  assert.match(b["Biggest question"], /treat the blend as the high end/);
+  assert.match(b["What's coming"], /^About 11″ Tuesday–Wednesday, then about 18″ Friday–Saturday\. About 29″ in all at the summit\.$/);
+  assert.match(b["Best powder morning"], /^Saturday, about 11″ overnight/);
+  assert.match(b["Biggest question"], /NWS says 11″; the National Blend's 30″ is the high end/);
   const lab = Object.fromEntries(st.short[0].notes.map((n) => [n.label, n.text]));
   assert.match(lab["Heads up"], /high-end scenario/);
   assert.doesNotMatch(lab["What to watch"], /lake effect|northwest flow/);
@@ -542,4 +542,11 @@ test("snow that's part rain isn't given a snow-to-water ratio as if it were powd
   const f = Story.facts(o, Date.parse(o.built), Date.parse(o.built) + 30 * 3600e3);
   assert.equal(f.quality, "Wet snow mixed with rain");
   assert.match(Story.build(o, { section: "utah", now: Date.parse("2026-11-17T13:30:00Z") }).short[0].text, /Part of that water falls as rain/);
+});
+
+test("the bottom line stays short: four lines, about 70 words", () => {
+  const o = outlook();
+  const st = Story.build(o, { section: "utah", now: Date.parse("2026-11-17T13:30:00Z") });
+  const words = st.bottom.map((b) => `${b.label} ${b.text}`).join(" ").split(/\s+/).length;
+  assert.ok(st.bottom.length <= 4 && words <= 70, `${words} words`);
 });

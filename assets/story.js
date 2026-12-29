@@ -473,7 +473,7 @@ const ForecastStory = (() => {
   }
   /* The top of the page: what's coming, the best powder morning, how it will ski and the biggest question, from the same
      storm facts as everything below. */
-  function bottomLine(o, S, { c, now, base, what, change = "" }) {
+  function bottomLine(o, S, { c, now, base, what }) {
     if (!S.length) return [];
     const out = [];
     const at = o.ski ? "at the summit" : "here";
@@ -492,14 +492,15 @@ const ForecastStory = (() => {
     const snowy = lead.filter((s) => s.snow.mid >= 1);
     let t;
     if (lead.length > 1) {
-      t = `${lead.length === 2 ? "Two" : "Three"} storms worth watching: ${lead.map((s) => `${amt(s)} ${span(s)}`).join(", then ")}.`;
-      if (snowy.length === lead.length) t += ` Together that's about ${inch(snowy.reduce((x, s) => x + s.snow.mid, 0))} ${at}.`;
+      t = cap(lead.map((s) => `${amt(s)} ${span(s)}`).join(", then "));
+      t += snowy.length === lead.length ? `. About ${inch(snowy.reduce((x, s) => x + s.snow.mid, 0))} in all ${at}.` : ".";
     } else {
       const s = lead[0];
       t = `${cap(amt(s))} ${at} ${span(s)}${s.snow.hi >= 1 ? likelyText(s.snow) : ""}.`;
     }
-    if (rest.length) t += ` ${main.length ? "Lighter" : "After that"}: ${rest.map((s) => `${span(s)} (${amt(s)})`).join("; ")}.`;
-    out.push({ label: "What's coming", text: `${t}${change ? ` ${change}` : ""}` });
+    // Lighter storms are in the day-by-day table; name the next one only when nothing bigger is coming.
+    if (rest.length && !main.length) t += ` Next: ${amt(rest[0])} ${span(rest[0])}.`;
+    out.push({ label: "What's coming", text: t });
 
     if (o.ski) {
       // Fresh snow by 10 AM since the lifts closed at 4 PM the day before, for each of the next 7 mornings.
@@ -518,9 +519,9 @@ const ForecastStory = (() => {
       const [a, b] = ranked;
       if (a) {
         const far = a.ms - now > 3 * 24 * H;
-        const second = b && b.fresh >= 0.5 * a.fresh ? Math.round(b.fresh) === Math.round(a.fresh) ? ` ${wd(b.ms)} looks similar.` : ` ${wd(b.ms)} is next, with about ${inch(b.fresh)}.` : "";
-        out.push({ label: "Best powder morning", date: c.local(a.ms).date, fresh: a.fresh, text: `${cap(wd(a.ms))}, with about ${inch(a.fresh)} of new snow ${at} from 4 PM the day before to 10 AM.${second}${far ? " It's still days out, so the timing could shift." : ""}` });
-      } else if (soon.some((s) => s.snow.mid >= 1)) out.push({ label: "Best powder morning", text: 'No morning stands out yet: none has 3″ or more of overnight snow in the forecast.' });
+        const second = b && b.fresh >= 0.5 * a.fresh ? Math.round(b.fresh) === Math.round(a.fresh) ? ` ${wd(b.ms)} looks similar.` : ` ${wd(b.ms)} is next (${inch(b.fresh)}).` : "";
+        out.push({ label: "Best powder morning", date: c.local(a.ms).date, fresh: a.fresh, text: `${cap(wd(a.ms))}, about ${inch(a.fresh)} overnight.${second}${far ? " Timing could shift." : ""}` });
+      } else if (soon.some((s) => s.snow.mid >= 1)) out.push({ label: "Best powder morning", text: "None stands out yet." });
 
       const ski = lead.filter((s) => s.snow.mid >= 1 && s.quality);
       if (ski.length) {
@@ -531,7 +532,7 @@ const ForecastStory = (() => {
         });
         let line = q.every((x) => x.w === q[0].w) ? `${cap(q[0].w)}${q.length > 1 ? " in each storm" : ""}.` : `${cap(q.map((x) => `${x.w} ${span(x.s)}`).join(", then "))}.`;
         const w = q.filter((x) => x.wet);
-        if (w.length) line += ` Rain or a mix is possible at the base (${base.toLocaleString()} ft) ${w.map(({ s }) => (s.lMax - s.l0 < 300 && s.lMax - s.lMin >= 1000 ? `at the start of the ${span(s)} storm` : span(s))).join(" and ")}, with snow levels up to about ${ft(Math.max(...w.map((x) => x.s.lMax)))}.`;
+        if (w.length) line += ` Rain or a mix is possible at the base (${base.toLocaleString()} ft).`;
         out.push({ label: "How it will ski", text: line });
       }
     }
@@ -539,13 +540,12 @@ const ForecastStory = (() => {
     const open = lead.find((s) => s.meta?.offBig || s.meta?.probBig) || lead.find((s) => s.meta?.big) || lead.find((s) => s.meta?.wide);
     if (open) {
       const m = open.meta;
-      let q = `How much falls ${span(open)}. `;
+      let q = `How much falls ${span(open)}${m.sc && m.wide ? `: likely ${range(m.sc.lo, m.sc.hi)}` : ""}. `;
       if (m.official && m.zp) q += `NWS gives about ${m.zp.pct}% odds of ${m.zp.amt}″ or more${m.zp.where ? ` in the ${m.zp.where.replace(/^the /i, "")}` : ""}, well above the models here.`;
       else if (m.nwsBig) q += `The NWS forecast is about ${inch(m.nwsS)}, well above the models here.`;
-      else if (m.offBig && m.nbm && m.nwsS != null) q += `One NWS input, the National Blend, has about ${inch(m.nbm.snow)}, but the NWS forecast itself is ${m.nwsS < 1 ? "under an inch" : `about ${inch(m.nwsS)}`}, so treat the blend as the high end.`;
+      else if (m.offBig && m.nbm && m.nwsS != null) q += `NWS says ${m.nwsS < 1 ? "under an inch" : inch(m.nwsS)}; the National Blend's ${inch(m.nbm.snow)} is the high end.`;
       else if (m.offBig && m.nbm) q += `The National Blend, which NWS forecasts start from, has about ${inch(m.nbm.snow)}, well above the models here.`;
       else if (m.big) q += `NWS forecasters see ${m.nv.odds ? `${m.nv.odds} odds of ` : "a chance of "}up to ${m.nv.maxIn}″${m.nv.zone ? ` in the ${m.nv.zone}` : ""}.`;
-      if (m.sc && m.wide) q = `${q.trim()} The likely range is ${range(m.sc.lo, m.sc.hi)}.`;
       out.push({ label: "Biggest question", text: q.trim() });
     }
     return out;
@@ -807,7 +807,7 @@ const ForecastStory = (() => {
 
       const title = `${s.i === 0 ? (s.ongoing ? "Current storm" : "Next storm") : `Storm ${s.i + 1}`} · ${c.dayName(s.fromMs)}${c.dayName(s.fromMs) === c.dayName(s.toMs) ? "" : ` → ${c.dayName(s.toMs)}`}`;
       // brief: the same paragraph without the amounts and quality (the page shows those as tiles) or the other mountains.
-      return { title, text: p.join(" "), brief: p.filter((x) => x !== ws && x !== g).join(" "), across: g, notes, level: s.level || null, fromMs: s.fromMs, toMs: s.toMs };
+      return { title, text: p.join(" "), brief: p.filter((x) => x !== ws && x !== g && !/^Snow levels /.test(x)).join(" "), across: g, notes, level: s.level || null, fromMs: s.fromMs, toMs: s.toMs };
     });
 
     // Headline: the stakes, when the outcome is wide open or the storm is big.
@@ -870,7 +870,7 @@ const ForecastStory = (() => {
     if (best && best.share >= 0.25) ext.push(`Looking further out, about ${Math.round(best.share * 10) * 10}% of the ${best.n} ensemble runs show another 2″ or more around ${c.dateName(c.at(best.d * 24 + 12))}; too far out to count on.`);
     else if (days.length) ext.push(`Further out, most ensemble runs stay mostly dry through ${c.dateName(c.at(15 * 24 - 12))}.`);
 
-    return { headline, bottom: bottomLine(o, S, { c, now, base, what, change: sum1.find((x) => x.startsWith("The next 10 days")) || "" }), nwsView: sum1.find((x) => x.startsWith("NWS forecasters see")) || "", summary: sum1.join(" "), short, extended: ext.join(" "), big: bigPicture(pattern, c, S.filter((s) => s.snow.mid >= 2 || s.liq >= 0.2)), afdQuote };
+    return { headline, bottom: bottomLine(o, S, { c, now, base, what }), nwsView: sum1.find((x) => x.startsWith("NWS forecasters see")) || "", summary: sum1.join(" "), short, extended: ext.join(" "), big: bigPicture(pattern, c, S.filter((s) => s.snow.mid >= 2 || s.liq >= 0.2)), afdQuote };
   }
   /* ---- Recent snow: what the last storm actually left, measured at NRCS SNOTEL sites (data/snotel.json). ---- */
   const SNOTEL_NEAR = {

@@ -240,7 +240,7 @@ function forecastView() {
           )
           .join("")}</nav>`
       : ""
-  }${mode === "insights" || (mode === "forecast" && place.p.length > 1) ? `<p class="source">NWS forecasts use a grid of roughly 2.5 km. When two points fall in the same grid square they share one forecast and are shown once. Point elevations are approximate; each card shows the NWS grid elevation.</p>` : ""}`;
+  }${(mode === "forecast" && place.p.length > 1) ? `<p class="source">NWS forecasts use a grid of roughly 2.5 km. When two points fall in the same grid square they share one forecast and are shown once. Point elevations are approximate; each card shows the NWS grid elevation.</p>` : ""}`;
   const show = (sec, i) => {
     const target = (sec === "utah" ? utah : ne)[i];
     if (mode === "mountain" && sec === "utah" && target?.p.length > 1 && !target.searched)
@@ -474,12 +474,7 @@ async function loadOverview(place, section) {
             )
             .join("")}</div>`
         : ""
-    }<div class="ins" id="ins" data-key="${pts[daysPick].p.slice(0, 2).join(",")}"></div><details class="ins-ref ov-hourly"><summary>Hour by hour, next 48 hours</summary><article class="card afd-card hourly-card" id="hourly"><div class="state">Loading hourly forecast…</div></article></details><details class="ins-ref ov-models"><summary>Model comparison, day by day</summary><article class="card afd-card" id="model-comparison"><div class="state">Loading model comparison…</div></article></details><p class="ins-afd-link ov-afd-link"><button type="button" class="linkish" data-view="afd">Read the full NWS forecast discussion ›</button></p>`;
-    el.querySelector(".ov-afd-link button").onclick = () => {
-      view[section] = "afd";
-      render();
-      scrollTo(0, 0);
-    };
+    }<div class="ins" id="ins" data-key="${pts[daysPick].p.slice(0, 2).join(",")}"></div><details class="ins-ref ov-hourly"><summary>Hour by hour, next 48 hours</summary><article class="card afd-card hourly-card" id="hourly"><div class="state">Loading hourly forecast…</div></article></details><details class="ins-ref ov-models"><summary>Model comparison, day by day</summary><article class="card afd-card" id="model-comparison"><div class="state">Loading model comparison…</div></article></details>`;
     el.querySelectorAll("[data-elev]").forEach(
       (b) =>
         (b.onclick = () => {
