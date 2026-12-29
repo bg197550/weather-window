@@ -94,7 +94,7 @@ for (const pl of places) {
       async ({ section, i }) => {
         const place = (section === "utah" ? utah : ne)[i];
         const err = (e) => String(e?.message || e);
-        const pts = await uniquePoints(place, true).catch(() => place.p.map((p) => ({ p, label: p[2], merged: [{ p }] })));
+        const pts = await (typeof forecastPoints === "function" ? forecastPoints(place, section) : uniquePoints(place, true)).catch(() => place.p.map((p) => ({ p, label: p[2], merged: [{ p }] })));
         const points = [];
         for (const pt of pts) {
           const x = { label: pt.label, lat: pt.p[0], lon: pt.p[1], where: pt.p[2], covers: pt.merged.map((m) => m.p[2]) };
@@ -111,7 +111,7 @@ for (const pl of places) {
             x.forecastError = err(e);
           }
           try {
-            const o = await observation(pt.p);
+            const o = await observation(pt.obsP || pt.p);
             x.observed = { station: o.station, id: o.id, elevFt: o.elevFt, time: new Date(o.time).toISOString(), stale: !!o.stale, tempF: o.temp, weather: o.text, windMph: o.wind, gustMph: o.gust, windDir: o.dir, humidity: o.humidity, windChillF: o.windChill };
           } catch (e) {
             x.observedError = err(e);

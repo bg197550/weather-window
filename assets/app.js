@@ -328,6 +328,43 @@ async function uniquePoints(place, primaryFirst = false) {
   });
   return out;
 }
+/* The Forecast page's points: the place's distinct NWS squares, with the peak forecast taken from the NWS square the
+   Snow section uses for the summit (the highest square near it), so the peak text and the summit snow totals agree.
+   The peak keeps its own spot for current conditions (obsP). Falls back to uniquePoints() if that square is unknown. */
+async function forecastPoints(place, section) {
+  const pts = await uniquePoints(place, true);
+  if (place.p.length < 2 || place.searched || typeof SnowCore === "undefined") return pts;
+  try {
+    const sum = await Promise.race([SnowCore.summary(), new Promise((_, no) => setTimeout(() => no(Error("slow")), 5000))]);
+    const cell = sum?.cells?.[slug(place.name)];
+    if (!/^[A-Z]{3}\/\d+,\d+$/.test(cell || "")) return pts;
+    const i = place.p.length - 1,
+      peak = place.p[i];
+    const f = await getJSON(`https://api.weather.gov/gridpoints/${cell}/forecast`);
+    const ring = (f.geometry?.coordinates?.[0] || []).slice(0, 4);
+    if (ring.length < 4) return pts;
+    const sp = [+(ring.reduce((a, c) => a + c[1], 0) / 4).toFixed(4), +(ring.reduce((a, c) => a + c[0], 0) / 4).toFixed(4), peak[2]];
+    const m = await pointMeta(sp);
+    if (`${m.gridId}/${m.gridX},${m.gridY}` !== cell) return pts;
+    const out = pts
+      .map((pt) => {
+        const merged = pt.merged.filter((x) => x.p !== peak);
+        if (merged.length === pt.merged.length) return pt;
+        if (!merged.length) return null;
+        const role = merged[0].p[2].split(" · ")[0];
+        return { ...pt, p: merged[0].p, i: merged[0].i, role, label: role, merged };
+      })
+      .filter(Boolean);
+    const same = out.find((o) => o.key === cell);
+    if (same) {
+      same.merged.push({ p: peak, i });
+      same.label = `${same.role} & peak`;
+    } else out.push({ p: sp, i, key: cell, role: "Peak", label: "Peak", merged: [{ p: peak, i }], summit: true, obsP: peak });
+    return out;
+  } catch {
+    return pts;
+  }
+}
 function pointElevFt(p) {
   const m = p[2].match(/~([\d,]+)\s*ft/);
   return m ? +m[1].replace(/,/g, "") : null;
@@ -347,7 +384,7 @@ function pointDetail(pt, gridFt) {
     });
     return `<div class="muted">${parts.join(" and ")} fall in one NWS grid square${gridFt != null ? ` averaging ${gridFt.toLocaleString()} ft` : ""}, so they share one forecast.</div>${note(Math.max(...pt.merged.map((x) => pointElevFt(x.p) ?? -1)))}`;
   }
-  return `<div class="muted">Selected point${where(pt.p) ? " · " + escapeHTML(where(pt.p)) : ""}${gridFt != null ? ` · NWS grid ${gridFt.toLocaleString()} ft` : ""}</div>${note(pointElevFt(pt.p))}`;
+  return `<div class="muted">Selected point${where(pt.p) ? " · " + escapeHTML(where(pt.p)) : ""}${gridFt != null ? ` · NWS grid ${gridFt.toLocaleString()} ft` : ""}${pt.summit ? "<br>The highest NWS grid square near the summit, the same one the Snow forecast uses." : ""}</div>${note(pointElevFt(pt.p))}`;
 }
 async function pointForecast(p) {
   const key = p.slice(0, 2).join(",");
@@ -673,13 +710,14 @@ async function loadDiscussion(place, section) {
   };
   let pts;
   try {
-    pts = await uniquePoints(place, true);
+    if (multi) pointForecast(place.p[0]).catch(() => {}); // start the mid-mountain forecast while the peak square is looked up
+    pts = await forecastPoints(place, section);
   } catch {
     pts = place.p.map((p, i) => ({ p, i, role: p[2].split(" · ")[0], label: p[2].split(" · ")[0], merged: [{ p, i }] }));
   }
   if (!wrap.isConnected) return;
   let pick = Math.min(forecastPointPick[place.name] || 0, pts.length - 1);
-  loadObs(pts[pick].p, obsSlot);
+  loadObs(pts[pick].obsP || pts[pick].p, obsSlot);
   let seq = 0;
   async function showPoint(pt, k, card) {
     const mine = ++seq;
@@ -729,7 +767,7 @@ async function loadDiscussion(place, section) {
         primaryCard.querySelector(":scope > .forecast-point-meta").innerHTML = "";
         primaryCard.querySelector(":scope > .forecast-periods-host").innerHTML = '<div class="state">Loading NWS forecast…</div>';
         obsSlot.innerHTML = "Loading current conditions…";
-        loadObs(pts[k].p, obsSlot);
+        loadObs(pts[k].obsP || pts[k].p, obsSlot);
         showPoint(pts[k], k, primaryCard);
       };
     });
