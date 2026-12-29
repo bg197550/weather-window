@@ -1540,12 +1540,13 @@ function avyZone(fc, lat, lon) {
   return null;
 }
 const AVY_WORD = { 1: "Low", 2: "Moderate", 3: "Considerable", 4: "High", 5: "Extreme" };
-function avyLine(o) {
+function avyLine(o, short = false) {
   const z = o && o.lat != null && avyZone(insAvy, o.lat, o.lon);
   if (!z || z.off_season) return "";
   const lvl = z.danger_level;
   const what = AVY_WORD[lvl] ? `<b>${AVY_WORD[lvl]}</b> (${lvl} of 5)` : "no danger rating issued today";
   const warn = z.warning?.product ? " <b>Avalanche warning in effect.</b>" : "";
+  if (short) return `<p class="ins-avy"><b>Avalanche danger:</b> ${what}.${warn} <a href="${escapeHTML(z.link || "https://utahavalanchecenter.org/")}" target="_blank" rel="noopener">Full forecast ›</a></p>`;
   const adv = AVY_WORD[lvl] && z.travel_advice ? ` ${escapeHTML(z.travel_advice)}` : "";
   return `<p class="ins-avy"><b>Backcountry avalanche danger · ${escapeHTML(z.name)} (UAC):</b> ${what}.${warn}${adv} <a class="xlink" href="${escapeHTML(z.link || "https://utahavalanchecenter.org/")}" target="_blank" rel="noopener">Full forecast ›</a></p>`;
 }
@@ -1575,9 +1576,9 @@ function storyCard(o, kinds, data, section, sum, pt) {
     return "";
   }
 }
-/* ---------- The Insights page: decide first, then each storm once, then the background ----------
-   1 Bottom line  2 Day by day  3 Each storm (story, tiles and every source on one scale)  4 Further out
-   5 Track record. Longer numbers are folded inside the section they explain. */
+/* ---------- The Insights page: short by default, detail on tap ----------
+   Open: 1 Bottom line  2 The next 7 days  3 One row per storm.
+   Folded: each storm's story and sources, days 8-10, the pattern, the track record, NWS key messages, hourly, models. */
 /* One row per local day from the shared outlook: new snow, rain, highest snow level while it's precipitating, high, wind. */
 function dayRows(o, det, storms, section, now = Date.now()) {
   const zone = o.tz || regionZone(section);
@@ -1624,18 +1625,17 @@ function daysCard(o, data, storms, section, best) {
   const top = Math.max(6, ...list.map((d) => d.snow));
   const today = new Date().toLocaleDateString("en-CA", { timeZone: o.tz || regionZone(section) });
   const base = o.base ?? o.elev;
-  const rows = list
-    .map((d) => {
+  const row = (d) => {
       const noon = new Date(d.date + "T12:00:00Z");
       const nm = d.date === today ? "Today" : noon.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
-      const tags = [d.storms.length ? `Storm ${d.storms.join(" & ")}` : "", d.date === best?.date ? `★ Best morning, ${Math.round(best.fresh)}″ by 10 AM` : ""].filter(Boolean).join(" · ");
+      const tags = [d.date === best?.date ? "★ Best morning" : ""].filter(Boolean).join(" · ");
       const rain = d.snow < 0.5 && d.liq >= 0.05 && d.level != null && d.level > base;
       const amt = d.snow >= 0.5 ? `${Math.round(d.snow)}″` : rain ? `${d.liq.toFixed(1)}″ rain` : d.liq >= 0.02 ? "trace" : "–";
       const lvl = d.level == null ? "–" : d.level <= 0 ? "ground" : `${(Math.round(d.level / 100) * 100).toLocaleString()} ft`;
       const mix = d.level != null && d.level > base + 250 && d.liq >= 0.05;
-      return `<tr${d.date === best?.date ? ' class="best"' : ""}><th scope="row">${nm} <span>${noon.getUTCDate()}</span>${tags ? `<small>${tags}</small>` : ""}</th><td class="snow"><b>${amt}</b><i aria-hidden="true"><u style="width:${d.snow < 0.5 ? 0 : ((d.snow / top) * 100).toFixed(0)}%"></u></i></td><td>${lvl}${mix ? `<small>rain${o.ski ? " at base" : " possible"}</small>` : ""}</td><td>${d.high == null ? "–" : `${Math.round(d.high)}°`}</td><td>${d.wind == null ? "–" : d.wind < 5 ? "light" : `${Math.round(d.wind / 5) * 5}<small>mph</small>`}</td></tr>`;
-    })
-    .join("");
+      return `<tr${d.date === best?.date ? ' class="best"' : ""}><th scope="row">${nm} <span>${noon.getUTCDate()}</span>${tags ? `<small>${tags}</small>` : ""}</th><td class="snow"><b>${amt}</b><i aria-hidden="true"><u style="width:${d.snow < 0.5 ? 0 : ((d.snow / top) * 100).toFixed(0)}%"></u></i></td><td>${lvl}${mix ? `<small>rain${o.ski ? " at base" : ""}</small>` : ""}</td><td>${d.high == null ? "–" : `${Math.round(d.high)}°`}</td><td>${d.wind == null ? "–" : d.wind < 5 ? "light" : `${Math.round(d.wind / 5) * 5}<small>mph</small>`}</td></tr>`;
+    };
+  const table = (l) => `<table><thead><tr><th scope="col">Day</th><th scope="col">New snow</th><th scope="col">Snow level</th><th scope="col">High</th><th scope="col">Wind</th></tr></thead><tbody>${l.map(row).join("")}</tbody></table>`;
   const t10 = o.totals?.[10];
   const band = t10 ? bandFromOutlook(o) : null;
   let total = "";
@@ -1644,9 +1644,9 @@ function daysCard(o, data, storms, section, best) {
     band.p10[10] = Math.min(t10.lo, t10.mid);
     band.p50[10] = t10.mid;
     band.p90[10] = Math.max(t10.hi, t10.mid);
-    total = `<details class="ins-more"><summary>10-day total: about ${fmtAmt(t10.mid, true)} (likely ${rngAmt(band.p10[10], band.p90[10], true)})</summary>${bandChart(band, storms, section)}</details>`;
+    total = `<details class="ins-more"><summary>10-day total: about ${fmtAmt(t10.mid, true)} (likely ${rngAmt(band.p10[10], band.p90[10], true)})</summary>${list.length > 7 ? table(list.slice(7)) : ""}${bandChart(band, storms, section)}<p class="source">${o.ski ? `Snow and high at the summit (${o.summit.toLocaleString()} ft).` : "Snow and high at this elevation."} Overnight snow counts toward the evening it started. Snow level is the highest while precipitation falls. Wind is the daytime peak ${high ? "about 10,000 ft up" : "near the ground"}. Days 8–10 are only a trend.</p></details>`;
   }
-  return `<article class="card afd-card ins-days"><div class="ins-head"><h3>Day by day</h3><a class="xlink" href="${o.ski ? `snow/#mountain/${section}/${o.slug}` : `#${section}/${o.slug}/snow`}">Snow forecast ›</a></div><table><thead><tr><th scope="col">Day</th><th scope="col">New snow</th><th scope="col">Snow level</th><th scope="col">High</th><th scope="col">Wind</th></tr></thead><tbody>${rows}</tbody></table>${total}<p class="source">${o.ski ? `Snow and high at the summit (${o.summit.toLocaleString()} ft).` : "Snow and high at this elevation."} Overnight snow counts toward the evening it started. Snow level is the highest while precipitation falls. Wind is the daytime peak, ${high ? "about 10,000 ft up" : "near the ground"}, averaged across four models. Days 8–10 are a trend, not a forecast to plan around.</p></article>`;
+  return `<article class="card afd-card ins-days"><div class="ins-head"><h3>Day by day</h3><a class="xlink" href="${o.ski ? `snow/#mountain/${section}/${o.slug}` : `#${section}/${o.slug}/snow`}">Snow forecast ›</a></div>${table(list.slice(0, 7))}${total}</article>`;
 }
 /* "4–12″": one inch mark for the pair. */
 const rngAmt = (a, b, snowy) => `${fmtAmt(a, snowy).replace("″", "")}–${fmtAmt(b, snowy)}`;
@@ -1675,9 +1675,8 @@ function sourcesChart(x, k) {
   const where = (v) => (v > x.p90 + (snowy ? 0.5 : 0.05) ? " above" : v < x.p10 - (snowy ? 0.5 : 0.05) ? " below" : "");
   return `<div class="ins-src"><h5>What each source says</h5><ul><li class="main"><span>This forecast</span>${track(x.p50, true)}<em>${fmtAmt(x.p50, snowy)}</em></li>${rows
     .map((r) => `<li><span>${escapeHTML(r.name)}</span>${track(r.v)}<em>${fmtAmt(r.v, snowy)}${where(r.v) ? `<small>${where(r.v)}</small>` : ""}</em></li>`)
-    .join("")}</ul><p class="source">Striped band: likely range, ${rngAmt(x.p10, x.p90, snowy)} (8 in 10 runs). “Above” and “below” fall outside it.${x.modelSnow && Object.values(x.modelSnow).some((m) => Number.isFinite(m.raw) && Math.abs(m.raw - m.snow) >= 1) ? " Models are adjusted toward NWS the same way as the forecast." : ""}</p></div>`;
+    .join("")}</ul><p class="source">Striped band: likely range, 8 in 10 runs.</p></div>`;
 }
-const WHY_LABELS = ["Confidence", "What decides it", "What to watch"];
 function stormSection(x, i, s, k, o, section) {
   const snowy = x.snowy !== false;
   const lv = (v) => (Math.round(v / 100) * 100).toLocaleString();
@@ -1692,26 +1691,22 @@ function stormSection(x, i, s, k, o, section) {
     level = f.lMax <= 0 ? "Ground" : `${pts.map((v) => (v < 50 ? "ground" : lv(v))).join(" → ")}${pts.at(-1) < 50 ? "" : " ft"}`;
     note = f.lMax > base + 250 ? (o.ski ? `Rain or mix at the ${base.toLocaleString()} ft base` : "Rain or mix here") : o.ski ? "All snow at the base" : f.mixed ? "Near the rain line here" : "Snow here";
   }
-  const main = snowy ? "Snow" : "Rain";
   const dry = !snowy && (x.p50 ?? 0) < 0.01; // most runs miss us: say so instead of "0.00″ rain"
-  const tiles = [
-    [main, dry ? "Likely dry" : fmtAmt(x.p50, snowy), x.p10 == null ? "" : dry ? `up to ${fmtAmt(x.p90, false)} if it comes closer` : `likely ${rngAmt(x.p10, x.p90, snowy)}`],
-    ["Snow level", level, note],
-    snowy && f?.quality ? ["Snow quality", f.quality.replace(/ snow$/, ""), f.mixed ? `from ${f.liq.toFixed(1)}″ of water` : `${f.ratio}, from ${f.liq.toFixed(1)}″ of water`] : null,
-  ].filter(Boolean);
+  // One line under the storm's name: snow level, what it means here, and the kind of snow.
+  const line = [level === "–" ? "" : `Snow level ${level}`, note.startsWith("Rain") || note.startsWith("Near") ? note.toLowerCase() : "", snowy && f?.quality ? `${f.quality.toLowerCase()}${f.mixed ? "" : ` (${f.ratio})`}` : ""].filter(Boolean).join(" · ");
   const notes = s?.notes || [];
   const li = (n) => `<li><b>${escapeHTML(n.label)}:</b> ${escapeHTML(n.text)}</li>`;
-  const why = WHY_LABELS.map((l) => notes.find((n) => n.label === l)).filter(Boolean);
-  const more = notes.filter((n) => !WHY_LABELS.includes(n.label));
+  const conf = notes.find((n) => n.label === "Confidence");
+  const more = notes.filter((n) => n !== conf);
   // Local knowledge, kept as words until past storms show how much it's worth in inches.
-  const local = o.slug === "deer-valley" && snowy && x.dir700 >= 190 && x.dir700 < 248 ? "Deer Valley tends to do well in southwest flow like this. The amounts here don't include a boost for it." : "";
-  return `<li><details${i === 0 ? " open" : ""}><summary><b>Storm ${i + 1}</b><span>${escapeHTML(x.current ? `Now → ${partOfDay(x.end, section)}` : `${cap(partOfDay(x.start, section))} → ${partOfDay(x.end, section)}`)}</span><span class="amt">${dry ? "Likely dry" : `${fmtAmt(x.p50, snowy)}${snowy ? "" : " rain"}`} ${x.p10 != null && !dry ? `<small class="rng">(${rngAmt(x.p10, x.p90, snowy)})</small>` : ""}</span><span class="ins-conf ins-conf-${(x.conf || "na").toLowerCase()}">${x.conf ? `${x.conf} confidence` : "Too far out to rate"}</span><span class="ins-open" aria-hidden="true"></span></summary><div class="ins-storm-body"><div class="ins-tiles">${tiles.map(([a, b, c]) => `<div><span>${a}</span><strong>${escapeHTML(b)}</strong><small>${escapeHTML(c)}</small></div>`).join("")}</div><div class="ins-storm-cols"><div>${s ? `<p>${escapeHTML(s.brief)}</p>` : ""}${local ? `<p class="ins-local"><b>Local note:</b> ${local}</p>` : ""}${s?.across ? `<p>${escapeHTML(s.across)}</p>` : ""}${why.length ? `<h5>How sure is this?</h5><ul class="ins-notes">${why.map(li).join("")}</ul>` : ""}</div>${sourcesChart(x, k)}</div><details class="ins-more"><summary>Odds, storm track and model details</summary>${more.length ? `<ul class="ins-notes">${more.map(li).join("")}</ul>` : ""}${stormCard(x, section, i, true, true)}</details></div></details></li>`;
+  const local = o.slug === "deer-valley" && snowy && x.dir700 >= 190 && x.dir700 < 248 ? "Deer Valley tends to do well in southwest flow; that isn't in these amounts." : "";
+  return `<li><details><summary><b>${escapeHTML(x.current ? `Now → ${partOfDay(x.end, section)}` : `${cap(partOfDay(x.start, section))} → ${partOfDay(x.end, section)}`)}</b><span class="amt">${dry ? "Likely dry" : `${fmtAmt(x.p50, snowy)}${snowy ? "" : " rain"}`} ${x.p10 != null && !dry ? `<small class="rng">(${rngAmt(x.p10, x.p90, snowy)})</small>` : ""}</span><span class="ins-conf ins-conf-${(x.conf || "na").toLowerCase()}">${x.conf ? `${x.conf} confidence` : "Too far out to rate"}</span>${line ? `<small>${escapeHTML(line)}</small>` : ""}<span class="ins-open" aria-hidden="true"></span></summary><div class="ins-storm-body"><div class="ins-storm-cols"><div>${s ? `<p>${escapeHTML(s.brief)}</p>` : ""}${conf ? `<p><b>Confidence:</b> ${escapeHTML(conf.text)}</p>` : ""}${local ? `<p>${local}</p>` : ""}</div>${sourcesChart(x, k)}</div><details class="ins-more"><summary>Odds, storm track and model details</summary>${s?.across ? `<p>${escapeHTML(s.across)}</p>` : ""}${more.length ? `<ul class="ins-notes">${more.map(li).join("")}</ul>` : ""}${stormCard(x, section, i, true, true)}</details></div></details></li>`;
 }
 function insightsPage(st, storms, kinds, o, data, section, pt) {
   const best = st.bottom?.find((b) => b.date) || null;
-  const avy = section === "utah" ? avyLine(o.lat != null ? o : { lat: pt?.p?.[0], lon: pt?.p?.[1] }) : "";
+  const avy = section === "utah" && o.ski ? avyLine(o.lat != null ? o : { lat: pt?.p?.[0], lon: pt?.p?.[1] }, true) : "";
   const li = (n) => `<li><b>${escapeHTML(n.label)}:</b> ${escapeHTML(n.text)}</li>`;
-  const top = `<article class="card afd-card ins-story ins-top"><div class="ins-head"><h3>Bottom line · ${escapeHTML(o.name)}</h3><button type="button" class="linkish" data-view="afd">NWS discussion ›</button></div>${st.bottom?.length ? `<ul class="ins-bl">${st.bottom.map(li).join("")}</ul>` : `<p>${escapeHTML(st.summary)}</p>`}${st.nwsView ? `<p>${escapeHTML(st.nwsView)}</p>` : ""}${avy}</article>`;
+  const top = `<article class="card afd-card ins-story ins-top"><div class="ins-head"><h3>Bottom line · ${escapeHTML(o.name)}</h3><button type="button" class="linkish" data-view="afd">NWS discussion ›</button></div>${st.bottom?.length ? `<ul class="ins-bl">${st.bottom.map(li).join("")}</ul>` : `<p>${escapeHTML(st.summary)}</p>`}${avy}</article>`;
   // Each story paragraph goes with the first listed storm it overlaps; one storm never appears twice.
   const used = new Set();
   const items = storms
@@ -1725,14 +1720,16 @@ function insightsPage(st, storms, kinds, o, data, section, pt) {
     })
     .join("");
   const list = storms.length
-    ? `<article class="card afd-card ins-cycle"><div class="ins-head"><h3>Storm by storm</h3><a class="xlink" href="snow/#forecast/${section}">Compare all mountains ›</a></div><ol class="ins-cycle-list">${items}</ol>${kinds[0]?.learn ? `<p class="ins-learn"><b>Good to know:</b> ${escapeHTML(kinds[0].learn)}</p>` : ""}</article>`
+    ? `<article class="card afd-card ins-cycle"><div class="ins-head"><h3>Storms</h3><a class="xlink" href="snow/#forecast/${section}">Compare all mountains ›</a></div><ol class="ins-cycle-list">${items}</ol></article>`
     : `<article class="card afd-card ins-storm"><h3>No storm in sight</h3><p>None of the GFS, ECMWF, GEM or ICON models show a meaningful precipitation event (0.05″ liquid or more) in the next 10 days.</p></article>`;
   const big = st.big || [],
     cpc = big.filter((b) => /^Climate Prediction/.test(b.label)),
     near = big.filter((b) => !cpc.includes(b));
-  const later = st.extended || big.length ? `<article class="card afd-card ins-story ins-later"><div class="ins-head"><h3>Further out</h3></div>${st.extended ? `<p>${escapeHTML(st.extended)}</p>` : ""}${near.length ? `<ul class="ins-notes">${near.map(li).join("")}</ul>` : ""}${cpc.length ? `<details class="ins-more"><summary>Climate Prediction Center, days 6–14</summary><ul class="ins-notes">${cpc.map(li).join("")}</ul></details>` : ""}</article>` : "";
-  const rec = st.recap || st.score ? `<article class="card afd-card ins-story ins-record"><div class="ins-head"><h3>How the forecast has done</h3></div>${st.recap ? `<section><h4>Last storm</h4><p>${escapeHTML(st.recap)}</p></section>` : ""}${st.score ? `<section><h4>This season</h4><p>${escapeHTML(st.score)}</p></section>` : ""}</article>` : "";
-  return top + daysCard(o, data, storms, section, best) + list + `<div class="ins-pair">${later}${rec}</div>`;
+  const fold = (title, body) => (body ? `<details class="ins-ref"><summary>${title}</summary><div class="card afd-card ins-story">${body}</div></details>` : "");
+  const later = fold("Further out: the pattern to day 14", `${st.extended ? `<p>${escapeHTML(st.extended)}</p>` : ""}${near.length || cpc.length ? `<ul class="ins-notes">${[...near, ...cpc].map(li).join("")}</ul>` : ""}`);
+  const rec = fold("How the forecast has done", `${st.recap ? `<h4>Last storm</h4><p>${escapeHTML(st.recap)}</p>` : ""}${st.score ? `<h4>This season</h4><p>${escapeHTML(st.score)}</p>` : ""}`);
+  const nws = afdCard(data.afd, section);
+  return `${top}${daysCard(o, data, storms, section, best)}${list}<div class="ins-folds">${later}${rec}${nws ? `<details class="ins-ref"><summary>NWS key messages</summary>${nws}</details>` : ""}</div>`;
 }
 async function loadInsights(pt, section) {
   const el = document.querySelector("#ins");
@@ -1754,6 +1751,7 @@ async function loadInsights(pt, section) {
   insRegional = { reg, mrd, nbm };
   if (!el.isConnected || el.dataset.key !== pt.p.slice(0, 2).join(",")) return;
   let html = "",
+    paged = false, // the full page was built, NWS key messages included
     cycle = null;
   if (data.det?.hourly) {
     const elevFt = data.nws?.forecast?.elevation?.value != null ? data.nws.forecast.elevation.value * 3.28084 : elevOf(pt.p[2]);
@@ -1808,6 +1806,7 @@ async function loadInsights(pt, section) {
       if (s) x.conf = CONF_WORD[s.level];
     }
     if (st) {
+      paged = true;
       html += insightsPage(st, storms, kinds, o, data, section, pt);
       cycle = storms;
     } else if (storms.length) {
@@ -1825,7 +1824,7 @@ async function loadInsights(pt, section) {
     html += storyCard(o, [], data, section, sum, pt);
     html += '<article class="card afd-card"><h3>Model guidance</h3><div class="error">Model data is temporarily unavailable.</div></article>';
   }
-  html += afdCard(data.afd, section);
+  if (!paged) html += afdCard(data.afd, section);
   // A plain copy of the storms this view shows, for the saved text snapshot (scripts/capture-pages.mjs). Nothing on the
   // page reads it.
   try {
