@@ -8,8 +8,8 @@
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
-  background: #071d2b;
-  color: #eaf6f8;
+  background: var(--ww-bg);
+  color: var(--ww-text);
 }
 * {
   box-sizing: border-box;
@@ -18,7 +18,7 @@ body {
   margin: 0;
 }
 a {
-  color: #70d9de;
+  color: var(--ww-ice);
   text-decoration: none;
 }
 a:hover {
@@ -46,7 +46,7 @@ p {
   line-height: 1.5;
 }
 .muted {
-  color: #9eb8c4;
+  color: var(--ww-muted);
 }
 .toolbar {
   display: flex;
@@ -76,16 +76,16 @@ p {
   padding: 9px 14px;
   flex: none;
   border: 1px solid #365565;
-  background: #102c3b;
+  background: var(--ww-surface);
   border-radius: 9px;
   color: #c6dce6;
   font-weight: 650;
 }
 .camera-options button[aria-pressed="true"],
 .pills a[aria-current="page"] {
-  background: #d4f4ee;
+  background: var(--ww-selected);
   color: #082832;
-  border-color: #d4f4ee;
+  border-color: var(--ww-selected);
 }
 .regions {
   display: inline-flex;
@@ -119,8 +119,8 @@ p {
   gap: 20px;
 }
 .card {
-  background: #102c3b;
-  border: 1px solid #294858;
+  background: var(--ww-surface);
+  border: 1px solid var(--ww-hair);
   border-radius: 15px;
   overflow: hidden;
 }
@@ -175,7 +175,7 @@ p {
   background: #071b24df;
   border-radius: 6px;
   padding: 5px 8px;
-  color: #eaf6f8;
+  color: var(--ww-text);
   font-size: 12.5px;
   font-weight: 800;
   pointer-events: none;
@@ -187,7 +187,7 @@ p {
   place-content: center;
   text-align: center;
   padding: 24px;
-  background: #102c3b;
+  background: var(--ww-surface);
   gap: 10px;
 }
 .cam-failure[hidden] {
@@ -200,7 +200,7 @@ p {
   gap: 12px;
   padding: 12px 18px;
   font-size: 13px;
-  border-top: 1px solid #294858;
+  border-top: 1px solid var(--ww-hair);
 }
 .cam-footer span {
   color: #b4cad5;
@@ -227,7 +227,7 @@ p {
 }
 .note {
   font-size: 13px;
-  color: #9eb8c4;
+  color: var(--ww-muted);
   margin-top: 22px;
 }
 .suite-tab-link {
@@ -236,7 +236,7 @@ p {
   text-decoration: none;
 }
 .suite-tab[aria-current="page"] {
-  color: #eaf6f8;
+  color: var(--ww-text);
   border-bottom: 3px solid #57c5df;
 }
 .camera-count {
@@ -249,7 +249,7 @@ p {
 }
 a:focus-visible,
 button:focus-visible {
-  outline: #70d9de solid 3px;
+  outline: var(--ww-ice) solid 3px;
   outline-offset: 3px;
 }
 @media (max-width: 700px) {
@@ -294,27 +294,27 @@ button:focus-visible {
 }
 
 /* Camera discovery and status share Forecast's spacing and hierarchy. */
-.camera-tools { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: end; padding: 20px; margin: 8px 0 14px; background: #102c3b; border: 1px solid #294958; border-radius: 14px; }
-.camera-tools label { display: grid; gap: 8px; flex: 1 1 260px; font-size: 14px; color: #a9c2cd; }
-.camera-tools input { width: 100%; min-height: 46px; border-radius: 8px; border: 1px solid #365565; background: #071d2b; padding: 10px 12px; font: inherit; color: #eaf6f8; }
-.camera-tools input:focus-visible { outline: 3px solid #79d7e5; outline-offset: 3px; }
+.camera-tools { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: end; padding: 20px; margin: 8px 0 14px; background: var(--ww-surface); border: 1px solid var(--ww-hair); border-radius: 14px; }
+.camera-tools label { display: grid; gap: 8px; flex: 1 1 260px; font-size: 14px; color: var(--ww-muted); }
+.camera-tools input { width: 100%; min-height: 46px; border-radius: 8px; border: 1px solid #365565; background: var(--ww-bg); padding: 10px 12px; font: inherit; color: var(--ww-text); }
+.camera-tools input:focus-visible { outline: 3px solid var(--ww-ice); outline-offset: 3px; }
 .camera-type-filters { display: flex; flex-wrap: wrap; gap: 6px; }
-.camera-type-filters button { min-height: 44px; padding: 10px 13px; border: 1px solid #365565; border-radius: 8px; background: #071d2b; color: #a9c2cd; }
-.camera-type-filters button[aria-pressed=true] { color: #071d2b; background: #79d7e5; border-color: #79d7e5; }
-#camera-results { width: 100%; margin: 0; font-size: 13px; color: #a9c2cd; }
-.camera-key { font-size: 13px; color: #a9c2cd; max-width: 100ch; margin: 0 0 26px; }
+.camera-type-filters button { min-height: 44px; padding: 10px 13px; border: 1px solid #365565; border-radius: 8px; background: var(--ww-bg); color: var(--ww-muted); }
+.camera-type-filters button[aria-pressed=true] { color: var(--ww-bg); background: var(--ww-ice); border-color: var(--ww-ice); }
+#camera-results { width: 100%; margin: 0; font-size: 13px; color: var(--ww-muted); }
+.camera-key { font-size: 13px; color: var(--ww-muted); max-width: 100ch; margin: 0 0 26px; }
 .camera-area { margin: 32px 0; }
 .area-heading { display: flex; gap: 16px; align-items: baseline; margin-bottom: 16px; }
-.area-heading span { color: #a9c2cd; font-size: 13px; }
-.card-eyebrow { margin: 0 0 7px; font-size: 12px; color: #79d7e5; }
+.area-heading span { color: var(--ww-muted); font-size: 13px; }
+.card-eyebrow { margin: 0 0 7px; font-size: 12px; color: var(--ww-ice); }
 .cardhead .muted { margin-bottom: 0; }
-.feed-kind { color: #a9c2cd; font-size: 12px; text-align: right; }
+.feed-kind { color: var(--ww-muted); font-size: 12px; text-align: right; }
 .camera-card[hidden],.camera-area[hidden] { display: none !important; }
-.badge { max-width: calc(100% - 20px); line-height: 1.4; border: 1px solid #294958; }
+.badge { max-width: calc(100% - 20px); line-height: 1.4; border: 1px solid var(--ww-hair); }
 .badge[data-state=video] { color: #a8d6b0; }
-.badge[data-state=still] { color: #79d7e5; }
-.badge[data-state=error] { color: #f2c780; }
-.cam-failure strong { color: #f2c780; }
+.badge[data-state=still] { color: var(--ww-ice); }
+.badge[data-state=error] { color: var(--ww-gold); }
+.cam-failure strong { color: var(--ww-gold); }
 .cam-footer { flex-wrap: wrap; }
 @media(max-width:700px) { .camera-tools { padding: 15px; } .camera-type-filters { width: 100%; } .camera-type-filters button { flex: 1 1 auto; } .area-heading { margin-bottom: 12px; } .cardhead { align-items: start; } }
 
@@ -340,13 +340,13 @@ button:focus-visible {
 /* Resort picker: matches the Weather page place picker. */
 .place-switch { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; border: 0; background: transparent; color: inherit; font: inherit; padding: 4px 0; cursor: pointer; text-align: left; }
 .place-switch h1 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.place-switch .ps-caret { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #15344a; color: #70d9de; font-size: 14px; }
+.place-switch .ps-caret { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #15344a; color: var(--ww-ice); font-size: 14px; }
 .place-switch:hover .ps-caret, .place-switch[aria-expanded="true"] .ps-caret { background: #1f4a62; }
-.place-picker-panel:not([hidden]) { display: grid; gap: 12px; margin: 0 0 18px; padding: 14px; border: 1px solid #294858; border-radius: 14px; background: #0b2433; }
-.place-picker-panel h4 { margin: 0 0 6px; font-size: 13px; color: #f2c780; text-transform: uppercase; letter-spacing: .04em; }
+.place-picker-panel:not([hidden]) { display: grid; gap: 12px; margin: 0 0 18px; padding: 14px; border: 1px solid var(--ww-hair); border-radius: 14px; background: var(--ww-tile); }
+.place-picker-panel h4 { margin: 0 0 6px; font-size: 13px; color: var(--ww-gold); text-transform: uppercase; letter-spacing: .04em; }
 .place-picker-panel .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.place-picker-panel .chips a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #355464; background: #102c3b; color: #eaf6f8; font-weight: 600; font-size: 14px; text-decoration: none; }
-.place-picker-panel .chips a[aria-current="true"] { background: #d4f4ee; color: #082832; border-color: #d4f4ee; }
+.place-picker-panel .chips a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ww-control-line); background: var(--ww-surface); color: var(--ww-text); font-weight: 600; font-size: 14px; text-decoration: none; }
+.place-picker-panel .chips a[aria-current="true"] { background: var(--ww-selected); color: #082832; border-color: var(--ww-selected); }
 @media (max-width: 760px) { .place-switch h1 { font-size: 26px; } .place-picker-panel .chips a { font-size: 15px; } }
 /* YouTube-only cameras: the live still opens the stream on YouTube. */
 .cam-watch { display: block; position: relative; height: 100%; color: inherit; }

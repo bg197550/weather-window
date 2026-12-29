@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0b2130" />
+    <title>US Snow Outlook · Weather Window</title>
+    <link rel="stylesheet" href="https://bg197550.github.io/surf-window/suite.css?v=7" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="assets/app.css?v=20261229-bottom" />
+    <link rel="stylesheet" href="assets/nav.css?v=20261214-afdtab" />
+    <link rel="stylesheet" href="assets/theme.css?v=20261213-refresh" />
+    <link rel="stylesheet" href="assets/ussnow.css?v=20261214-catseason" />
+  </head>
+  <body>
+    <header class="suite">
+      <div class="suite-inner">
+        <nav class="suite-apps" aria-label="Dashboards" data-app="snow"></nav>
+      </div>
+    </header>
+    <script src="https://bg197550.github.io/surf-window/suite.js?v=8"></script>
+    <div class="suite-nav"><nav class="suite-nav-inner" aria-label="Snow sections"></nav></div>
+    <main class="us">
+      <section class="card us-head">
+        <h2>US &amp; Western Canada snow outlook <span class="us-sub">next 7 days</span></h2>
+        <p id="us-headline" class="us-headline">Loading the outlook…</p>
+        <p id="us-meta" class="us-meta"></p>
+        <p id="us-warn" class="us-warn" hidden></p>
+      </section>
+
+      <section class="card">
+        <h3>Where the snow falls</h3>
+        <div class="us-days seg" id="us-days" role="group" aria-label="Map period"></div>
+        <div id="us-map" class="us-map" role="region" aria-label="Map of forecast snowfall at US and Western Canada ski areas"></div>
+        <p class="us-note">Each bubble is a ski area's forecast snowfall in inches, matching Forecast range in Utah and New England. Tap a bubble for the day-by-day numbers.</p>
+      </section>
+
+      <section class="card">
+        <h3>Biggest storms</h3>
+        <div id="us-regions" class="us-storms"></div>
+      </section>
+
+      <section class="card">
+        <h3>Cat-ski watch</h3>
+        <div class="us-tablewrap"><table class="us-table us-cat" id="us-cat"></table></div>
+        <p class="us-note">The nearest ski area stands in for each operator's terrain; these areas are marked CAT on the map and in the table below. Revelstoke (upper) is forecast at about 2,100 m, near the top of the lifts. Season-to-date snowfall and base depth come from each mountain's own snow report (via SnowSeekers), as of its latest morning report; Shames doesn't publish a season total.</p>
+      </section>
+
+      <section class="card" id="us-wpc-card">
+        <h3>NOAA maps</h3>
+        <div class="us-maptabs seg" id="us-maptabs" role="group" aria-label="NOAA map"></div>
+        <figure class="us-figure"><img id="us-wpcimg" alt="" loading="lazy" /><figcaption id="us-wpccap"></figcaption></figure>
+      </section>
+
+      <section class="card" id="us-disc">
+        <h3>What NOAA's forecasters are saying</h3>
+        <div id="us-wpc"></div>
+      </section>
+
+      <section class="card">
+        <h3>Every ski area, day by day</h3>
+        <div class="us-tablewrap"><table class="us-table" id="us-table"></table></div>
+        <p class="us-note" id="us-method"></p>
+      </section>
+    </main>
+    <script src="assets/nav.js?v=20261218-nemtns"></script>
+    <script>WW.init({ base: "", group: "snow", active: "ussnow" });</script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="assets/snowcore.js?v=20261226-onebuild"></script>
+    <script src="assets/ussnow.js?v=20261226-onebuild"></script>
+  </body>
+</html>

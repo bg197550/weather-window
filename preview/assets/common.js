@@ -70,6 +70,14 @@ const ne = [
   { name: "Killington", p: [[43.6045, -72.8201, "Summit · Killington Peak ~4,241 ft"]] },
   { name: "Stowe", p: [[44.5437, -72.8143, "Summit · Mt. Mansfield ~4,393 ft"]] },
   { name: "Gunstock", p: [[43.52563, -71.3784, "Summit · ~2,300 ft"]] },
+  { name: "Bromley", p: [[43.2278, -72.9386, "Summit · ~3,284 ft"]] },
+  { name: "Jay Peak", p: [[44.9242, -72.5256, "Summit · Jay Peak ~3,862 ft"]] },
+  { name: "Loon", p: [[44.036, -71.6214, "Summit · North Peak ~3,050 ft"]] },
+  { name: "Sunday River", p: [[44.4635, -70.896, "Summit · Oz ~3,140 ft"]] },
+  { name: "Sugarloaf", p: [[45.0314, -70.3131, "Summit · ~4,237 ft"]] },
+  { name: "Wachusett", p: [[42.4887, -71.8868, "Summit · ~2,006 ft"]] },
+  { name: "Ski Sundown", p: [[41.887, -72.935, "Summit · ~1,075 ft"]] },
+  { name: "Mohawk Mountain", p: [[41.83, -73.3065, "Summit · ~1,600 ft"]] },
   { name: "NH Seacoast", p: [[42.954, -70.784, "Coast · North Hampton"]] },
   { name: "Portland, ME", p: [[43.659, -70.257, "City"]] },
 ];
@@ -111,6 +119,14 @@ const CAMS = {
   Killington: "killington",
   Stowe: "stowe",
   Gunstock: "gunstock",
+  Bromley: "bromley",
+  "Jay Peak": "jay-peak",
+  Loon: "loon",
+  "Sunday River": "sunday-river",
+  Sugarloaf: "sugarloaf",
+  Wachusett: "wachusett",
+  "Ski Sundown": "ski-sundown",
+  "Mohawk Mountain": "mohawk-mountain",
 };
 /* Relative path to the site root from the current page (the snow and webcams pages sit one folder down). */
 function siteBase() {
@@ -133,14 +149,34 @@ let hourlyCache = new Map();
 let snowModelResort = 0;
 let snowModelCache = new Map();
 
+/* Identical requests made within a few seconds of each other share one download (NWS grids are large and
+   several panels ask for the same one). Each caller gets its own parsed copy, so callers can't affect each other. */
+const inflight = new Map();
+/* api.weather.gov often fails for a moment (500/502/503, 429 or a dropped connection) and works on the next try.
+   Retry those twice, after 1 s and then 3 s, before giving up. Other errors (404, bad request) fail at once. */
+const RETRY_DELAYS = [1000, 3000];
+async function fetchTextRetry(url) {
+  const headers = { Accept: url.startsWith("https://api.weather.gov") ? "application/geo+json" : "application/json" };
+  for (let attempt = 0; ; attempt++) {
+    let status = 0;
+    try {
+      const r = await fetch(url, { headers });
+      if (r.ok) return await r.text();
+      status = r.status;
+    } catch (err) {
+      if (attempt >= RETRY_DELAYS.length) throw err;
+    }
+    if (status && (attempt >= RETRY_DELAYS.length || !(status === 429 || status >= 500))) throw Error(status);
+    await new Promise((done) => setTimeout(done, RETRY_DELAYS[attempt]));
+  }
+}
 async function getJSON(url) {
-  let r = await fetch(url, {
-    headers: {
-      Accept: url.startsWith("https://api.weather.gov") ? "application/geo+json" : "application/json",
-    },
-  });
-  if (!r.ok) throw Error(r.status);
-  return r.json();
+  const hit = inflight.get(url);
+  if (hit && Date.now() - hit.time < 30000) return JSON.parse(await hit.text);
+  const text = fetchTextRetry(url);
+  inflight.set(url, { time: Date.now(), text });
+  text.catch(() => inflight.get(url)?.text === text && inflight.delete(url));
+  return JSON.parse(await text);
 }
 
 function escapeHTML(s) {

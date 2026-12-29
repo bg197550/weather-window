@@ -1,3 +1,49 @@
+const UDOT_MAP = "https://www.udottraffic.utah.gov/map";
+
+function udotCamera(name, id) {
+  const snapshot = `${UDOT_MAP}/Cctv/${id}`;
+  return { name, snapshot, source: snapshot };
+}
+
+const UDOT_GROUPS = [
+  {
+    name: "Little Cottonwood Canyon (SR-210)",
+    cams: [
+      udotCamera("Canyon entrance at SR-209", 171387),
+      udotCamera("Powerhouse · EB MP 5.67", 170639),
+      udotCamera("White Pine · MP 8.7", 171134),
+    ],
+  },
+  {
+    name: "Big Cottonwood Canyon (SR-190)",
+    cams: [
+      udotCamera("Canyon entrance at Wasatch Boulevard", 171933),
+      udotCamera("Dogwood · MP 4.1", 170563),
+      udotCamera("S-Curves · MP 6.38", 171447),
+      udotCamera("Butler · MP 10", 170406),
+      udotCamera("Solitude · MP 14.53", 171063),
+    ],
+  },
+  {
+    name: "I-80 / Parleys Canyon",
+    cams: [
+      udotCamera("Parleys Canyon · EB MP 132.53", 171324),
+      udotCamera("Parleys Summit · EB MP 139.24", 170903),
+      udotCamera("Summit Park · WB MP 141.04", 170908),
+    ],
+  },
+  {
+    name: "Park City (SR-224)",
+    cams: [
+      udotCamera("Ute Boulevard", 171570),
+      udotCamera("Olympic Parkway / Newpark Boulevard", 172000),
+      udotCamera("Bobsled Boulevard / Cutter Lane", 171571),
+      udotCamera("Canyons Resort Drive", 171179),
+      udotCamera("Holiday Ranch Loop Road / Payday Drive", 170644),
+    ],
+  },
+];
+
 const RESORTS = [
   {
     id: "deer-valley",
@@ -5,6 +51,7 @@ const RESORTS = [
     area: "Park City",
     source: "https://www.deervalley.com/explore-the-mountain/webcams",
     cams: [
+      { name: "Stein Eriksen Lodge", embed: "https://www.youtube.com/embed/Y2VfyLoTO0c?autoplay=1&mute=1&playsinline=1&rel=0", watch: "https://www.youtube.com/watch?v=Y2VfyLoTO0c" },
       { name: "Empire Express", embed: "https://www.youtube.com/embed/r8qiPv9XCOM?autoplay=1&mute=1&playsinline=1&rel=0", watch: "https://www.youtube.com/watch?v=r8qiPv9XCOM" },
       { name: "Revelator Express", embed: "https://www.youtube.com/embed/XZjubaPbamE?autoplay=1&mute=1&playsinline=1&rel=0", watch: "https://www.youtube.com/watch?v=XZjubaPbamE" },
       { name: "Sterling Express", embed: "https://www.youtube.com/embed/iNdfTLilLlU?autoplay=1&mute=1&playsinline=1&rel=0", watch: "https://www.youtube.com/watch?v=iNdfTLilLlU" },
@@ -25,13 +72,15 @@ const RESORTS = [
     area: "Park City",
     source: "https://www.parkcitymountain.com/the-mountain/mountain-conditions/mountain-cams.aspx",
     cams: [
-      { name: "Canyons Village Ski Beach", embed: "https://player.brownrice.com/embed/parkcitycnskibeach" },
+      { name: "Canyons Village Ski Beach", snapshot: "https://player.brownrice.com/snapshot/parkcitycnskibeach", hls: "https://live4.brownrice.com:444/parkcitycnskibeach/parkcitycnskibeach.stream/main_playlist.m3u8" },
       { name: "Lookout Cabin", embed: "https://player.brownrice.com/embed/parkcitylookoutcabin" },
-      { name: "High Meadow", embed: "https://player.brownrice.com/embed/parkcityhighmeadow" },
-      { name: "Top of Orange Bubble Express", embed: "https://player.brownrice.com/embed/parkcitytopobx" },
+      { name: "High Meadow", snapshot: "https://player.brownrice.com/snapshot/parkcityhighmeadow", hls: "https://streamer9.brownrice.com/parkcityhighmeadow/parkcityhighmeadow.stream/main_playlist.m3u8" },
+      { name: "Top of Orange Bubble Express", snapshot: "https://player.brownrice.com/snapshot/parkcitytopobx", hls: "https://streamer8.brownrice.com/parkcitytopobx/parkcitytopobx.stream/main_playlist.m3u8" },
       { name: "Mountain Village", embed: "https://player.brownrice.com/embed/parkcitymtnvillage" },
-      { name: "Top of Crescent", embed: "https://player.brownrice.com/embed/parkcitytopcrescent" },
-      { name: "Crescent Ridge", embed: "https://player.brownrice.com/embed/parkcitycrescentridge" },
+      { name: "Top of Crescent", snapshot: "https://player.brownrice.com/snapshot/parkcitytopcrescent", hls: "https://live6.brownrice.com:444/parkcitytopcrescent/parkcitytopcrescent.stream/main_playlist.m3u8" },
+      { name: "Crescent Ridge", snapshot: "https://player.brownrice.com/snapshot/parkcitycrescentridge", hls: "https://live6.brownrice.com:444/parkcitycrescentridge/parkcitycrescentridge.stream/main_playlist.m3u8" },
+      { name: "Mountain Village Snow Stake", snapshot: "https://player.brownrice.com/snapshot/parkcitymvsnowstake" },
+      { name: "Canyons Village Snow Stake", snapshot: "https://player.brownrice.com/snapshot/parkcitycvsnowstake" },
     ],
     region: "utah",
     forecast: "park-city",
@@ -93,6 +142,10 @@ const RESORTS = [
         hls: "https://b15.hdrelay.com/camera/5780754f-8da1-4223-ab8a-6755d84cbc10/relay/playlist.m3u8",
       },
       {
+        name: "Little Cloud",
+        snapshot: "https://b15.hdrelay.com/camera/db2a69c5-66e9-4c48-a713-919eaf191fc1/snapshot", // no HLS relay (404)
+      },
+      {
         name: "Tram Bullpen",
         snapshot: "https://b15.hdrelay.com/camera/61b2490be101c00b9c48374f/snapshot",
         hls: "https://b15.hdrelay.com/camera/61b2490be101c00b9c48374f/relay/playlist.m3u8",
@@ -104,7 +157,6 @@ const RESORTS = [
       {
         name: "Powder Paradise",
         snapshot: "https://backend.roundshot.com/cams/48fc223c0ed88474ecc2f884bf39de63/medium",
-        offline: true, // Nov 2026: the image server drops the connection
       },
       {
         name: "Hidden Peak 360",
@@ -138,7 +190,7 @@ const RESORTS = [
       },
       {
         name: "Moonbeam Parking Lot",
-        embed: "https://www.youtube-nocookie.com/embed/jZ09h9qo-Vs?autoplay=1&mute=1&playsinline=1&rel=0",
+        embed: "https://www.youtube-nocookie.com/embed/k5Lg7GsnMRs?autoplay=1&mute=1&playsinline=1&rel=0",
       },
       {
         name: "Moonbeam Express Lift Line",
@@ -151,10 +203,6 @@ const RESORTS = [
       {
         name: "Eagle Express Lift Line",
         embed: "https://www.youtube-nocookie.com/embed/oWaG8txpW1c?autoplay=1&mute=1&playsinline=1&rel=0",
-      },
-      {
-        name: "Summit Express Lift Line",
-        embed: "https://www.youtube-nocookie.com/embed/Yblyfl97Mhc?autoplay=1&mute=1&playsinline=1&rel=0",
       },
       {
         name: "Powderhorn II Lift Line",
@@ -192,11 +240,11 @@ const RESORTS = [
       },
       {
         name: "Milly Express",
-        embed: "https://www.youtube-nocookie.com/embed/7FqDxizb_hs?autoplay=1&mute=1&playsinline=1&rel=0",
+        embed: "https://www.youtube-nocookie.com/embed/N-d3MuOagLg?autoplay=1&mute=1&playsinline=1&rel=0",
       },
       {
         name: "Majestic Lift",
-        embed: "https://www.youtube-nocookie.com/embed/XLzKPufaAts?autoplay=1&mute=1&playsinline=1&rel=0",
+        embed: "https://www.youtube-nocookie.com/embed/Y4jUF38n3gM?autoplay=1&mute=1&playsinline=1&rel=0",
       },
     ],
     region: "utah",
@@ -249,8 +297,20 @@ const RESORTS = [
         relay: "61e1c348e73e870b5583f203",
         hls: "https://b15.hdrelay.com/camera/61e1c2e0faf0bf0b5629ac59/relay/playlist.m3u8",
       },
-      { name: "Mt. Ogden", snapshot: "https://www.skiutah.com/files/blob/webcam/1590681040" },
-      { name: "John Paul Lodge", snapshot: "https://www.skiutah.com/files/blob/webcam/140020919" },
+      {
+        name: "Top of DeMoisy",
+        snapshot: "https://b15.hdrelay.com/camera/64cd66793523045919f02c58/snapshot",
+        relay: "64d11bfc3523045919f02c59",
+        hls: "https://b15.hdrelay.com/camera/64cd66793523045919f02c58/relay/playlist.m3u8",
+      },
+      {
+        name: "Mt. Ogden",
+        snapshot: "https://app.prismcam.com/public/helpers/realtime_preview.php?c=54&s=720",
+      },
+      {
+        name: "John Paul Lodge",
+        snapshot: "https://app.prismcam.com/public/helpers/realtime_preview.php?c=115&s=720",
+      },
     ],
     region: "utah",
     forecast: "snowbasin",
@@ -269,14 +329,23 @@ const RESORTS = [
         name: "Sundance Base",
         snapshot: "https://app.prismcam.com/public/helpers/realtime_preview.php?c=75&s=720",
       },
-      { name: "Ray's Lift Base", snapshot: "https://www.skiutah.com/files/blob/webcam/1175860327" },
       {
         name: "Bearclaw Summit",
         snapshot: "https://app.prismcam.com/public/helpers/realtime_preview.php?c=74&s=720",
       },
+      // Sundance's Verkada player stays blank when embedded on this site, so link to it instead.
+      { name: "Snow Stake", external: true },
     ],
     region: "utah",
     forecast: "",
+  },
+  {
+    id: "udot",
+    name: "UDOT",
+    region: "utah",
+    source: UDOT_MAP,
+    groups: UDOT_GROUPS,
+    cams: UDOT_GROUPS.flatMap((group) => group.cams),
   },
   {
     id: "killington",
@@ -315,6 +384,16 @@ const RESORTS = [
         snapshot: "https://b15.hdrelay.com/camera/5f4fb731-c591-464f-a60d-dccc968e8fa0/snapshot",
         hls: "https://b15.hdrelay.com/camera/5f4fb731-c591-464f-a60d-dccc968e8fa0/relay/playlist.m3u8",
       },
+      {
+        name: "Pico Base",
+        snapshot: "https://b15.hdrelay.com/camera/84943abb-01cd-4907-8cc2-a9a7680d7529/snapshot",
+        hls: "https://b15.hdrelay.com/camera/84943abb-01cd-4907-8cc2-a9a7680d7529/relay/playlist.m3u8",
+      },
+      {
+        name: "Pico Horizon",
+        snapshot: "https://b15.hdrelay.com/camera/2a8b98fa-994e-4e36-9c61-d62e00a500b0/snapshot",
+        hls: "https://b15.hdrelay.com/camera/2a8b98fa-994e-4e36-9c61-d62e00a500b0/relay/playlist.m3u8",
+      },
     ],
     region: "ne",
   },
@@ -342,8 +421,8 @@ const RESORTS = [
         embed: "https://camstreamer.com/embed/70ccf46040b5642/S-19241?autoplay=1&mute=1",
       },
       {
-        name: "Tube Park",
-        embed: "https://www.youtube-nocookie.com/embed/ju7zEm_gql0?autoplay=1&mute=1&playsinline=1&rel=0",
+        name: "Sun Bowl",
+        embed: "https://www.youtube-nocookie.com/embed/ATM2utwOLOE?autoplay=1&mute=1&playsinline=1&rel=0",
       },
       {
         name: "Golf Course",
@@ -369,7 +448,7 @@ const RESORTS = [
     id: "jay-peak",
     name: "Jay Peak",
     area: "Northern Vermont",
-    forecast: "",
+    forecast: "jay-peak",
     source: "https://jaypeakresort.com/resort/photo-day",
     cams: [
       {
@@ -389,7 +468,7 @@ const RESORTS = [
     id: "bromley",
     name: "Bromley",
     area: "Southern Vermont",
-    forecast: "",
+    forecast: "bromley",
     source: "https://bromley.com/webcams",
     cams: [
       {
@@ -434,7 +513,7 @@ const RESORTS = [
     id: "loon",
     name: "Loon",
     area: "White Mountains, NH",
-    forecast: "",
+    forecast: "loon",
     source: "https://www.loonmtn.com/mountain-report",
     cams: [
       {
@@ -460,7 +539,7 @@ const RESORTS = [
     id: "sunday-river",
     name: "Sunday River",
     area: "Western Maine",
-    forecast: "",
+    forecast: "sunday-river",
     source: "https://www.sundayriver.com/mountain-report",
     region: "ne",
     cams: [
@@ -481,8 +560,12 @@ const RESORTS = [
         embed: "https://www.youtube-nocookie.com/embed/Hstis9bupws?autoplay=1&mute=1&playsinline=1&rel=0",
       },
       {
+        name: "White Cap",
+        embed: "https://www.youtube-nocookie.com/embed/FIMamQdnyIg?autoplay=1&mute=1&playsinline=1&rel=0",
+      },
+      {
         name: "Barker 6",
-        embed: "https://camstreamer.com/embed/UMVuLvA0PbXuVegiSxW7WmqvQyfbTU5waVM6evhv?autoplay=1&mute=1",
+        embed: "https://www.youtube-nocookie.com/embed/tgBnokdBRmQ?autoplay=1&mute=1&playsinline=1&rel=0",
       },
     ],
   },
@@ -490,13 +573,13 @@ const RESORTS = [
     id: "sugarloaf",
     name: "Sugarloaf",
     area: "Western Maine",
-    forecast: "",
+    forecast: "sugarloaf",
     source: "https://www.sugarloaf.com/mountain-report",
     region: "ne",
     cams: [
       {
-        name: "Narrow Gauge",
-        embed: "https://camstreamer.com/embed/zho5hPiyYcvKA4Gl4Rel41VIxtAFoXFz7JweN8b4?autoplay=1&mute=1",
+        name: "Top of Skyline",
+        embed: "https://www.youtube-nocookie.com/embed/4yNO6-W-n2A?autoplay=1&mute=1&playsinline=1&rel=0",
       },
       {
         name: "Bullwinkle’s",
@@ -506,13 +589,17 @@ const RESORTS = [
         name: "Base Area (Beach)",
         embed: "https://camstreamer.com/embed/WKeX4tvgmio4g0yNJMCKZMHyGsnPirY5rE4RjXT7?autoplay=1&mute=1",
       },
+      {
+        name: "Snow Stake",
+        embed: "https://www.youtube-nocookie.com/embed/6fhCC_0q_as?autoplay=1&mute=1&playsinline=1&rel=0",
+      },
     ],
   },
   {
     id: "wachusett",
     name: "Wachusett",
     area: "Central Massachusetts",
-    forecast: "",
+    forecast: "wachusett",
     source: "https://www.wachusett.com/the-mountain/media-center/webcams/",
     cams: [
       {
@@ -542,7 +629,7 @@ const RESORTS = [
     id: "ski-sundown",
     name: "Ski Sundown",
     area: "Northwest Connecticut",
-    forecast: "",
+    forecast: "ski-sundown",
     source: "https://skisundown.com/the-mountain/mountain-information/#webcam",
     cams: [
       {
@@ -556,7 +643,7 @@ const RESORTS = [
     id: "mohawk-mountain",
     name: "Mohawk Mountain",
     area: "Northwest Connecticut",
-    forecast: "",
+    forecast: "mohawk-mountain",
     source: "https://www.mohawkmtn.com/the-mountain/webcam/",
     cams: [
       { name: "Summit", embed: "https://v.angelcam.com/iframe?v=8dl5672grx&autoplay=1" },
@@ -579,6 +666,11 @@ const safe = (x) =>
   );
 function snapshotURL(u) {
   return u + (u.includes("?") ? "&" : "?") + "t=" + Math.floor(Date.now() / 30000);
+}
+/* Chrome's built-in HLS player reuses a partly cached HDRelay playlist on a return visit and fails to decode it,
+   which dropped the video to a still. A new address each time avoids the cached copy. */
+function streamURL(u) {
+  return /^https:\/\/[a-z0-9]+\.hdrelay\.com\//.test(u) ? u + (u.includes("?") ? "&" : "?") + "t=" + Date.now() : u;
 }
 function cameraKind(c) {
   return c.offline ? "offline" : c.external ? "external" : c.hls ? "video" : c.snapshot ? "still" : "player";
@@ -614,18 +706,18 @@ function camera(r, c) {
     return `<div class="cam"><div class="cam-failure"><strong>${safe(c.name)} only plays on ${safe(r.name)}'s website</strong><a href="${safe(r.source)}" target="_blank" rel="noopener">Watch it on ${safe(r.name)}'s webcam page ↗</a></div></div>`;
   if (c.offline)
     return `<div class="cam"><div class="cam-failure"><strong>${safe(c.name)} is currently offline</strong><a href="${safe(r.source)}" target="_blank" rel="noopener">Check resort camera updates ↗</a></div></div>`;
-  return `<div class="cam">${c.hls ? `<video data-hls="${safe(c.hls)}" data-fallback="${safe(c.snapshot)}" poster="${safe(c.snapshot)}" muted autoplay playsinline controls aria-label="${safe(r.name + " · " + c.name + " webcam")}"></video>` : c.snapshot ? `${c.watch ? `<a class="cam-watch" href="${safe(c.watch)}" target="_blank" rel="noopener" aria-label="Watch ${safe(c.name)} live on YouTube">` : ""}<img data-snapshot="${safe(c.snapshot)}" src="${safe(snapshotURL(c.snapshot))}" alt="${safe(r.name + " · " + c.name + " webcam")}" loading="lazy" referrerpolicy="no-referrer">${c.watch ? `<span class="cam-play" aria-hidden="true">▶ Live</span></a>` : ""}` : `<iframe ${c.embed.includes("{W}") ? "data-sized" : "src"}="${safe(c.embed)}"${c.wetmet ? ' class="crop" scrolling="no"' : ""} title="${safe(r.name + " · " + c.name + " webcam")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="${cameraLoading(c)}" referrerpolicy="strict-origin-when-cross-origin"></iframe>`}<span class="badge" data-state="loading" role="status"${c.snapshot && !c.hls ? "" : " hidden"}>${safe(cameraStatus(c))}</span><div class="cam-failure" hidden><strong>Camera feed unavailable</strong><a href="${safe(r.source)}" target="_blank" rel="noopener">Open resort webcams ↗</a></div></div>`;
+  return `<div class="cam">${c.hls ? `<video data-hls="${safe(c.hls)}" data-fallback="${safe(c.snapshot)}" poster="${safe(c.snapshot)}" muted autoplay playsinline controls aria-label="${safe(r.name + " · " + c.name + " webcam")}"></video>` : c.snapshot ? `${c.watch ? `<a class="cam-watch" href="${safe(c.watch)}" target="_blank" rel="noopener" aria-label="Watch ${safe(c.name)} live on YouTube">` : ""}<img data-snapshot="${safe(c.snapshot)}" src="${safe(snapshotURL(c.snapshot))}" alt="${safe(r.name + " · " + c.name + " webcam")}" loading="lazy" referrerpolicy="no-referrer">${c.watch ? `<span class="cam-play" aria-hidden="true">▶ Live</span></a>` : ""}` : `<iframe ${c.embed.includes("{W}") ? "data-sized" : "src"}="${safe(c.embed)}"${c.wetmet ? ' class="crop" scrolling="no"' : ""} title="${safe(r.name + " · " + c.name + " webcam")}" allow="autoplay *; encrypted-media *; picture-in-picture *; fullscreen *" allowfullscreen loading="${cameraLoading(c)}" referrerpolicy="strict-origin-when-cross-origin"></iframe>`}<span class="badge" data-state="loading" role="status"${c.snapshot && !c.hls ? "" : " hidden"}>${safe(cameraStatus(c))}</span><div class="cam-failure" hidden><strong>Camera feed unavailable</strong><a href="${safe(c.source || r.source)}" target="_blank" rel="noopener">Open camera source ↗</a></div></div>`;
 }
 function footer(r, c) {
   const link = c.watch
     ? `<a class="watch-live" href="${safe(c.watch)}" target="_blank" rel="noopener">▶ Watch live ↗</a>`
-    : `<a href="${safe(r.source)}" target="_blank" rel="noopener">Resort feed ↗</a>`;
+    : `<a href="${safe(c.source || r.source)}" target="_blank" rel="noopener">${c.source ? "UDOT still" : "Resort feed"} ↗</a>`;
   return `<div class="cam-footer"><span>${safe(c.name)}</span>${link}</div>`;
 }
 const REGIONS = {
   utah: {
     name: "Utah",
-    title: "Utah resort webcams",
+    title: "Utah webcams",
     sub: "Mountain views, snow stakes, and base areas. Select a resort for more cameras.",
     forecast: "../#utah",
   },
@@ -651,7 +743,7 @@ function pickerHTML() {
   el.innerHTML = Object.entries(REGIONS)
     .map(
       ([k, R]) =>
-        `<section><h4>${safe(R.name)}</h4><div class="chips"><a href="#${k}" ${k === active ? 'aria-current="true"' : ""}>All ${safe(R.name)} resorts</a>${RESORTS.filter((x) => x.region === k)
+        `<section><h4>${safe(R.name)}</h4><div class="chips"><a href="#${k}" ${k === active ? 'aria-current="true"' : ""}>All ${safe(R.name)} webcams</a>${RESORTS.filter((x) => x.region === k)
           .map((x) => `<a href="#${x.id}" ${x.id === active ? 'aria-current="true"' : ""}>${safe(x.name)}</a>`)
           .join("")}</div></section>`,
     )
@@ -683,12 +775,16 @@ function render() {
   if (r && webcamResortId(WW.place().cam) === r.id) {
     // Already following this resort (e.g. Snyderville → Park City cams): keep the place.
   } else if (r?.forecast) WW.setPlace({ section: r.region, slug: r.forecast, name: FORECAST_NAMES[r.forecast] || r.name, cam: r.id });
-  else if (r) {
+  else if (r && !r.groups) {
     const c = WW.place();
     if (c.section === r.region) WW.setPlace({ ...c, cam: r.id });
   }
   pickerHTML();
-  if (r) {
+  if (r?.groups) {
+    content.innerHTML = `<div class="toolbar"><p class="muted">${r.cams.length} traffic camera views</p><div class="resort-links"><a class="xlink" href="${safe(r.source)}" target="_blank" rel="noopener">UDOT Traffic map ↗</a></div></div>${
+      r.groups.map((group) => `<section class="camera-area" aria-label="${safe(group.name)}"><div class="area-heading"><h2>${safe(group.name)}</h2></div><div class="grid">${group.cams.map((c) => cameraCard(r, c)).join("")}</div></section>`).join("")
+    }`;
+  } else if (r) {
     content.innerHTML = `<div class="toolbar"><p class="muted">${r.cams.length} camera view${r.cams.length === 1 ? "" : "s"}</p><div class="resort-links"><a class="xlink" href="${forecastLink(r)}">☀ ${r.forecast ? "Forecast" : R.name + " forecasts"} ›</a>${r.region === "utah" ? `<a class="xlink" href="../snow/">❄ Snow report ›</a>${r.id !== "park-city" ? `<a class="xlink" href="${safe(`https://utahavalanchecenter.org/forecast/${r.id === "snowbasin" ? "ogden" : r.id === "sundance" ? "provo" : "salt-lake"}`)}" target="_blank" rel="noopener">Avalanche forecast ↗</a>` : ""}` : ""}</div></div><div class="grid" aria-label="${safe(r.name)} cameras">${r.cams.map(c=>cameraCard(r,c)).join("")}</div>`;
   } else {
     content.innerHTML = groupedResorts(list);
@@ -740,7 +836,7 @@ function startVideos() {
         observer.unobserve(v);
         try {
           if (v.canPlayType("application/vnd.apple.mpegurl")) {
-            v.src = v.dataset.hls;
+            v.src = streamURL(v.dataset.hls);
             v.onerror = () => videoStill(v);
             v.play().catch(() => {});
           } else {
@@ -763,7 +859,7 @@ function startVideos() {
               p.destroy();
               videoStill(v);
             });
-            p.loadSource(v.dataset.hls);
+            p.loadSource(streamURL(v.dataset.hls));
             p.attachMedia(v);
             p.on(Hls.Events.MANIFEST_PARSED, () => v.play().catch(() => {}));
           }
@@ -820,7 +916,7 @@ window.suiteContext = () => ({
   app: REGIONS[regionOf(active)].title,
   view: active,
   text: content.innerText,
-  note: "Camera images and video are resort feeds, not a weather forecast. Still images refresh every 30 seconds; embedded camera timestamps indicate image freshness.",
+  note: "Camera images and video come from resorts and UDOT. Still images refresh every 30 seconds; embedded camera timestamps indicate image freshness.",
 });
 WW.init({ base: "../", group: "snow", active: "cams" });
 readHash();
