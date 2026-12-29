@@ -517,7 +517,7 @@ const ForecastStory = (() => {
       if (a) {
         const far = a.ms - now > 3 * 24 * H;
         const second = b && b.fresh >= 0.5 * a.fresh ? Math.round(b.fresh) === Math.round(a.fresh) ? ` ${wd(b.ms)} looks similar.` : ` ${wd(b.ms)} is next, with about ${inch(b.fresh)}.` : "";
-        out.push({ label: "Best powder morning", date: c.local(a.ms).date, text: `${cap(wd(a.ms))}, with about ${inch(a.fresh)} of new snow ${at} from 4 PM the day before to 10 AM.${second}${far ? " It's still days out, so the timing could shift." : ""}` });
+        out.push({ label: "Best powder morning", date: c.local(a.ms).date, fresh: a.fresh, text: `${cap(wd(a.ms))}, with about ${inch(a.fresh)} of new snow ${at} from 4 PM the day before to 10 AM.${second}${far ? " It's still days out, so the timing could shift." : ""}` });
       } else if (soon.some((s) => s.snow.mid >= 1)) out.push({ label: "Best powder morning", text: 'No morning stands out yet: none has 3″ or more of overnight snow in the forecast.' });
 
       const ski = lead.filter((s) => s.snow.mid >= 1 && s.quality);
