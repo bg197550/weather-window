@@ -99,3 +99,9 @@ test("storms under 12 hours apart are joined into one", () => {
   assert.equal(j[0].end, t + 30 * H);
   assert.ok(Math.abs(j[0].total - 0.35) < 1e-9);
 });
+
+test("southwest flow with a trough to the west isn't called high pressure overhead", () => {
+  const { patternRegimes } = context();
+  const reg = regional((k, id, v) => (v === "geopotential_height_500hPa" ? (k === 100 ? 5500 : k === 101 ? 5680 : 5700) : v === "wind_direction_500hPa" ? 225 : v === "wind_speed_500hPa" ? 60 : 0));
+  assert.deepEqual([...patternRegimes(reg, "utah").regimes.map((r) => r.cls)], ["sw"]);
+});

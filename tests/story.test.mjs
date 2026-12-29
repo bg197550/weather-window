@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 const require = createRequire(import.meta.url);
 const Story = require("../assets/story.js");
 
@@ -180,7 +181,7 @@ test("headline, scenarios, confidence and the NWS view when the models and the d
   assert.match(lab["Heads up"], /up to 7″ in the valleys \(about 1 in 3 odds\)/);
   assert.match(lab["What to watch"], /snowier scenario/);
   const html = Story.html(st);
-  assert.match(html, /<p class="ins-headline">/);
+  assert.match(html, /<section class="ins-bottom"><h4>Bottom line<\/h4>/);
   assert.match(html, /<li><b>Heads up:<\/b>/);
 });
 test("a merged storm says why, and a gap a model keeps wet isn't called simply dry", () => {
@@ -468,4 +469,70 @@ test("each model's amount comes from the shared outlook when it is passed", () =
   const out = Object.fromEntries(Story.trackNotes(t, { ratio: 20, own: { GFS: { snow: 24, liq: 1.9 }, GEM: { snow: 6, liq: 0.5 } } }).map((x) => [x.label, x.text]));
   assert.match(out.Models, /GFS about 24″, GEM about 6″/);
   assert.doesNotMatch(out.Track, /glancing/);
+});
+
+/* Dec 29, 2026: a warm atmospheric river Wed-Fri, a closed low Saturday, a weak wave Monday (real SLC discussion). */
+const AFD_DEC29 = readFileSync(new URL("./fixtures/afd-slc-20261229.txt", import.meta.url), "utf8");
+const NOW29 = Date.parse("2026-12-29T16:00:00Z");
+const mst = (x) => Date.parse(`${x}-07:00`);
+test("the atmospheric river label sticks only to the storms the discussion gives it", () => {
+  const says = (a, b) => Story.mentions(AFD_DEC29, /atmospheric river|\bAR\b/, { fromMs: mst(a), toMs: mst(b), now: NOW29 });
+  assert.equal(says("2026-12-30T07:00", "2027-01-01T11:00"), true);
+  assert.equal(says("2027-01-01T22:00", "2027-01-03T09:00"), true);
+  assert.equal(says("2027-01-04T11:00", "2027-01-04T22:00"), false);
+  assert.equal(says("2027-01-06T07:00", "2027-01-07T08:00"), false); // next Wednesday isn't this Wednesday
+});
+test("a sentence about Saturday's low doesn't decide, or lower confidence in, the Wednesday-Friday storm", () => {
+  const local = (ms) => ({ weekday: new Date(ms).toLocaleDateString("en-US", { weekday: "long", timeZone: "America/Denver" }) });
+  const one = Story.nwsView(AFD_DEC29, { fromMs: mst("2026-12-30T07:00"), toMs: mst("2027-01-01T11:00"), local, ski: true });
+  assert.equal(one.why, null);
+  assert.equal(one.unsure, false); // "widespread" isn't a spread
+  const two = Story.nwsView(AFD_DEC29, { fromMs: mst("2027-01-01T22:00"), toMs: mst("2027-01-03T09:00"), local, ski: true });
+  assert.match(two.why, /track of this low center/);
+  assert.ok(two.unsure);
+});
+test("snow levels that rise after the start are reported, with rain at the base", () => {
+  const o = outlook();
+  Object.assign(o, { base: 6530, summit: 9570, elev: 9570 });
+  o.blocks.forEach((b) => (b.med = b.a < 12 ? 5900 : b.a < 24 ? 7100 : 5000));
+  const st = Story.build(o, { section: "utah", now: Date.parse("2026-11-17T13:30:00Z") });
+  assert.match(st.short[0].text, /Snow levels start around 5,900 ft and rise to about 7,100 ft .+ — rain or mix at the base \(6,530 ft\)/);
+  assert.match(st.bottom.find((x) => x.label === "How it will ski").text, /Rain or a mix is possible at the base \(6,530 ft\)/);
+});
+test("snow quality follows the storm's own ratio and the page never calls 13:1 light and dry", () => {
+  const o = outlook();
+  o.temp = o.h.map(() => 19); // 14:1 by temperature alone
+  o.water = o.mid.map((v) => v / 12.7);
+  const st = Story.build(o, { section: "utah", now: Date.parse("2026-11-17T13:30:00Z") });
+  const f = Story.facts(o, Date.parse(o.built), Date.parse(o.built) + 30 * 3600e3);
+  assert.equal(f.quality, "Medium-weight snow");
+  assert.match(st.short[0].text, /Medium-weight snow \(about 13:1\)/);
+  assert.doesNotMatch(st.short[0].text, /light, dry/);
+});
+test("heavy spots on opposite sides are named separately, not averaged into one direction", () => {
+  const regions = [
+    { name: "southern Utah", lat: 37.69, lon: -112.85, liq: 1.15 },
+    { name: "Sun Valley, Idaho", lat: 43.69, lon: -114.35, liq: 1.1 },
+    { name: "the Cottonwoods", lat: 40.59, lon: -111.64, liq: 0.9 },
+  ];
+  const t = Story.trackNotes({ home: { lat: 40.59, lon: -111.64 }, regions, models: [] })[0].text;
+  assert.match(t, /split between southern Utah \(south of here\) and Sun Valley, Idaho \(northwest of here\)/);
+  assert.doesNotMatch(t, /sets up west/);
+});
+test("bottom line: storms, best powder morning, and a blend far above NWS reads as the high end", () => {
+  const o = outlook();
+  const t0 = Date.parse(o.built), H = 3600e3;
+  const kinds = [
+    { start: t0 + 5 * H, end: t0 + 23 * H, win: [t0 - H, t0 + 29 * H], official: { nws: { snow: 11, full: true }, nbm: { liq: 1.7, snow: 30, cover: 1 } } },
+    { start: t0 + 72 * H, end: t0 + 102 * H, win: [t0 + 66 * H, t0 + 108 * H] },
+  ];
+  const st = Story.build(o, { section: "utah", kinds, now: t0 + 1800e3 });
+  const b = Object.fromEntries(st.bottom.map((x) => [x.label, x.text]));
+  assert.match(b["What's coming"], /^Two storms worth watching: about 11″ Tuesday–Wednesday, then about 18″ Friday–Saturday\. Together that's about 29″ at the summit\.$/);
+  assert.match(b["Best powder morning"], /^Saturday, with about 11″/);
+  assert.match(b["Biggest question"], /treat the blend as the high end/);
+  const lab = Object.fromEntries(st.short[0].notes.map((n) => [n.label, n.text]));
+  assert.match(lab["Heads up"], /high-end scenario/);
+  assert.doesNotMatch(lab["What to watch"], /lake effect|northwest flow/);
+  assert.doesNotMatch(Story.html(st), /<h4>Summary<\/h4>/);
 });
