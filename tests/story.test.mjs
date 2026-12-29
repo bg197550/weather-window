@@ -550,3 +550,17 @@ test("the bottom line stays short: four lines, about 70 words", () => {
   const words = st.bottom.map((b) => `${b.label} ${b.text}`).join(" ").split(/\s+/).length;
   assert.ok(st.bottom.length <= 4 && words <= 70, `${words} words`);
 });
+
+test("the page reads as a daily forecast: headline, summary, a paragraph per main storm, extended", () => {
+  const st = Story.build(outlook(), { section: "utah", now: Date.parse("2026-11-17T13:30:00Z") });
+  const a = st.article;
+  assert.match(a.headline, /^Two storms by Saturday, about \d+″ in all$/);
+  assert.match(a.summary, /then a second storm brings another \d+″ Friday–Saturday\./);
+  assert.equal(a.short.length, 2);
+  assert.match(a.short[0].text, /^Snow .+ tapers off .+\. .*Expect about \d+″ at the summit/);
+  const words = [a.headline, a.summary, a.extended, ...a.short.map((q) => q.text)].join(" ").split(/\s+/).length;
+  assert.ok(words <= 190, `${words} words`);
+  const dry = outlook();
+  dry.blocks.forEach((b) => (b.chance = 0));
+  assert.match(Story.build(dry, { section: "utah", now: Date.parse("2026-11-17T13:30:00Z") }).article.headline, /No storms/);
+});
