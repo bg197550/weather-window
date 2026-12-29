@@ -2576,6 +2576,10 @@ p {
 .ins-story p { margin: 0 0 10px; line-height: 1.6; }
 .ins-story .ins-quote { color: #cfe2e8; border-left: 3px solid var(--ww-control-line); padding-left: 10px; }
 .ins-story .ins-headline { margin: 4px 0 12px; padding: 10px 12px; border-radius: 10px; background: #13293a; border: 1px solid var(--ww-control-line); color: #eef6f9; font-weight: 600; line-height: 1.5; }
+.ins-story .ins-bottom { margin: 4px 0 14px; padding: 12px 14px; border-radius: 10px; background: #13293a; border: 1px solid var(--ww-control-line); color: #eef6f9; }
+.ins-story .ins-bottom ul { list-style: none; margin: 0; padding: 0; }
+.ins-story .ins-bottom li { margin: 0 0 8px; line-height: 1.5; }
+.ins-story .ins-bottom li:last-child { margin-bottom: 0; }
 .ins-story .ins-notes { margin: -4px 0 12px; padding-left: 18px; line-height: 1.55; }
 .ins-story .ins-notes li { margin: 0 0 4px; }
 .ins-story .ins-notes b { color: #cfe2e8; }

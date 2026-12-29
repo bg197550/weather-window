@@ -318,8 +318,10 @@ function patternRegimes(reg, section) {
       dir = circMean(d.dir),
       spd = mean(d.spd);
     const curv = C - (W + E) / 2;
+    // Southwest flow between a trough to the west and a ridge to the east is the wet side of the pattern, not high
+    // pressure overhead, even though heights bend like a ridge.
     const c =
-      curv >= 40 ? "ridge" : curv <= -40 ? "trough" : W - C >= 40 && dir != null && dir >= 280 && dir <= 350 ? "nw" : dir != null && dir >= 190 && dir <= 255 ? "sw" : spd >= 70 ? "fast" : dir != null && dir > 255 && dir < 350 && W - C >= 20 ? "nw" : "zonal";
+      C - W >= 40 && dir != null && dir >= 190 && dir <= 255 && spd >= 25 ? "sw" : curv >= 40 ? "ridge" : curv <= -40 ? "trough" : W - C >= 40 && dir != null && dir >= 280 && dir <= 350 ? "nw" : dir != null && dir >= 190 && dir <= 255 ? "sw" : spd >= 70 ? "fast" : dir != null && dir > 255 && dir < 350 && W - C >= 20 ? "nw" : "zonal";
     return { ms: d.ms, cls: c };
   });
   const regimes = [];
@@ -1065,13 +1067,15 @@ function stormStory(x, data, section) {
     else if (d != null && d >= 290) moisture = "the cold north Pacific, so it is fairly dry";
     else if (d != null && d < 195) moisture = "the subtropics to the south";
     else moisture = "the Pacific";
-    if (says(/atmospheric river/) || (water != null && water >= 20 && d != null && d >= 195 && d < 270)) kind = "an atmospheric river";
-    else if (says(/cut-?off low|closed low/)) kind = "a slow-moving cutoff low";
+    // The discussion's own label counts only when it's about this storm's days, and only for a storm with real water.
+    const saysHere = (re) => typeof ForecastStory !== "undefined" && ForecastStory.mentions(data.afd?.afd?.productText, re, { fromMs: x.start, toMs: x.end, tz: regionZone(section) });
+    if ((saysHere(/atmospheric river|\bAR\b/) && (x.liqRange?.[1] ?? 0) >= 0.4) || (water != null && water >= 20 && d != null && d >= 195 && d < 270)) kind = "an atmospheric river";
+    else if (saysHere(/cut-?off low|closed low/i)) kind = "a slow-moving cutoff low";
     else if (d != null && d >= 290 && temp !== "warm") kind = "a cold storm";
     else kind = `a ${temp ? temp + " " : ""}Pacific storm`;
     learn =
       kind === "an atmospheric river"
-        ? "Atmospheric rivers carry the most water but run warm: heavy, wet snow up high and rain lower down."
+        ? "Atmospheric rivers carry the most water and usually run warm, so expect denser snow up high than a cold northwest storm brings, and rain lower down."
         : kind.includes("cutoff")
           ? "Cutoff lows are cut off from the jet stream, drift slowly and are hard to time, so forecasts often shift."
           : d != null && d >= 290
@@ -1376,10 +1380,10 @@ function cycleCard(storms, data, section, elevFt, placeName, o, place2Mid = fals
   const list = storms
     .map((x, i) => {
       const sl = (v) => (Math.round(v / 100) * 100).toLocaleString(); // same rounding as the story
-      const lvl = o && x.f && Number.isFinite(x.f.l0) && x.f.l0 <= Math.max(0, (o.base ?? o.elev) - 1000)
+      const lvl = o && x.f && Number.isFinite(x.f.l0) && (x.f.lMax ?? x.f.l0) <= Math.max(0, (o.base ?? o.elev) - 1000)
         ? `Snow level ${o.ski ? "below the base" : "near the ground"}`
         : x.f && Number.isFinite(x.f.l0)
-        ? `Snow level ${sl(x.f.l0)}${Number.isFinite(x.f.lMin) && Math.abs(x.f.l0 - x.f.lMin) >= 300 ? ` → ${sl(x.f.lMin)}` : ""} ft`
+        ? `Snow level ${sl(x.f.l0)}${x.f.lMax - x.f.l0 >= 300 ? ` → ${sl(x.f.lMax)}` : ""}${Number.isFinite(x.f.lMin) && (x.f.lMax ?? x.f.l0) - x.f.lMin >= 300 ? ` → ${sl(x.f.lMin)}` : ""} ft`
         : x.nws?.level
         ? `Snow level ${(Math.round(x.nws.level.max / 100) * 100).toLocaleString()}${Math.round(x.nws.level.max / 100) !== Math.round(x.nws.level.min / 100) ? ` → ${(Math.round(x.nws.level.min / 100) * 100).toLocaleString()}` : ""} ft (NWS)`
         : x.t700mean != null
