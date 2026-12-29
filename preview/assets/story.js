@@ -527,7 +527,7 @@ const ForecastStory = (() => {
       if (ski.length) {
         const q = ski.map((s) => {
           const wet = fin(s.lMax) && s.lMax > base + 250;
-          const w = s.quality.includes("→") ? s.quality.replace(/ → /, " turning to ") : s.quality;
+          const w = s.quality.includes("→") ? s.quality.replace(/ → /, " to ") : s.quality;
           return { s, w: w.replace(/^./, (x) => x.toLowerCase()), wet };
         });
         let line = q.every((x) => x.w === q[0].w) ? `${cap(q[0].w)}${q.length > 1 ? " in each storm" : ""}.` : `${cap(q.map((x) => `${x.w} ${span(x.s)}`).join(", then "))}.`;
