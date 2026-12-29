@@ -634,27 +634,42 @@ async function loadSkyStrip(p, el, section) {
   }
 }
 
-/* One location, one primary forecast. Additional grid points are available on demand. */
+/* One location, one forecast. Ski areas with separate mid-mountain and peak NWS grid squares get a
+   Mid mountain / Peak switch right under the heading; where both fall in one square, one forecast says so. */
+const forecastPointPick = {};
 async function loadDiscussion(place, section) {
   const wrap = document.querySelector("#discussion");
   if (!wrap?.isConnected || !place.p.length) return;
   const multi = place.p.length > 1;
+  const links = !multi ? "" :
+    (section === "utah" && !place.searched && utahResorts().includes(place)
+      ? '<button type="button" class="forecast-profile-link">Mountain profile · compare elevations ›</button>' : "") +
+    (isMountain(place) ? `<a class="forecast-snow-link" href="snow/#mountain/${section}/${slug(place.name)}">Snow forecast ›</a>` : "");
+  const hasMore = multi && !!links;
   wrap.innerHTML = `<section class="card forecast-observation simple-current" aria-label="Current conditions"><div class="obs-slot" role="status">Loading current conditions…</div></section>
     <article class="card forecast simple-forecast" id="forecast-0">
-      <div class="simple-forecast-head"><h3>NWS forecast</h3>${multi ? '<button type="button" class="forecast-more-toggle" aria-expanded="false" aria-controls="forecast-more">More details</button>' : ""}</div>
+      <div class="simple-forecast-head"><h3>NWS forecast</h3>${hasMore ? '<button type="button" class="forecast-more-toggle" aria-expanded="false" aria-controls="forecast-more">More details</button>' : ""}</div>
+      ${multi ? '<div class="forecast-point-switch"></div>' : ""}
       <div class="forecast-point-meta"></div>
-      ${multi ? '<div class="forecast-more-panel" id="forecast-more" hidden><div class="state">Loading additional elevations…</div></div>' : ""}
+      ${hasMore ? `<div class="forecast-more-panel" id="forecast-more" hidden>${links}</div>` : ""}
       <div class="forecast-periods-host"><div class="state">Loading NWS forecast…</div></div>
     </article>`;
   const primaryCard = wrap.querySelector("#forecast-0");
   const more = wrap.querySelector("#forecast-more");
   const moreToggle = wrap.querySelector(".forecast-more-toggle");
-  loadObs(place.p[0], wrap.querySelector(".obs-slot"));
+  const obsSlot = wrap.querySelector(".obs-slot");
   if (moreToggle) moreToggle.onclick = () => {
     const open = moreToggle.getAttribute("aria-expanded") !== "true";
     moreToggle.setAttribute("aria-expanded", String(open));
     moreToggle.textContent = open ? "Less details" : "More details";
     more.hidden = !open;
+  };
+  const profile = more?.querySelector(".forecast-profile-link");
+  if (profile) profile.onclick = () => {
+    profileResort = Math.max(0, utahResorts().indexOf(place));
+    view[section] = "mountain";
+    render();
+    scrollTo(0, 0);
   };
   let pts;
   try {
@@ -663,16 +678,19 @@ async function loadDiscussion(place, section) {
     pts = place.p.map((p, i) => ({ p, i, role: p[2].split(" · ")[0], label: p[2].split(" · ")[0], merged: [{ p, i }] }));
   }
   if (!wrap.isConnected) return;
-  async function showPoint(pt, k, card, addObservation = false) {
-    const host = card.querySelector(addObservation ? ":scope > .forecast-extra-body > .forecast-periods-host" : ":scope > .forecast-periods-host");
-    const meta = card.querySelector(addObservation ? ":scope > .forecast-extra-body > .forecast-point-meta" : ":scope > .forecast-point-meta");
+  let pick = Math.min(forecastPointPick[place.name] || 0, pts.length - 1);
+  loadObs(pts[pick].p, obsSlot);
+  let seq = 0;
+  async function showPoint(pt, k, card) {
+    const mine = ++seq;
+    const host = card.querySelector(":scope > .forecast-periods-host");
+    const meta = card.querySelector(":scope > .forecast-point-meta");
     const p = pt.p;
-    if (addObservation) loadObs(p, card.querySelector(".obs-slot"));
     try {
       const data = await pointForecast(p);
-      if (!host.isConnected) return;
+      if (!host.isConnected || mine !== seq) return;
       const periods = data.forecast.periods || [];
-      if (multi && meta) meta.innerHTML = `<strong>${escapeHTML(pt.label)}</strong>${pointDetail(pt, gridFeet(data))}`;
+      if (multi && meta) meta.innerHTML = `${pts.length > 1 ? "" : `<strong>${escapeHTML(pt.label)}</strong>`}${pointDetail(pt, gridFeet(data))}`;
       host.innerHTML = detailedPeriods(periods, k, section) + issuedLine(data, p, section);
       host.querySelectorAll("[data-period-hourly]").forEach(button => {
         button.onclick = () => {
@@ -688,36 +706,35 @@ async function loadDiscussion(place, section) {
         };
       });
     } catch {
-      if (!host.isConnected) return;
-      if (multi && meta) meta.textContent = pt.label;
+      if (!host.isConnected || mine !== seq) return;
+      if (multi && meta) meta.textContent = pts.length > 1 ? "" : pt.label;
       host.innerHTML = '<div class="error">NWS forecast is temporarily unavailable.</div>' + `<a href="${nwsLink(p)}" target="_blank" rel="noopener">Open forecast at weather.gov ↗</a>`;
     }
   }
-  if (more) {
-    more.innerHTML = pts.slice(1).map((pt, i) => `<details class="forecast-extra" data-point="${i + 1}">
-      <summary>View ${escapeHTML(pt.label.toLowerCase())} forecast</summary>
-      <div class="forecast-extra-body"><div class="forecast-point-meta"></div><section class="forecast-observation simple-alt-observation" aria-label="Nearby current conditions"><div class="obs-slot" role="status">Loading current conditions…</div></section><div class="forecast-periods-host"><div class="state">Loading NWS forecast…</div></div></div>
-    </details>`).join("") +
-    (pts.length === 1 ? '<p class="muted">These elevations share the same NWS forecast grid.</p>' : "") +
-    (section === "utah" && !place.searched && utahResorts().includes(place)
-      ? '<button type="button" class="forecast-profile-link">Mountain profile · compare elevations ›</button>' : "") +
-    (isMountain(place) ? `<a class="forecast-snow-link" href="snow/#mountain/${section}/${slug(place.name)}">Snow forecast ›</a>` : "");
-    more.querySelectorAll(".forecast-extra").forEach(detail => {
-      detail.addEventListener("toggle", () => {
-        if (!detail.open || detail.dataset.loaded) return;
-        detail.dataset.loaded = "true";
-        showPoint(pts[+detail.dataset.point], +detail.dataset.point, detail, true);
-      });
+  const sw = multi ? primaryCard.querySelector(".forecast-point-switch") : null;
+  if (sw && pts.length > 1) {
+    sw.innerHTML = `<div class="seg" role="group" aria-label="Forecast elevation">${pts
+      .map((pt, k) => `<button type="button" data-fpoint="${k}" class="${k === pick ? "active" : ""}" aria-pressed="${k === pick}">${escapeHTML(pt.label)}</button>`)
+      .join("")}</div>`;
+    sw.querySelectorAll("[data-fpoint]").forEach((b) => {
+      b.onclick = () => {
+        const k = +b.dataset.fpoint;
+        if (k === pick) return;
+        pick = forecastPointPick[place.name] = k;
+        sw.querySelectorAll("[data-fpoint]").forEach((x) => {
+          const on = +x.dataset.fpoint === k;
+          x.classList.toggle("active", on);
+          x.setAttribute("aria-pressed", String(on));
+        });
+        primaryCard.querySelector(":scope > .forecast-point-meta").innerHTML = "";
+        primaryCard.querySelector(":scope > .forecast-periods-host").innerHTML = '<div class="state">Loading NWS forecast…</div>';
+        obsSlot.innerHTML = "Loading current conditions…";
+        loadObs(pts[k].p, obsSlot);
+        showPoint(pts[k], k, primaryCard);
+      };
     });
-    const profile = more.querySelector(".forecast-profile-link");
-    if (profile) profile.onclick = () => {
-      profileResort = Math.max(0, utahResorts().indexOf(place));
-      view[section] = "mountain";
-      render();
-      scrollTo(0, 0);
-    };
-  }
-  await showPoint(pts[0], 0, primaryCard);
+  } else if (sw) sw.remove();
+  await showPoint(pts[pick], pick, primaryCard);
 }
 
 /* One line on a ski area's Forecast page with the Snow section's numbers, so the two pages read as one forecast. */
