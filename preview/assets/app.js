@@ -137,7 +137,7 @@ const FORECAST_VIEWS = [
 const VIEW_NOTES = {
   forecast: "Current observation and every NWS forecast period; select a period for its hours",
   snow: "Snow by day and night, every model run, and the snow level",
-  insights: "The bottom line, day by day, then each storm and how sure it is",
+  insights: "The written forecast, the week ahead and nearby totals",
   afd: "The full discussion from the responsible NWS office",
   models: "GFS, ECMWF and GEM scenarios for the next 10 days",
   mountain: "Mid mountain and peak conditions side by side",

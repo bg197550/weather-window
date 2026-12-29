@@ -2598,10 +2598,6 @@ p {
 
 /* Insights page (insightsPage in assets/insights.js) */
 .ins h5 { margin: 0 0 6px; font-size: 14px; font-weight: 650; color: var(--ww-gold); }
-.ins-bl { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
-.ins-bl li { line-height: 1.5; }
-.ins-bl li:first-child { font-size: 18px; }
-.ins-bl b, .ins-notes b { color: #cfe2e8; }
 .ins-days table { width: 100%; border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; }
 .ins-days th, .ins-days td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--ww-hair); vertical-align: top; }
 .ins-days thead th { color: var(--ww-muted); font-size: 13px; font-weight: 600; }
@@ -2656,3 +2652,15 @@ p {
 @media (min-width: 1100px) {
   .ins-cycle, .ins-afd { grid-column: 1 / -1; }
 }
+.ins-notes b { color: #cfe2e8; }
+.ins-article h3 { font-size: 26px; line-height: 1.2; letter-spacing: -0.02em; }
+.ins-article h4 { margin-top: 14px; }
+.ins-article p { margin: 0 0 8px; line-height: 1.55; }
+.ins-article .ins-by { margin: 4px 0 0; color: var(--ww-muted); font-size: 14px; }
+.ins-side { display: grid; gap: 16px; min-width: 0; }
+.ins-near ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+.ins-near li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--ww-hair); font-variant-numeric: tabular-nums; }
+.ins-near li a { color: var(--ww-text); text-decoration: none; }
+.ins-near li a:hover { text-decoration: underline; }
+.ins-near .here a { font-weight: 700; }
+.ins-near .here a::before { content: "▸ "; }
