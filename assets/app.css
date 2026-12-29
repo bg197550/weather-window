@@ -2643,6 +2643,10 @@ p {
   .ins-days .snow { width: 22%; }
   .ins-days tbody th, .ins-days td { line-height: 1.35; }
   .ins-days tbody th small, .ins-days td small { display: block; margin-left: 0; }
+  .ins .ins-days thead th, .ins .ins-days tbody th small { white-space: normal; }
+  .ins-days table { table-layout: fixed; }
+  .ins-days th:nth-child(1) { width: 25%; }
+  .ins-days th:nth-child(4), .ins-days th:nth-child(5) { width: 14%; }
   .ov.ov-ins { gap: 8px; }
   .ins-days .snow b { min-width: 0; }
   .ins-days .snow i { display: block; width: 100%; height: 8px; margin-top: 4px; }
