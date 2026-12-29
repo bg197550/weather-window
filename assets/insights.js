@@ -1633,9 +1633,9 @@ function daysCard(o, data, storms, section, best) {
       const amt = d.snow >= 0.5 ? `${Math.round(d.snow)}″` : rain ? `${d.liq.toFixed(1)}″ rain` : d.liq >= 0.02 ? "trace" : "–";
       const lvl = d.level == null ? "–" : d.level <= 0 ? "ground" : `${(Math.round(d.level / 100) * 100).toLocaleString()} ft`;
       const mix = d.level != null && d.level > base + 250 && d.liq >= 0.05;
-      return `<tr${d.date === best?.date ? ' class="best"' : ""}><th scope="row">${nm} <span>${noon.getUTCDate()}</span>${tags ? `<small>${tags}</small>` : ""}</th><td class="snow"><b>${amt}</b><i aria-hidden="true"><u style="width:${d.snow < 0.5 ? 0 : ((d.snow / top) * 100).toFixed(0)}%"></u></i></td><td>${lvl}${mix ? `<small>rain${o.ski ? " at base" : ""}</small>` : ""}</td><td>${d.high == null ? "–" : `${Math.round(d.high)}°`}</td><td>${d.wind == null ? "–" : d.wind < 5 ? "light" : `${Math.round(d.wind / 5) * 5}<small>mph</small>`}</td></tr>`;
+      return `<tr${d.date === best?.date ? ' class="best"' : ""}><th scope="row">${nm} <span>${noon.getUTCDate()}</span>${tags ? `<small>${tags}</small>` : ""}</th><td class="snow"><b>${amt}</b><i aria-hidden="true"><u style="width:${d.snow < 0.5 ? 0 : ((d.snow / top) * 100).toFixed(0)}%"></u></i></td><td>${lvl}${mix ? "<small>rain</small>" : ""}</td><td>${d.high == null ? "–" : `${Math.round(d.high)}°`}</td><td>${d.wind == null ? "–" : d.wind < 5 ? "light" : `${Math.round(d.wind / 5) * 5}`}</td></tr>`;
     };
-  const table = (l) => `<table><thead><tr><th scope="col">Day</th><th scope="col">New snow</th><th scope="col">Snow level</th><th scope="col">High</th><th scope="col">Wind</th></tr></thead><tbody>${l.map(row).join("")}</tbody></table>`;
+  const table = (l) => `<table><thead><tr><th scope="col">Day</th><th scope="col">New snow</th><th scope="col">Snow level</th><th scope="col">High</th><th scope="col">Wind mph</th></tr></thead><tbody>${l.map(row).join("")}</tbody></table>`;
   const t10 = o.totals?.[10];
   const band = t10 ? bandFromOutlook(o) : null;
   let total = "";
@@ -1644,7 +1644,7 @@ function daysCard(o, data, storms, section, best) {
     band.p10[10] = Math.min(t10.lo, t10.mid);
     band.p50[10] = t10.mid;
     band.p90[10] = Math.max(t10.hi, t10.mid);
-    total = `<details class="ins-more"><summary>10-day total: about ${fmtAmt(t10.mid, true)} (likely ${rngAmt(band.p10[10], band.p90[10], true)})</summary>${list.length > 7 ? table(list.slice(7)) : ""}${bandChart(band, storms, section)}<p class="source">${o.ski ? `Snow and high at the summit (${o.summit.toLocaleString()} ft).` : "Snow and high at this elevation."} Overnight snow counts toward the evening it started. Snow level is the highest while precipitation falls. Wind is the daytime peak ${high ? "about 10,000 ft up" : "near the ground"}. Days 8–10 are only a trend.</p></details>`;
+    total = `<details class="ins-more"><summary>10-day total: about ${fmtAmt(t10.mid, true)} (likely ${rngAmt(band.p10[10], band.p90[10], true)})</summary>${list.length > 7 ? table(list.slice(7)) : ""}${bandChart(band, storms, section)}<p class="source">${o.ski ? `Snow and high at the summit (${o.summit.toLocaleString()} ft).` : "Snow and high at this elevation."} Overnight snow counts toward the evening it started. Snow level is the highest while precipitation falls; “rain” means it's above ${o.ski ? "the base" : "this elevation"}. Wind is the daytime peak ${high ? "about 10,000 ft up" : "near the ground"}. Days 8–10 are only a trend.</p></details>`;
   }
   return `<article class="card afd-card ins-days"><div class="ins-head"><h3>Day by day</h3><a class="xlink" href="${o.ski ? `snow/#mountain/${section}/${o.slug}` : `#${section}/${o.slug}/snow`}">Snow forecast ›</a></div>${table(list.slice(0, 7))}${total}</article>`;
 }
