@@ -595,7 +595,7 @@ const ForecastStory = (() => {
     const after = [];
     const tail = rest.filter((s) => s.snow.mid >= 1 || s.liq >= 0.1);
     if (main.length && tail.length) after.push(`${cap(list(tail.map((s) => `${span(s)} (${amt(s)})`)))} could add a little more.`);
-    if (S.filter((s) => s.fromMs - now < 10 * 24 * H).length >= 3) after.push("The pattern stays active into next week.");
+    if (S.filter((s) => s.fromMs - now < 10 * 24 * H).length >= 3 && !ext.some((x) => /mostly dry/.test(x))) after.push("The pattern stays active into next week.");
     after.push(...ext.filter((x) => /^(Looking f|F)urther out/.test(x)));
     return { lines: out, article: { headline, summary: sums.join(" "), short, extended: after.join(" ") } };
   }
