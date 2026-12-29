@@ -517,7 +517,7 @@ const ForecastStory = (() => {
       if (a) {
         const far = a.ms - now > 3 * 24 * H;
         const second = b && b.fresh >= 0.5 * a.fresh ? Math.round(b.fresh) === Math.round(a.fresh) ? ` ${wd(b.ms)} looks similar.` : ` ${wd(b.ms)} is next, with about ${inch(b.fresh)}.` : "";
-        out.push({ label: "Best powder morning", text: `${cap(wd(a.ms))}, with about ${inch(a.fresh)} of new snow ${at} from 4 PM the day before to 10 AM.${second}${far ? " It's still days out, so the timing could shift." : ""}` });
+        out.push({ label: "Best powder morning", date: c.local(a.ms).date, text: `${cap(wd(a.ms))}, with about ${inch(a.fresh)} of new snow ${at} from 4 PM the day before to 10 AM.${second}${far ? " It's still days out, so the timing could shift." : ""}` });
       } else if (soon.some((s) => s.snow.mid >= 1)) out.push({ label: "Best powder morning", text: 'No morning stands out yet: none has 3″ or more of overnight snow in the forecast.' });
 
       const ski = lead.filter((s) => s.snow.mid >= 1 && s.quality);
@@ -803,7 +803,8 @@ const ForecastStory = (() => {
       s.meta = { sc, nv, big, wide, offBig, probBig, zp, nbm, nwsS, offTop, nwsBig, official };
 
       const title = `${s.i === 0 ? (s.ongoing ? "Current storm" : "Next storm") : `Storm ${s.i + 1}`} · ${c.dayName(s.fromMs)}${c.dayName(s.fromMs) === c.dayName(s.toMs) ? "" : ` → ${c.dayName(s.toMs)}`}`;
-      return { title, text: p.join(" "), notes, level: s.level || null, fromMs: s.fromMs, toMs: s.toMs };
+      // brief: the same paragraph without the amounts and quality (the page shows those as tiles) or the other mountains.
+      return { title, text: p.join(" "), brief: p.filter((x) => x !== ws && x !== g).join(" "), across: g, notes, level: s.level || null, fromMs: s.fromMs, toMs: s.toMs };
     });
 
     // Headline: the stakes, when the outcome is wide open or the storm is big.

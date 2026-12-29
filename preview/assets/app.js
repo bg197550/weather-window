@@ -137,7 +137,7 @@ const FORECAST_VIEWS = [
 const VIEW_NOTES = {
   forecast: "Current observation and every NWS forecast period; select a period for its hours",
   snow: "Snow by day and night, every model run, and the snow level",
-  insights: "Storm totals, model ranges, the weather pattern, forecaster notes and model comparison",
+  insights: "The bottom line, day by day, then each storm and how sure it is",
   afd: "The full discussion from the responsible NWS office",
   models: "GFS, ECMWF and GEM scenarios for the next 10 days",
   mountain: "Mid mountain and peak conditions side by side",
@@ -474,7 +474,7 @@ async function loadOverview(place, section) {
             )
             .join("")}</div>`
         : ""
-    }<div class="ins" id="ins" data-key="${pts[daysPick].p.slice(0, 2).join(",")}"></div><article class="card afd-card hourly-card ov-hourly" id="hourly"><div class="state">Loading hourly forecast…</div></article><article class="card afd-card ov-models" id="model-comparison"><div class="state">Loading model comparison…</div></article><p class="ins-afd-link ov-afd-link"><button type="button" class="linkish" data-view="afd">Read the full NWS forecast discussion ›</button></p>`;
+    }<div class="ins" id="ins" data-key="${pts[daysPick].p.slice(0, 2).join(",")}"></div><details class="ins-ref ov-hourly"><summary>Hour by hour, next 48 hours</summary><article class="card afd-card hourly-card" id="hourly"><div class="state">Loading hourly forecast…</div></article></details><details class="ins-ref ov-models"><summary>Model comparison, day by day</summary><article class="card afd-card" id="model-comparison"><div class="state">Loading model comparison…</div></article></details><p class="ins-afd-link ov-afd-link"><button type="button" class="linkish" data-view="afd">Read the full NWS forecast discussion ›</button></p>`;
     el.querySelector(".ov-afd-link button").onclick = () => {
       view[section] = "afd";
       render();
