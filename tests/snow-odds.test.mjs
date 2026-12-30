@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { deflateSync } from "node:zlib";
-import { openTiff, windowFor, cellOf, pack, endHours, lonOf, latOf } from "../scripts/update-snow-odds.mjs";
+import { rangeReader, openTiff, windowFor, cellOf, pack, endHours, lonOf, latOf } from "../scripts/update-snow-odds.mjs";
 
 /* A small float32 GeoTIFF, one row per strip, deflate, with or without the floating-point predictor (like NOAA's). */
 function tiff(w, h, val, pred) {
@@ -59,4 +59,16 @@ test("packed amounts survive the round trip", () => {
 test("the first 72-hour period ends at 12z or 00z", () => {
   assert.deepEqual(endHours("2026123015"), [69, 81]);
   assert.deepEqual(endHours("2026123000"), [60, 72, 84]);
+});
+test("a failed partial read falls back to the whole file, once", async () => {
+  const file = Buffer.from("0123456789");
+  const asked = [];
+  const read = rangeReader("x", async (_, o = {}) => {
+    asked.push(o.range || "whole");
+    if (o.range) throw Error("cut off");
+    return { ok: true, status: 200, body: file };
+  });
+  assert.equal((await read(2, 4)).toString(), "234");
+  assert.equal((await read(5, 6)).toString(), "56");
+  assert.deepEqual(asked, ["2-4", "whole"]);
 });

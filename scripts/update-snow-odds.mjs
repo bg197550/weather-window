@@ -8,6 +8,8 @@ import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { inflateSync } from "node:zlib";
 import { pathToFileURL } from "node:url";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 const SnowCore = createRequire(import.meta.url)("../assets/snowcore.js");
 
 const UA = "WeatherWindow/1.0 (github.com/bg197550/weather-window)";
@@ -26,33 +28,42 @@ const ODDS = { 4: "ige4p00", 8: "ige8p00", 12: "ige12p0", 18: "ige18p0" };
 let bytes = 0;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function request(url, opts = {}) {
+/* Downloads go through curl (HTTP/2): Node's fetch is cut off partway through partial reads from this server. */
+const run = promisify(execFile);
+async function request(url, { head = false, range = null, tries = 5 } = {}) {
   for (let attempt = 1; ; attempt++) {
     try {
-      const r = await fetch(url, { ...opts, headers: { "User-Agent": UA, ...(opts.headers || {}) }, signal: AbortSignal.timeout(60000) });
-      // Read the body here too: NOAA's connection can drop partway through, and that needs a retry as well.
-      if (r.ok || r.status === 404) return { ok: r.ok, status: r.status, body: Buffer.from(await r.arrayBuffer()) };
-      throw Error(`HTTP ${r.status}`);
+      const args = ["-sS", "--http2", "--connect-timeout", "20", "--max-time", "120", "-A", UA, "-w", "%{stderr}%{http_code}"];
+      if (head) args.push("-I");
+      if (range) args.push("-r", range);
+      const { stdout, stderr } = await run("curl", [...args, url], { encoding: "buffer", maxBuffer: 64e6 });
+      const status = +stderr.toString().slice(-3);
+      if (status === 404 || (status >= 200 && status < 300)) return { ok: status !== 404, status, body: stdout };
+      throw Error(`HTTP ${status}`);
     } catch (e) {
-      if (attempt === 6) throw Error(`${url}: ${e.message}`);
+      if (attempt >= tries) throw Error(`${url}: ${String(e.stderr || e.message).trim()}`);
       await sleep(3000 * attempt);
     }
   }
 }
-/* Bytes from..to of a file. A server that ignores Range sends the whole file, which still works. */
-export function rangeReader(url) {
+/* Bytes from..to of a file. If partial reads fail or the server ignores them, the whole file is read once instead. */
+export function rangeReader(url, ask = request) {
   let whole = null;
   return async (from, to) => {
-    if (whole) return whole.subarray(from, to + 1);
-    const r = await request(url, { headers: { Range: `bytes=${from}-${to}` } });
-    if (!r.ok) throw Error(`${url}: HTTP ${r.status}`);
-    const b = r.body;
-    bytes += b.length;
-    if (r.status === 200) {
-      whole = b;
-      return b.subarray(from, to + 1);
+    if (!whole) {
+      let r = null;
+      try {
+        r = await ask(url, { range: `${from}-${to}`, tries: 2 });
+      } catch (e) {
+        console.log(`Partial read failed, reading the whole file (${e.message})`);
+        r = await ask(url);
+      }
+      if (!r.ok) throw Error(`${url}: HTTP ${r.status}`);
+      bytes += r.body.length;
+      if (r.status === 206) return r.body;
+      whole = r.body;
     }
-    return b;
+    return whole.subarray(from, to + 1);
   };
 }
 
@@ -206,7 +217,7 @@ async function main() {
   if (prev?.cycle === cycle && prev.v === 1 && !process.env.FORCE) return console.log(`Already have NOAA run ${cycle}`);
   let end = null;
   for (const f of endHours(cycle))
-    if ((await request(fileFor(cycle, 72, AMOUNTS.expected, f), { method: "HEAD" })).ok) {
+    if ((await request(fileFor(cycle, 72, AMOUNTS.expected, f), { head: true })).ok) {
       end = f;
       break;
     }
