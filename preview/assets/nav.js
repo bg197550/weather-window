@@ -56,6 +56,7 @@ window.WW = (function () {
       { key: "snowreport", label: "All mountains", short: "Mountains", icon: "▤", href: (b, c, m) => `${b}snow/#forecast/${regionOf(m, c)}` },
       { key: "resortreports", label: "Snow Reports", short: "Reports", icon: "▤", href: (b) => `${b}snow-reports/` },
       { key: "snowmap", label: "Snow map", short: "Map", icon: "◈", href: (b, c, m) => `${b}snow/#map/${regionOf(m, c)}` },
+      { key: "snowodds", label: "NWS odds", icon: "%", top: true, href: (b) => `${b}snow-odds.html` },
       { key: "snowpack", label: "Snowpack", icon: "≈", href: (b, c, m) => `${b}snow/#snowpack/${regionOf(m, c)}` },
       { key: "ussnow", label: "US outlook", short: "US", icon: "◐", href: (b) => `${b}us-snow.html` },
     ],
@@ -155,7 +156,18 @@ window.WW = (function () {
       bar.setAttribute("aria-label", "Weather Window sections");
       document.body.appendChild(bar);
     }
-    bar.innerHTML = items.map((s) => link(s, c, m, "ww-tab")).join("");
+    // The phone bar already holds seven Snow items, so "top" items get a link under the app bar instead.
+    bar.innerHTML = items.filter((s) => !s.top).map((s) => link(s, c, m, "ww-tab")).join("");
+    let more = document.querySelector(".ww-more");
+    if (items.some((s) => s.top) && active !== "snowodds") {
+      if (!more) {
+        more = document.createElement("nav");
+        more.className = "ww-more";
+        more.setAttribute("aria-label", "More snow pages");
+        document.querySelector(".suite-nav")?.after(more);
+      }
+      more.innerHTML = items.filter((s) => s.top).map((s) => `<a href="${s.href(base, c, m)}">NWS snow odds and map <span aria-hidden="true">›</span></a>`).join("");
+    } else more?.remove();
   }
   /* The shared app bar (from Surf Window) links to the live site; inside the preview, point it at the preview. */
   /* The app bar draws itself after this script runs, so links are fixed when it appears and again on click. */

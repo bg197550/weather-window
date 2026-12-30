@@ -1,0 +1,48 @@
+/* NWS snow odds page (snow-odds.html). Phone first; wider screens get more columns. */
+.so { max-width: 1100px; margin: 0 auto; padding: 14px 12px 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.so .card { padding: 14px 12px; margin: 0; min-width: 0; }
+.so h2 { margin: 0 0 4px; }
+.so h3 { margin: 0 0 10px; font-size: 1.05rem; }
+.so-note, .so .card .so-note { color: var(--ww-muted); font-size: 0.875rem; line-height: 1.45; margin: 0; }
+.so-note a { color: var(--ww-ice); }
+.so-foot { padding: 0 4px; }
+.so-warn { color: #f3dfae; font-size: 0.9rem; margin: 6px 0 0; }
+.so-controls { display: grid; gap: 8px; margin-top: 12px; }
+.so-seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; background: var(--ww-tile); border-radius: 12px; padding: 4px; }
+.so-seg button { min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--ww-text); font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+.so-seg button[aria-pressed="true"] { background: var(--ww-selected); color: #082832; font-weight: 750; }
+.so-seg button:focus-visible { outline: 2px solid var(--ww-ice); outline-offset: 1px; }
+
+.so-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.so-card { background: var(--ww-tile); border-radius: var(--ww-r-tile); padding: 10px 12px 12px; }
+.so-card header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.so-card h4 { margin: 0; font-size: 1rem; }
+.so-amt { text-align: right; white-space: nowrap; font-size: 0.85rem; color: var(--ww-muted); }
+.so-amt b { font-size: 1.2rem; color: var(--ww-gold); margin-right: 4px; }
+.so-odds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; }
+.so-odds div { display: flex; flex-direction: column; }
+.so-odds dt { font-size: 0.8rem; color: var(--ww-muted); }
+.so-odds dd { margin: 0; font-size: 1.05rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.so-bar { height: 5px; border-radius: 3px; background: var(--ww-line); overflow: hidden; margin-top: 4px; }
+.so-bar i { display: block; height: 100%; background: var(--ww-ice); }
+
+.so-views { margin-bottom: 10px; }
+.so-map { height: min(62vh, 460px); min-height: 320px; border-radius: var(--ww-r-tile); overflow: hidden; background: #0b0e12; }
+.so-map .leaflet-control-zoom a { width: 40px; height: 40px; line-height: 40px; }
+.so-map .so-grid { image-rendering: auto; }
+.so-pin { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; padding: 3px 7px; border-radius: 9px; background: #fff; color: #082832; box-shadow: 0 1px 5px #000b; white-space: nowrap; font-size: 11px; font-weight: 650; line-height: 1.15; }
+.so-pin b { font-size: 14px; }
+.so-pop b { display: block; margin-bottom: 3px; }
+.so-legend { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 10px 0 8px; }
+.so-legend span { font-size: 0.78rem; color: var(--ww-muted); font-variant-numeric: tabular-nums; }
+.so-legend i { display: block; height: 12px; margin-bottom: 3px; }
+
+@media (min-width: 640px) {
+  .so { padding: 16px 16px 40px; gap: 14px; }
+  .so .card { padding: 18px 20px; }
+  .so-controls { grid-template-columns: repeat(2, minmax(0, 340px)); }
+  .so-views { max-width: 420px; }
+  .so-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .so-map { height: 560px; }
+}
+@media (min-width: 1000px) { .so-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

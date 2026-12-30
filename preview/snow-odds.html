@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0b2130" />
+    <title>NWS Snow Odds · Weather Window</title>
+    <link rel="stylesheet" href="https://bg197550.github.io/surf-window/suite.css?v=7" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="assets/app.css?v=20261229-daily2" />
+    <link rel="stylesheet" href="assets/nav.css?v=20261230-odds" />
+    <link rel="stylesheet" href="assets/theme.css?v=20261213-refresh" />
+    <link rel="stylesheet" href="assets/snowodds.css?v=20261230-odds" />
+  </head>
+  <body>
+    <header class="suite">
+      <div class="suite-inner">
+        <nav class="suite-apps" aria-label="Dashboards" data-app="snow"></nav>
+      </div>
+    </header>
+    <script src="https://bg197550.github.io/surf-window/suite.js?v=8"></script>
+    <div class="suite-nav"><nav class="suite-nav-inner" aria-label="Snow sections"></nav></div>
+    <main class="so">
+      <section class="so-top">
+        <h2>NWS snow odds</h2>
+        <p id="so-when" class="so-note" aria-live="polite">Loading NOAA's latest run…</p>
+        <p id="so-warn" class="so-warn" hidden></p>
+        <div class="so-controls">
+          <div class="so-seg" id="so-region" role="group" aria-label="Region"></div>
+          <div class="so-seg" id="so-hours" role="group" aria-label="Period"></div>
+        </div>
+      </section>
+      <section class="card">
+        <h3>Chance of at least this much snow</h3>
+        <div id="so-cards" class="so-cards"></div>
+      </section>
+      <section class="card">
+        <h3 id="so-maptitle">Snowfall map</h3>
+        <div class="so-seg so-views" id="so-view" role="group" aria-label="Map amount"></div>
+        <div id="so-map" class="so-map" role="region" aria-label="Snowfall map"></div>
+        <div id="so-legend" class="so-legend" aria-label="Map colors, inches"></div>
+        <p class="so-note" id="so-maphint"></p>
+      </section>
+      <p class="so-note so-foot">These are the National Weather Service's own odds, from NOAA's <a href="https://www.wpc.ncep.noaa.gov/Prob_Precip/" target="_blank" rel="noopener">Probabilistic Precipitation Portal</a>. They are separate from this site's forecast and likely range, which also use other models, so the numbers can differ. Low and high are NOAA's 10th and 90th percentiles. Each value covers a square about half a mile wide and includes sleet.</p>
+    </main>
+    <script src="assets/nav.js?v=20261230-odds"></script>
+    <script>WW.init({ base: "", group: "snow", active: "snowodds" });</script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="assets/snowodds.js?v=20261230-odds"></script>
+  </body>
+</html>

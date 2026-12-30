@@ -262,3 +262,10 @@
 @media (max-width: 380px) {
   .ww-tabbar:has(> .ww-tab:nth-child(7)) .ww-tab { font-size: 10.5px; }
 }
+
+/* Snow pages that don't fit the phone tab bar: a link row under the app bar, phones only. */
+.ww-more { display: none; }
+@media (max-width: 760px) {
+  .ww-more { display: block; padding: 10px 12px 0; }
+  .ww-more a { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--ww-tile, #143345); color: var(--ww-text, #edf5f8); font-size: 15px; font-weight: 650; text-decoration: none; }
+}
