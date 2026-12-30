@@ -679,8 +679,7 @@ async function loadDiscussion(place, section) {
     (isMountain(place) ? `<a class="forecast-snow-link" href="snow/#mountain/${section}/${slug(place.name)}">Snow forecast ›</a>` : "");
   const hasMore = multi && !!links;
   const stations = section === "utah" && !place.searched && typeof Stations !== "undefined" && Stations.has(slug(place.name));
-  wrap.innerHTML = `<section class="card forecast-observation simple-current" aria-label="Current conditions"><div class="obs-slot" role="status">Loading current conditions…</div></section>
-    ${stations ? '<section class="card stn" aria-label="Stations on the mountain"><p class="muted">Loading mountain stations…</p></section>' : ""}
+  wrap.innerHTML = `<section class="card forecast-observation simple-current" aria-label="Current conditions">${stations ? '<a class="obs-stations-link" href="stations.html">Weather Stations ›</a>' : ""}<div class="obs-slot" role="status">Loading current conditions…</div></section>
     <article class="card forecast simple-forecast" id="forecast-0">
       <div class="simple-forecast-head"><h3>NWS forecast</h3>${hasMore ? '<button type="button" class="forecast-more-toggle" aria-expanded="false" aria-controls="forecast-more">More details</button>' : ""}</div>
       ${multi ? '<div class="forecast-point-switch"></div>' : ""}
@@ -688,7 +687,6 @@ async function loadDiscussion(place, section) {
       ${hasMore ? `<div class="forecast-more-panel" id="forecast-more" hidden>${links}</div>` : ""}
       <div class="forecast-periods-host"><div class="state">Loading NWS forecast…</div></div>
     </article>`;
-  if (stations) Stations.load(slug(place.name), wrap.querySelector(".stn"));
   const primaryCard = wrap.querySelector("#forecast-0");
   const more = wrap.querySelector("#forecast-more");
   const moreToggle = wrap.querySelector(".forecast-more-toggle");
@@ -1927,7 +1925,6 @@ function clearCaches() {
   mountainCache.clear();
   alertCache.clear();
   obsCache.clear();
-  if (typeof Stations !== "undefined") Stations.clear();
   hourlyCache.clear();
   longData = null;
 }

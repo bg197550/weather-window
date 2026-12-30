@@ -1,5 +1,5 @@
-/* On-mountain stations panel (Forecast page). Resorts that run several weather stations get a base-to-summit
-   table from the free NWS feed. Loaded after common.js; app.js calls Stations.load() under current conditions.
+/* Weather Stations page (stations.html). Resorts that run several weather stations get a base-to-summit table
+   from the free NWS feed. Loaded after common.js; the Forecast page uses Stations.has() to show the link.
    Stations often skip a sensor for a report or two, so each value is the newest one actually reported. */
 const Stations = (() => {
   const PLACES = {
@@ -67,22 +67,20 @@ const Stations = (() => {
   const windText = (r) =>
     r.wind == null ? "–" : r.wind === 0 ? "Calm" : `${r.dir == null ? "" : compass(r.dir) + " "}${r.wind}`;
 
-  function html(rows, open) {
+  function html(rows) {
     const live = rows.filter((r) => r.time != null).sort((a, b) => b.ft - a.ft);
     const quiet = rows.filter((r) => r.time == null);
-    const title = '<h3 class="stn-title">Stations on the mountain</h3>';
     if (!live.length)
-      return `${title}<p class="muted stn-note">No station has reported in the last 2 hours. NWS feeds are sometimes delayed.</p>`;
+      return '<p class="muted stn-note">No station has reported in the last 2 hours. NWS feeds are sometimes delayed.</p>';
     const body = live
       .map(
         (r) =>
           `<tr><th scope="row">${escapeHTML(r.name)}<small><span>${r.ft.toLocaleString("en-US")} ft</span> <span>${ago(r.time)}</span></small></th><td class="stn-temp">${r.temp == null ? "–" : r.temp + "°"}</td><td>${windText(r)}</td><td>${r.gust == null ? "–" : r.gust}</td></tr>`,
       )
       .join("");
-    return `${title}<p class="stn-head">${escapeHTML(headline(live))}</p>
-      <details class="stn-more"${open ? " open" : ""}><summary>${live.length} station${live.length === 1 ? "" : "s"}, summit to base</summary>
+    return `<p class="stn-head">${escapeHTML(headline(live))}</p>
       <table class="stn-table"><thead><tr><th scope="col">Station</th><th scope="col">Temp °F</th><th scope="col">Wind mph</th><th scope="col">Top gust, 1 hr</th></tr></thead><tbody>${body}</tbody></table>
-      <p class="muted stn-note">Deer Valley Resort stations via NWS; the feed can run close to an hour behind. A dash means no reading.${quiet.length ? ` Not reporting: ${quiet.map((r) => escapeHTML(r.name)).join(", ")}.` : ""}</p></details>`;
+      <p class="muted stn-note">Deer Valley Resort stations via NWS; the feed can run close to an hour behind. A dash means no reading.${quiet.length ? ` Not reporting: ${quiet.map((r) => escapeHTML(r.name)).join(", ")}.` : ""}</p>`;
   }
 
   function fetchRows(key) {
@@ -106,19 +104,14 @@ const Stations = (() => {
   }
 
   const has = (key) => Object.hasOwn(PLACES, key);
-  let userOpen = null; // remembers the reader's choice across refreshes
   async function load(key, el) {
     if (!el || !has(key)) return;
     try {
       const rows = await fetchRows(key);
-      if (!el.isConnected) return;
-      el.innerHTML = html(rows, userOpen ?? matchMedia("(min-width: 761px)").matches);
-      const d = el.querySelector("details");
-      d?.querySelector("summary").addEventListener("click", () => (userOpen = !d.open));
+      if (el.isConnected) el.innerHTML = html(rows);
     } catch {
-      if (el.isConnected)
-        el.innerHTML = '<h3 class="stn-title">Stations on the mountain</h3><p class="muted stn-note">Station readings are temporarily unavailable.</p>';
+      if (el.isConnected) el.innerHTML = '<p class="muted stn-note">Station readings are temporarily unavailable. Trying again in a minute.</p>';
     }
   }
-  return { has, load, read, headline, html, clear: () => cache.clear() };
+  return { has, load, read, headline, html };
 })();

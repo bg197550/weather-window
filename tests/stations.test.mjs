@@ -33,6 +33,6 @@ test("headline names an inversion only when higher ground is clearly warmer", ()
 });
 test("table lists summit first and names stations that are not reporting", () => {
   const row = (name, ft, time) => ({ name, ft, time, temp: 20, wind: 0, dir: null, gust: null });
-  const h = s.S.html([row("Low", 7000, now), row("High", 9000, now), row("Gone", 8000, null)], true);
+  const h = s.S.html([row("Low", 7000, now), row("High", 9000, now), row("Gone", 8000, null)]);
   assert.ok(h.indexOf("High") < h.indexOf(">Low")); assert.match(h, /Not reporting: Gone\./); assert.match(h, /Calm/);
 });
