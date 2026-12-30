@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import { readFileSync } from "node:fs";
-const read = (f) => readFileSync(new URL("../preview/assets/" + f, import.meta.url), "utf8");
+const read = (f) => readFileSync(new URL("../assets/" + f, import.meta.url), "utf8");
 const common = read("common.js");
 const pick = (name) => common.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n}`))[0];
 const s = { Date, Math, Number };

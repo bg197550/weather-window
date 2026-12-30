@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0b2130" />
+    <title>Deer Valley Weather Stations · Weather Window</title>
+    <link rel="stylesheet" href="https://bg197550.github.io/surf-window/suite.css?v=7" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="assets/app.css?v=20261229-bottom" />
+    <link rel="stylesheet" href="assets/nav.css?v=20261214-afdtab" />
+    <link rel="stylesheet" href="assets/theme.css?v=20261213-refresh" />
+    <link rel="stylesheet" href="assets/stations.css?v=20261230-stnpage" />
+  </head>
+  <body>
+    <header class="suite">
+      <div class="suite-inner">
+        <nav class="suite-apps" aria-label="Dashboards" data-app="weather"></nav>
+      </div>
+    </header>
+    <script src="https://bg197550.github.io/surf-window/suite.js?v=8"></script>
+    <div class="suite-nav"><nav class="suite-nav-inner" aria-label="Weather sections"></nav></div>
+    <main class="stn-page">
+      <a class="stn-back" href="./#utah/deer-valley/forecast">‹ Deer Valley forecast</a>
+      <h1>Deer Valley weather stations</h1>
+      <section class="card stn" id="stations" aria-label="Station readings"><p class="muted stn-note" role="status">Loading station readings…</p></section>
+    </main>
+    <script src="assets/nav.js?v=20261218-nemtns"></script>
+    <script src="assets/common.js?v=20261218-nemtns"></script>
+    <script src="assets/stations.js?v=20261230-stnpage"></script>
+    <script>
+      WW.setPlace({ section: "utah", slug: "deer-valley", name: "Deer Valley" });
+      WW.init({ base: "./", group: "weather", active: "forecast" });
+      // Redraw each minute so the ages stay right; new readings are fetched at most every 5 minutes.
+      const drawStations = () => document.visibilityState === "visible" && Stations.load("deer-valley", document.querySelector("#stations"));
+      drawStations();
+      setInterval(drawStations, 60000);
+      document.addEventListener("visibilitychange", drawStations);
+    </script>
+  </body>
+</html>
