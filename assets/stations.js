@@ -67,7 +67,7 @@ const Stations = (() => {
   /* The station's own page on Synoptic: the past day's charts, usually fresher than the NWS feed. */
   const synoptic = (id) =>
     `https://viewer.synopticdata.com/map/data/now/station-plot/${id}/plots/temperature?spv=air_temp%2Crelative_humidity%2Cdew_point_temperature%2Cwind_gust%2Csea_level_pressure&display=current#map=12.6/40.613/-111.488&country=US&state=UT`;
-  const nameLink = (r) => `<a href="${escapeHTML(synoptic(r.id))}" target="_blank" rel="noopener">${escapeHTML(r.name)} <span aria-hidden="true">↗</span></a>`;
+  const nameLink = (r) => `<a href="${escapeHTML(synoptic(r.id))}" target="_blank" rel="noopener">${escapeHTML(r.name)}</a>`;
 
   const windText = (r) =>
     r.wind == null ? "–" : r.wind === 0 ? "Calm" : `${r.dir == null ? "" : compass(r.dir) + " "}${r.wind}`;
