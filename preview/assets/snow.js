@@ -10,7 +10,7 @@ let focusResort = "",
   hourlyPoint = 1,
   lastLoad = Date.now();
 /* The Snow section: one mountain's Snow forecast (#mountain/<region>/<slug>), All mountains side by side
-   (#forecast/<region> as a list, #map/<region> as a map) and the measured Snowpack. Cams is its own page.
+   (#forecast/<region> as a list, #map/<region>/<days> as a map) and the measured Snowpack. Cams is its own page.
    The section's tabs live in the shared navigation (nav.js). */
 const TABS = { mountain: "Snow forecast", forecast: "All mountains", snowpack: "Snowpack" };
 let mtnRegion = "utah",
@@ -363,8 +363,40 @@ async function loadSnowForecast(region) {
 }
 
 
-/* ---------- Powder map: 15-day totals on a map (OpenSnow "Powder Finder" style) ---------- */
+/* ---------- Powder map: 5, 10 or 15-day totals on a map (OpenSnow "Powder Finder" style) ---------- */
 const POWDER_DAYS = 15;
+const MAP_SPANS = [5, 10, 15];
+let mapDays = POWDER_DAYS;
+try {
+  const saved = +localStorage.getItem("ww:snow-map-days");
+  if (MAP_SPANS.includes(saved)) mapDays = saved;
+} catch {}
+const mapSub = () => `Snow expected at each summit over the next ${mapDays} days`;
+const mapNote = () =>
+  `Total new snow at each summit over the next ${mapDays} days, counting today: the NWS forecast for as long as it runs, then the median of the GEFS and ECMWF ensembles.${mapDays === 15 ? " Days 11–15 are rough guidance." : ""} Tap a mountain for its Snow forecast, which uses these same numbers.`;
+let redrawPowder = null;
+/* Switch the length in place, so the map keeps its position and zoom. */
+function setMapDays(n) {
+  if (!MAP_SPANS.includes(n) || n === mapDays) return;
+  mapDays = n;
+  try {
+    localStorage.setItem("ww:snow-map-days", String(n));
+  } catch {}
+  document.querySelectorAll("#map-days button").forEach((b) => {
+    const on = +b.dataset.days === n;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+  const put = (q, t) => {
+    const el = document.querySelector(q);
+    if (el) el.textContent = t;
+  };
+  put("#map-title", `Next ${n} days`);
+  put("#map-sub", mapSub());
+  put("#map-note", mapNote());
+  history.replaceState(null, "", `#map/${forecastRegion}/${n}`);
+  redrawPowder?.();
+}
 let leafletReady = null;
 function loadLeaflet() {
   if (window.L) return Promise.resolve();
@@ -390,6 +422,7 @@ async function loadPowderMap(region) {
   const el = document.querySelector("#powder-map"),
     listEl = document.querySelector("#powder-list");
   if (!el) return;
+  redrawPowder = null;
   const zone = region === "ne" ? "America/New_York" : "America/Denver";
   const list = region === "ne" ? ne.filter((x) => /Summit/.test(x.p[0][2] || "")) : utahResorts();
   const segs = forecastSegments(zone, POWDER_DAYS);
@@ -401,10 +434,9 @@ async function loadPowderMap(region) {
     return;
   }
   if (!el.isConnected || region !== forecastRegion || tab !== "map") return;
-  const rows = results.map((x) => {
-    const mid = x.totalMid(POWDER_DAYS);
-    return { ...x, mid, range: x.total(0, POWDER_DAYS), parts: [x.total(0, 5), x.total(5, 10), x.total(10, 15)] };
-  });
+  const rows = results.map((x) => ({ ...x, parts: [x.total(0, 5), x.total(5, 10), x.total(10, 15)] }));
+  const measure = () => rows.forEach((x) => Object.assign(x, { mid: x.totalMid(mapDays), range: x.total(0, mapDays) }));
+  measure();
   const tier = (v) => (v >= 24 ? "deep" : v >= 12 ? "good" : v >= 4 ? "some" : "little");
   el.innerHTML = "";
   powderMap?.remove();
@@ -421,26 +453,27 @@ async function loadPowderMap(region) {
   const iconFor = (x, dx, dy) =>
     L.divIcon({
       className: "powder-icon",
-      html: `<button type="button" class="powder-pin ${tier(x.mid)}" aria-label="${escapeHTML(x.r.name)}: about ${Math.round(x.mid)} inches in 15 days"><b>${Math.round(x.mid)}"</b><span>${escapeHTML(x.r.name)}</span></button>`,
+      html: `<button type="button" class="powder-pin ${tier(x.mid)}" aria-label="${escapeHTML(x.r.name)}: about ${Math.round(x.mid)} inches in ${mapDays} days"><b>${Math.round(x.mid)}"</b><span>${escapeHTML(x.r.name)}</span></button>`,
       iconSize: [PIN_W, PIN_H],
       iconAnchor: [PIN_W / 2 - dx, PIN_H / 2 - dy],
     });
-  for (const x of rows) {
-    const [lat, lon] = x.r.p[0];
-    pts.push([lat, lon]);
-    const icon = iconFor(x, 0, 0);
-    const days = forecastDays(zone, POWDER_DAYS).map((d, k) => {
+  const popFor = (x) => {
+    const days = forecastDays(zone, mapDays).map((d, k) => {
       const v = (x.cells[k * 2]?.mid || 0) + (x.cells[k * 2 + 1]?.mid || 0);
       return { d, v, model: x.cells[k * 2]?.src === "model" };
     });
     const mx = Math.max(2, ...days.map((q) => q.v));
-    const pop = `<div class="powder-pop"><b>${escapeHTML(x.r.name)}</b><div class="pp-total">~${Math.round(x.mid)}″ <small>next 15 days${x.range ? ` · likely ${likely(x.range)}` : ""}</small></div><div class="pp-bars">${days
+    return `<div class="powder-pop"><b>${escapeHTML(x.r.name)}</b><div class="pp-total">~${Math.round(x.mid)}″ <small>next ${mapDays} days${x.range ? ` · likely ${likely(x.range)}` : ""}</small></div><div class="pp-bars">${days
       .map(
         (q, k) =>
           `<i class="${q.model ? "m" : ""}" style="height:${Math.max(q.v >= 0.5 ? 3 : 1, Math.round((q.v / mx) * 44))}px" title="${new Date(q.d.from + 3 * 3600000).toLocaleDateString("en-US", { weekday: "short", month: "numeric", day: "numeric", timeZone: zone })}: ${q.v < 0.5 ? "0" : Math.round(q.v)}″"></i>`,
       )
-      .join("")}</div><div class="pp-parts"><span>Days 1–5 <b>${amount(x.parts[0])}</b></span><span>6–10 <b>${amount(x.parts[1])}</b></span><span>11–15 <b>${amount(x.parts[2])}</b></span></div><a href="#mountain/${region}/${slug(x.r.name)}">Snow forecast ›</a><a href="${siteBase()}#${region}/${slug(x.r.name)}/forecast">Full weather forecast ›</a></div>`;
-    markers.push({ x, m: L.marker([lat, lon], { icon, riseOnHover: true }).addTo(powderMap).bindPopup(pop, { maxWidth: 280 }) });
+      .join("")}</div>${mapDays > 5 ? `<div class="pp-parts"><span>Days 1–5 <b>${amount(x.parts[0])}</b></span><span>6–10 <b>${amount(x.parts[1])}</b></span>${mapDays > 10 ? `<span>11–15 <b>${amount(x.parts[2])}</b></span>` : ""}</div>` : ""}<a href="#mountain/${region}/${slug(x.r.name)}">Snow forecast ›</a><a href="${siteBase()}#${region}/${slug(x.r.name)}/forecast">Full weather forecast ›</a></div>`;
+  };
+  for (const x of rows) {
+    const [lat, lon] = x.r.p[0];
+    pts.push([lat, lon]);
+    markers.push({ x, m: L.marker([lat, lon], { icon: iconFor(x, 0, 0), riseOnHover: true }).addTo(powderMap).bindPopup(popFor(x), { maxWidth: 280 }) });
   }
   // Resorts a mile apart (Alta and Snowbird) would stack: nudge labels apart at the current zoom.
   // Candidate label offsets, nearest first: a grid of label-sized steps around the point.
@@ -469,16 +502,30 @@ async function loadPowderMap(region) {
   powderMap.fitBounds(L.latLngBounds(pts).pad(region === "ne" ? 0.35 : 0.6));
   declutter();
   powderMap.on("zoomend", declutter);
-  const best = [...rows].sort((a, b) => b.mid - a.mid);
-  if (listEl)
+  const drawList = () => {
+    if (!listEl) return;
+    const best = [...rows].sort((a, b) => b.mid - a.mid);
     listEl.innerHTML = `<ol>${best
       .map((x) => `<li><a href="#mountain/${region}/${slug(x.r.name)}"><span>${escapeHTML(x.r.name)}</span><b>${Math.round(x.mid)}″</b><small>${x.range ? `likely ${likely(x.range)}` : ""}</small></a></li>`)
       .join("")}</ol>`;
+  };
+  drawList();
+  redrawPowder = () => {
+    if (!el.isConnected) return;
+    measure();
+    markers.forEach((k) => k.m.setPopupContent(popFor(k.x)));
+    declutter();
+    drawList();
+  };
 }
 
 function forecastHead(view) {
   const seg = (items, cls, label) => `<nav class="seg snowfc-region ${cls}" aria-label="${label}">${items.map(([href, n, on]) => `<a href="${href}" class="${on ? "active" : ""}"${on ? ' aria-current="true"' : ""}>${n}</a>`).join("")}</nav>`;
-  return `<div class="snowfc-head"><h3>${view === "map" ? "Next 15 days" : "Next 10 days"}</h3><div class="snowfc-tools">${seg(
+  return `<div class="snowfc-head">${view === "map" ? `<h3 id="map-title">Next ${mapDays} days</h3>` : "<h3>Next 10 days</h3>"}<div class="snowfc-tools">${
+    view === "map"
+      ? `<div class="seg snowfc-region" id="map-days" role="group" aria-label="Forecast length">${MAP_SPANS.map((n) => `<button type="button" data-days="${n}" class="${n === mapDays ? "active" : ""}" aria-pressed="${n === mapDays}">${n} days</button>`).join("")}</div>`
+      : ""
+  }${seg(
     [
       [`#${view}/utah`, "Utah", forecastRegion === "utah"],
       [`#${view}/ne`, "New England", forecastRegion === "ne"],
@@ -572,14 +619,15 @@ function render() {
     WW.setMountain({ section: mtnRegion, slug: mtnSlug, name: m.name, cam: CAMS[m.name] || "" });
     loadPlaceSnow(m, mtnRegion, { weather: m.snowSearched ? null : siteBase(), snow: m.snowSearched ? null : "" });
   } else if (tab === "forecast" || tab === "map") {
-    const head = `<div class="toolbar"><div><h2>${tab === "map" ? `Snow map · ${area}` : `All ${area} mountains`}</h2><p class="sub">${tab === "map" ? "Snow expected at each summit over the next 15 days" : "Every mountain side by side · tap one for its Snow forecast"}</p></div><div class="detail-actions">${forecastRegion === "ne" ? "" : '<a class="xlink" href="https://utahavalanchecenter.org/" target="_blank" rel="noopener">Avalanche forecast ↗</a>'}</div></div><div id="alert-banner"></div>`;
+    const head = `<div class="toolbar"><div><h2>${tab === "map" ? `Snow map · ${area}` : `All ${area} mountains`}</h2><p class="sub"${tab === "map" ? ' id="map-sub"' : ""}>${tab === "map" ? mapSub() : "Every mountain side by side · tap one for its Snow forecast"}</p></div><div class="detail-actions">${forecastRegion === "ne" ? "" : '<a class="xlink" href="https://utahavalanchecenter.org/" target="_blank" rel="noopener">Avalanche forecast ↗</a>'}</div></div><div id="alert-banner"></div>`;
     if (tab === "forecast") {
       content.innerHTML = head + `<article class="card afd-card snowfc-card">${forecastHead("forecast")}<div id="snow-forecast"><div class="state">Loading 10-day snow forecasts…</div></div></article>`;
       loadSnowForecast(forecastRegion);
     } else {
       content.innerHTML =
         head +
-        `<article class="card afd-card snowfc-card">${forecastHead("map")}<div id="powder-map" class="powder-map"><div class="state">Loading 15-day snow totals…</div></div><div id="powder-list" class="powder-list"></div><p class="source">Total new snow at each summit over the next 15 days: the NWS forecast for its first week, then the median of the GEFS and ECMWF ensembles. Days 11–15 are rough guidance. Tap a mountain for its Snow forecast, which uses these same numbers.</p></article>`;
+        `<article class="card afd-card snowfc-card">${forecastHead("map")}<div id="powder-map" class="powder-map"><div class="state">Loading snow totals…</div></div><div id="powder-list" class="powder-list"></div><p class="source" id="map-note">${mapNote()}</p></article>`;
+      content.querySelectorAll("#map-days button").forEach((b) => (b.onclick = () => setMapDays(+b.dataset.days)));
       loadPowderMap(forecastRegion);
     }
   } else {
@@ -590,7 +638,7 @@ function render() {
     });
   }
   loadMountainAlerts();
-  const h = tab === "mountain" ? `mountain/${mtnRegion}/${mtnSlug}` : tab + (tab === "forecast" || tab === "map" ? "/" + forecastRegion + (tab === "forecast" && focusResort ? "/" + focusResort : "") : "");
+  const h = tab === "mountain" ? `mountain/${mtnRegion}/${mtnSlug}` : tab + (tab === "forecast" || tab === "map" ? "/" + forecastRegion + (tab === "map" ? "/" + mapDays : focusResort ? "/" + focusResort : "") : "");
   if (location.hash.slice(1) !== h) history.replaceState(null, "", "#" + h);
 }
 function readHash() {
@@ -617,6 +665,7 @@ function readHash() {
   }
   tab = t === "map" ? "map" : t === "snowpack" ? "snowpack" : "forecast";
   if ((t === "forecast" || t === "map" || t === "snowpack") && (a === "utah" || a === "ne")) forecastRegion = a;
+  if (t === "map" && MAP_SPANS.includes(+b)) mapDays = +b;
   focusResort = t === "forecast" ? parts[2] || "" : "";
 }
 window.addEventListener("hashchange", () => {

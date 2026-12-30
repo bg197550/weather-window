@@ -34,6 +34,8 @@
 .snowfc-region { display: flex; gap: 2px; background: #15344a; border-radius: 10px; padding: 3px; }
 .snowfc-region a { padding: 8px 14px; border-radius: 8px; color: #b8cbd5; font-weight: 700; font-size: 14px; text-decoration: none; white-space: nowrap; }
 .snowfc-region a.active { background: var(--ww-selected); color: #082832; }
+.snowfc-region button { padding: 8px 14px; border: 0; border-radius: 8px; background: none; color: #b8cbd5; font: inherit; font-weight: 700; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.snowfc-region button.active { background: var(--ww-selected); color: #082832; }
 .snowfc-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; }
 .snowfc { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 760px; font-variant-numeric: tabular-nums; }
 .snowfc th, .snowfc td { padding: 8px 6px; border-bottom: 1px solid #23414f; text-align: center; vertical-align: bottom; }
