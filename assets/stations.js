@@ -80,7 +80,7 @@ const Stations = (() => {
       .join("");
     return `<p class="stn-head">${escapeHTML(headline(live))}</p>
       <table class="stn-table"><thead><tr><th scope="col">Station</th><th scope="col">Temp °F</th><th scope="col">Wind mph</th><th scope="col">Top gust, 1 hr</th></tr></thead><tbody>${body}</tbody></table>
-      <p class="muted stn-note">Deer Valley Resort stations via NWS; the feed can run close to an hour behind. A dash means no reading.${quiet.length ? ` Not reporting: ${quiet.map((r) => escapeHTML(r.name)).join(", ")}.` : ""}</p>`;
+      <p class="muted stn-note">Deer Valley Resort stations via NWS; the feed can run close to an hour behind. A dash means NWS sent no value; it does not mean calm.${quiet.length ? ` Not reporting: ${quiet.map((r) => escapeHTML(r.name)).join(", ")}.` : ""}</p>`;
   }
 
   function fetchRows(key) {
