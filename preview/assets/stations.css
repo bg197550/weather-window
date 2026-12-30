@@ -1,0 +1,19 @@
+/* On-mountain stations panel, under current conditions on the Forecast page. */
+#discussion .stn { margin: 0; padding: 18px 22px; border: 1px solid var(--ww-hair); border-radius: 12px; min-width: 0; }
+.stn-title { margin: 0; font-size: 20px; }
+.stn-head { margin: 6px 0 0; font-size: 16px; line-height: 1.5; }
+.stn-more summary { cursor: pointer; min-height: 44px; padding: 11px 0; font-size: 14px; font-weight: 650; color: var(--ww-ice); }
+.stn-more summary:focus-visible { outline: 3px solid var(--ww-ice); outline-offset: 3px; }
+.stn-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.stn-table th, .stn-table td { padding: 8px 0 8px 10px; border-top: 1px solid var(--ww-hair); text-align: right; font-size: 15px; line-height: 1.35; font-weight: 500; color: var(--ww-text); background: none; }
+.stn-table th:first-child { padding-left: 0; text-align: left; font-weight: 650; }
+.stn-table thead th { border-top: 0; font-size: 13px; font-weight: 500; color: var(--ww-muted); vertical-align: bottom; }
+.stn-table small { display: block; font-size: 13px; font-weight: 400; color: var(--ww-muted); }
+.stn-table small span { white-space: nowrap; margin-right: 6px; }
+.stn-table .stn-temp { font-size: 18px; font-weight: 700; }
+#discussion .stn-note { margin: 10px 0 0; font-size: 13px; line-height: 1.5; }
+@media (max-width: 760px) {
+  #discussion .stn { padding: 14px; }
+  .stn-more summary, .stn-table th, .stn-table td { font-size: 16px; }
+  .stn-table thead th, .stn-table small, #discussion .stn-note { font-size: 14px; }
+}
