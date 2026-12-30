@@ -32,7 +32,8 @@ test("headline names an inversion only when higher ground is clearly warmer", ()
   assert.doesNotMatch(s.S.headline(rows(20, 21)), /Inversion/);
 });
 test("table lists summit first and names stations that are not reporting", () => {
-  const row = (name, ft, time) => ({ name, ft, time, temp: 20, wind: 0, dir: null, gust: null });
+  const row = (name, ft, time) => ({ id: "ID" + ft, name, ft, time, temp: 20, wind: 0, dir: null, gust: null });
   const h = s.S.html([row("Low", 7000, now), row("High", 9000, now), row("Gone", 8000, null)]);
-  assert.ok(h.indexOf("High") < h.indexOf(">Low")); assert.match(h, /Not reporting: Gone\./); assert.match(h, /Calm/);
+  assert.ok(h.indexOf("High") < h.indexOf(">Low")); assert.match(h, /Not reporting: <a [^>]*>Gone /);
+  for (const id of ["ID7000", "ID8000", "ID9000"]) assert.ok(h.includes(`/station-plot/${id}/plots/temperature?`)); assert.match(h, /Calm/);
 });

@@ -64,6 +64,11 @@ const Stations = (() => {
     return out.join(" · ");
   }
 
+  /* The station's own page on Synoptic: the past day's charts, usually fresher than the NWS feed. */
+  const synoptic = (id) =>
+    `https://viewer.synopticdata.com/map/data/now/station-plot/${id}/plots/temperature?spv=air_temp%2Crelative_humidity%2Cdew_point_temperature%2Cwind_gust%2Csea_level_pressure&display=current#map=12.6/40.613/-111.488&country=US&state=UT`;
+  const nameLink = (r) => `<a href="${escapeHTML(synoptic(r.id))}" target="_blank" rel="noopener">${escapeHTML(r.name)} <span aria-hidden="true">↗</span></a>`;
+
   const windText = (r) =>
     r.wind == null ? "–" : r.wind === 0 ? "Calm" : `${r.dir == null ? "" : compass(r.dir) + " "}${r.wind}`;
 
@@ -75,12 +80,12 @@ const Stations = (() => {
     const body = live
       .map(
         (r) =>
-          `<tr><th scope="row">${escapeHTML(r.name)}<small><span>${r.ft.toLocaleString("en-US")} ft</span> <span>${ago(r.time)}</span></small></th><td class="stn-temp">${r.temp == null ? "–" : r.temp + "°"}</td><td>${windText(r)}</td><td>${r.gust == null ? "–" : r.gust}</td></tr>`,
+          `<tr><th scope="row">${nameLink(r)}<small><span>${r.ft.toLocaleString("en-US")} ft</span> <span>${ago(r.time)}</span></small></th><td class="stn-temp">${r.temp == null ? "–" : r.temp + "°"}</td><td>${windText(r)}</td><td>${r.gust == null ? "–" : r.gust}</td></tr>`,
       )
       .join("");
     return `<p class="stn-head">${escapeHTML(headline(live))}</p>
       <table class="stn-table"><thead><tr><th scope="col">Station</th><th scope="col">Temp °F</th><th scope="col">Wind mph</th><th scope="col">Top gust, 1 hr</th></tr></thead><tbody>${body}</tbody></table>
-      <p class="muted stn-note">Deer Valley Resort stations via NWS; the feed can run close to an hour behind. A dash means NWS sent no value; it does not mean calm.${quiet.length ? ` Not reporting: ${quiet.map((r) => escapeHTML(r.name)).join(", ")}.` : ""}</p>`;
+      <p class="muted stn-note">Tap a station for its past-day charts on Synoptic. Table: Deer Valley Resort stations via NWS; the feed can run close to an hour behind. A dash means NWS sent no value; it does not mean calm.${quiet.length ? ` Not reporting: ${quiet.map(nameLink).join(", ")}.` : ""}</p>`;
   }
 
   function fetchRows(key) {

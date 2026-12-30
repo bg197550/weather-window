@@ -10,6 +10,7 @@
 .stn-table th, .stn-table td { padding: 8px 0 8px 10px; border-top: 1px solid var(--ww-hair); text-align: right; font-size: 15px; line-height: 1.35; font-weight: 500; color: var(--ww-text); background: none; }
 .stn-table th:first-child { padding-left: 0; text-align: left; font-weight: 650; }
 .stn-table thead th { border-top: 0; font-size: 13px; font-weight: 500; color: var(--ww-muted); vertical-align: bottom; }
+.stn-table th a { display: inline-block; padding: 6px 0 4px; color: var(--ww-ice); }
 .stn-table small { display: block; font-size: 13px; font-weight: 400; color: var(--ww-muted); }
 .stn-table small span { white-space: nowrap; margin-right: 6px; }
 .stn-table td { white-space: nowrap; }
