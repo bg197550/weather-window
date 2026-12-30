@@ -30,10 +30,11 @@ async function request(url, opts = {}) {
   for (let attempt = 1; ; attempt++) {
     try {
       const r = await fetch(url, { ...opts, headers: { "User-Agent": UA, ...(opts.headers || {}) }, signal: AbortSignal.timeout(60000) });
-      if (r.ok || r.status === 404) return r;
+      // Read the body here too: NOAA's connection can drop partway through, and that needs a retry as well.
+      if (r.ok || r.status === 404) return { ok: r.ok, status: r.status, body: Buffer.from(await r.arrayBuffer()) };
       throw Error(`HTTP ${r.status}`);
     } catch (e) {
-      if (attempt === 4) throw Error(`${url}: ${e.message}`);
+      if (attempt === 6) throw Error(`${url}: ${e.message}`);
       await sleep(3000 * attempt);
     }
   }
@@ -45,7 +46,7 @@ export function rangeReader(url) {
     if (whole) return whole.subarray(from, to + 1);
     const r = await request(url, { headers: { Range: `bytes=${from}-${to}` } });
     if (!r.ok) throw Error(`${url}: HTTP ${r.status}`);
-    const b = Buffer.from(await r.arrayBuffer());
+    const b = r.body;
     bytes += b.length;
     if (r.status === 200) {
       whole = b;
@@ -200,7 +201,7 @@ async function main() {
     if (prevPath && existsSync(prevPath)) prev = JSON.parse(readFileSync(prevPath, "utf8"));
   } catch {}
   const r = await request(`${BASE}current_cycle_co.js?t=${Date.now()}`);
-  const cycle = r.ok ? (await r.text()).match(/\b20\d{8}\b/)?.[0] : null;
+  const cycle = r.ok ? r.body.toString().match(/\b20\d{8}\b/)?.[0] : null;
   if (!cycle) throw Error("NOAA's current run time was not found");
   if (prev?.cycle === cycle && prev.v === 1 && !process.env.FORCE) return console.log(`Already have NOAA run ${cycle}`);
   let end = null;
