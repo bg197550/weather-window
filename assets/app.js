@@ -683,8 +683,8 @@ async function loadDiscussion(place, section) {
       ? '<button type="button" class="forecast-profile-link">Mountain profile · compare elevations ›</button>' : "") +
     (isMountain(place) ? `<a class="forecast-snow-link" href="snow/#mountain/${section}/${slug(place.name)}">Snow forecast ›</a>` : "");
   const hasMore = multi && !!links;
-  const stations = section === "utah" && !place.searched && typeof Stations !== "undefined" && Stations.has(slug(place.name));
-  wrap.innerHTML = `<section class="card forecast-observation simple-current" aria-label="Current conditions">${stations ? '<a class="obs-stations-link" href="stations.html">Weather Stations ›</a>' : ""}<div class="obs-slot" role="status">Loading current conditions…</div></section>
+  const stations = !place.searched && typeof Stations !== "undefined" && Stations.has(slug(place.name));
+  wrap.innerHTML = `<section class="card forecast-observation simple-current" aria-label="Current conditions">${stations ? '<a class="obs-stations-link" href="stations.html#' + slug(place.name) + '">Weather Stations ›</a>' : ""}<div class="obs-slot" role="status">Loading current conditions…</div></section>
     <article class="card forecast simple-forecast" id="forecast-0">
       <div class="simple-forecast-head"><h3>NWS forecast</h3>${hasMore ? '<button type="button" class="forecast-more-toggle" aria-expanded="false" aria-controls="forecast-more">More details</button>' : ""}</div>
       ${multi ? '<div class="forecast-point-switch"></div>' : ""}

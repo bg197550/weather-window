@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="assets/app.css?v=20261229-daily2" />
     <link rel="stylesheet" href="assets/nav.css?v=20261230-odds" />
     <link rel="stylesheet" href="assets/theme.css?v=20261213-refresh" />
-    <link rel="stylesheet" href="assets/stations.css?v=20261230-utah" />
+    <link rel="stylesheet" href="assets/stations.css?v=20270101-all" />
   </head>
   <body>
     <header class="suite">
@@ -30,7 +30,7 @@
     </main>
     <script src="assets/nav.js?v=20261230-odds"></script>
     <script src="assets/common.js?v=20261218-nemtns"></script>
-    <script src="assets/stations.js?v=20261230-utah"></script>
+    <script src="assets/stations.js?v=20270101-all"></script>
     <script>
       // stations.html#alta shows Alta; no place, or one without stations, shows Deer Valley.
       const box = document.querySelector("#stations");
@@ -46,10 +46,10 @@
         document.querySelector("main h1").textContent = `${name} weather stations`;
         const back = document.querySelector(".stn-back");
         back.textContent = `‹ ${name} forecast`;
-        back.href = `./#utah/${current}/forecast`;
+        back.href = `./#${Stations.section(current)}/${current}/forecast`;
         document.querySelector(".stn-live a").href = Stations.mapLink(current);
         box.innerHTML = '<p class="muted stn-note" role="status">Loading station readings…</p>';
-        WW.setPlace({ section: "utah", slug: current, name });
+        WW.setPlace({ section: Stations.section(current), slug: current, name });
         drawStations();
       }
       WW.init({ base: "./", group: "weather", active: "forecast" });

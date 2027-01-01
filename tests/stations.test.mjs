@@ -33,16 +33,32 @@ test("headline names an inversion only when higher ground is clearly warmer", ()
 });
 test("table lists summit first and names stations that are not reporting", () => {
   const row = (name, ft, time) => ({ id: "ID" + ft, name, ft, time, temp: 20, wind: 0, dir: null, gust: null });
-  const h = s.S.html([row("Low", 7000, now), row("High", 9000, now), row("Gone", 8000, null)], "12/40/-111");
+  const h = s.S.html([row("Low", 7000, now), row("High", 9000, now), row("Gone", 8000, null)], { name: "Test", map: "12/40/-111", st: "UT" });
   assert.ok(h.indexOf("High") < h.indexOf(">Low")); assert.match(h, /Not reporting: <a [^>]*>Gone<\/a>/);
   for (const id of ["ID7000", "ID8000", "ID9000"]) assert.ok(h.includes(`/station-plot/${id}/plots/temperature?`)); assert.match(h, /Calm/);
 });
-test("every Utah ski area has stations and its own links", () => {
-  for (const id of ["deer-valley", "park-city-mountain", "canyons-resort", "alta", "snowbird", "solitude", "brighton", "snowbasin"]) {
-    assert.ok(s.S.has(id), id);
-    assert.match(s.S.mapLink(id), /station-plot\?.*#map=1[\d.]+\/4[\d.]+\/-111/);
-  }
-  assert.ok(!s.S.has("snyderville"));
+test("every place except the three with nothing close has stations, each in its own section", () => {
+  const vm2 = { console };
+  vm.createContext(vm2);
+  vm.runInContext(common.replace(/^(const|let) /gm, "var ") + ";this.U=utah;this.N=ne;this.slug=slug", vm2);
+  const none = ["sunday-river", "sugarloaf", "mohawk-mountain"];
+  for (const [sec, list] of [["utah", vm2.U], ["ne", vm2.N]])
+    for (const p of list) {
+      const id = vm2.slug(p.name);
+      assert.equal(s.S.has(id), !none.includes(id), id);
+      if (!s.S.has(id)) continue;
+      assert.equal(s.S.section(id), sec, id);
+      assert.match(s.S.mapLink(id), new RegExp(`#map=1[\\d.]+/${p.p[0][0] > 0 ? "4" : ""}`), id);
+    }
+  assert.match(s.S.mapLink("stowe"), /state=VT/);
+  assert.match(s.S.mapLink("alta"), /state=UT/);
+});
+test("nearby lists show miles and say where the stations are", () => {
+  const h = s.S.html([{ id: "A", name: "Village", ft: 2271, mi: 3.4, temp: 30, wind: 5, dir: 180, gust: null, time: now }], { name: "Stratton Mountain", map: "12/43/-72", st: "VT", near: true, note: "All below the summit." });
+  assert.match(h, /2,271 ft · 3\.4 mi/);
+  assert.match(h, /miles from the Stratton Mountain forecast point/);
+  assert.match(h, /All below the summit\./);
+  assert.match(h, /state=VT/);
 });
 test("headline leaves out readings over an hour behind the newest", () => {
   const r = (name, ft, temp, min) => ({ name, ft, temp, gust: null, time: now - min * 60000 });
