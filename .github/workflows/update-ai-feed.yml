@@ -50,6 +50,20 @@ jobs:
           if [ "${{ inputs.force }}" = true ] || [ "$age" -ge 45 ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; fi
         env:
           GH_TOKEN: ${{ github.token }}
+      # GitHub skips the other data jobs' schedules too (the snow outlook went 5 hours without a run on Dec 31), so this
+      # hourly chain starts any of them that has fallen well behind. Each job's own checks still decide what it does.
+      - name: Start data jobs that have fallen behind
+        run: |
+          kick() { # workflow file, data file, time field, minutes
+            at=$(gh api "repos/${{ github.repository }}/contents/$2?ref=data" -H "Accept: application/vnd.github.raw" | jq -r "$3 // empty" || true)
+            age=$(( ( $(date +%s) - $(date -d "${at:-1970-01-01}" +%s || echo 0) ) / 60 ))
+            echo "$2: updated ${at:-never}, $age minutes ago"
+            if [ "$age" -ge "$4" ]; then gh workflow run "$1" -R "${{ github.repository }}" --ref main && echo "  started $1" || echo "  could not start $1"; fi
+          }
+          kick update-snow-outlook.yml outlook/summary.json .updated 170
+          kick update-snotel.yml snotel.json .generatedAt 80
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   # The capture is long and only reads, so it runs outside the data-branch queue; only the publish waits in it.
   capture:
