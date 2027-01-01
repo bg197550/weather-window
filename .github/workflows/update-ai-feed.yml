@@ -51,7 +51,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       # GitHub skips the other data jobs' schedules too (the snow outlook went 5 hours without a run on Dec 31), so this
-      # hourly chain starts any of them that has fallen well behind. Each job's own checks still decide what it does.
+      # hourly chain starts any of them that has fallen well behind (the snow outlook, SNOTEL and the resort snow reports). Each job's own checks still decide what it does.
       - name: Start data jobs that have fallen behind
         run: |
           # At most one per run, and never one that is already queued or running: the data jobs share one queue that
@@ -70,6 +70,9 @@ jobs:
             gh workflow run "$1" -R "${{ github.repository }}" --ref main && echo "  started $1" || echo "  could not start $1"
           }
           kick update-snow-outlook.yml outlook/summary.json .updated 170 || kick update-snotel.yml snotel.json .generatedAt 80 || true
+          # Resort snow reports publish outside that queue, so they're checked on their own. Set for every 30 minutes, they
+          # ran about every 4 to 9 hours on Dec 31 and Jan 1, which left the morning reports unread.
+          kick snow-reports.yml resort-reports.json '[.[].checked] | max' 45 || true
         env:
           GH_TOKEN: ${{ github.token }}
 
