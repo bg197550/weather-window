@@ -1,0 +1,52 @@
+Weather Window page text, captured 2027-01-02T17:35:40.093Z
+
+Snowpack
+
+Measured snow depth and snow water near the Utah resorts
+
+●
+Winter Weather Advisory
+until Sun, 5:00 AM MST
+Measured snowpack · SNOTEL
+
+Automated snow depth and snow-water measurements near the resorts.
+
+Station	Snow depth
+latest
+	Change
+24 h / 7 days
+	Water in snow
+SWE
+	Air temp	Last 8 days
+Thaynes Canyon
+Park City · Deer Valley · Canyons
+	44 in
+2027-01-02 08:00
+	0 / +15 in	10.2 in	24°F	
+Parleys Summit
+Parleys Summit
+	19 in
+2027-01-02 08:00
+	-1 / -1 in	4.5 in	30°F	
+Mill-d North
+Solitude · Brighton (Big Cottonwood)
+	25 in
+2027-01-02 08:00
+	-1 / 0 in	5.9 in	26°F	
+Brighton
+Brighton
+	32 in
+2027-01-02 08:00
+	-1 / +4 in	8.2 in	26°F	
+Snowbird
+Snowbird · Alta (Little Cottonwood)
+	46 in
+2027-01-02 08:00
+	+3 / +6 in	13 in	28°F	
+Ben Lomond Peak
+Snowbasin (Ogden)
+	38 in
+2027-01-02 08:00
+	-2 / +13 in	11.7 in	32°F	
+
+Measured by USDA NRCS SNOTEL stations (automated, mid-elevation sites, not resort snow stakes). Updated hourly by a scheduled job · data checked 37 min ago. NRCS snowpack ↗

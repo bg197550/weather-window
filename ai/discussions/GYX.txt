@@ -1,0 +1,82 @@
+NWS Area Forecast Discussion · GYX · issued 2027-01-02T11:14:00+00:00
+
+
+000
+FXUS61 KGYX 021114
+AFDGYX
+
+Area Forecast Discussion
+National Weather Service Gray ME
+614 AM EST Sat Jan 2 2027
+
+.WHAT HAS CHANGED...
+Quiet weather continues this Saturday morning. Blended in the
+latest observations to the going forecast. Otherwise, no major
+changes were needed. 
+
+&&
+
+.KEY MESSAGES...
+1. Mostly fair weather prevails through the middle of next week.
+Temperatures rise above normal for much of next week.
+
+&&
+
+.DISCUSSION...
+KEY MESSAGE 1 DESCRIPTION...
+
+Surface low pressure will pass well south of New England through
+tonight with dry weather and near seasonable temperatures
+prevailing across the local region. High pressure will then 
+build across New England on Sunday and persist through
+mid to late week. Temperatures will remain near avg through 
+Monday with highs ranging from the 20s and 30s from north to 
+south with low temperatures into the teens and 20s. 
+
+Increasing WAA will then send both h925/h850 temperatures above
+freezing Tuesday through mid to late week, resulting in well 
+above avg temperatures. Widespread highs into the 40s are 
+likely Wednesday through at least Friday with a few southern 
+locations possibly approaching the 50 degree mark. Nighttime 
+lows will also be well warmer than normal with some locations 
+potentially remaining above freezing some nights towards late 
+week. Other than perhaps a few scattered showers 
+Thursday/Friday, the majority of the week will be dry with 
+plenty of sunshine.
+
+&&
+
+.AVIATION /12Z SATURDAY THROUGH WEDNESDAY/...
+Through Sunday: VFR conditions with N winds of 5-15 kts. No 
+LLWS is anticipated through the period. High confidence.
+
+Monday: VFR conditions expected. High confidence.
+
+Tuesday: VFR conditions expected. High confidence.
+
+Wednesday: VFR conditions likely. Moderate confidence.
+
+&&
+
+.MARINE...
+The pressure gradient between low pressure passing southeast of
+New England tonight and high pressure to the north will result 
+in N wind gusts up to around 30 kts outside of the bays with 
+seas building to 4-7 ft this evening through Sunday evening. 
+Lighter winds and seas are then expected for much of next week 
+as high pressure builds across New England.
+
+&&
+
+.GYX WATCHES/WARNINGS/ADVISORIES...
+ME...None.
+NH...None.
+MARINE...Small Craft Advisory from 7 PM this evening to 11 PM EST 
+     Sunday for ANZ150-152-154.
+
+&&
+
+$$
+
+DISCUSSION...Hargrove/Tubbs
+

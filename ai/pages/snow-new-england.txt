@@ -1,0 +1,773 @@
+Weather Window page text, captured 2027-01-02T17:35:40.093Z
+
+All New England mountains
+
+Every mountain side by side · tap one for its Snow forecast
+
+●
+Winter Weather Advisory
+until Sun, 5:00 AM MST
+Next 10 days
+Utah
+New England
+Stratton Mountain ›
+Summit 3,875 ft · Vermont · forecast · cams
+Next 5 days
+0″
+likely 0″–0.1″
+Next 10 days
+1.1″
+likely 0.1″–6.5″
+0″
+24°F
+Today
+0″
+10°F
+0″
+25°F
+3 Sun
+0″
+14°F
+0″
+32°F
+4 Mon
+0″
+17°F
+0″
+33°F
+5 Tue
+0″
+21°F
+0″
+37°F
+6 Wed
+0″
+28°F
+0″
+37°F
+7 Thu
+0″
+31°F
+0.1″
+38°F
+8 Fri
+0.1″
+30°F
+0.2″
+0–1″
+37°F
+9 Sat
+0.2″
+0–1″
+25°F
+0.1″
+0–1″
+30°F
+10 Sun
+0.2″
+0–1″
+23°F
+0.1″
+0–1″
+28°F
+11 Mon
+0.2″
+0–2″
+18°F
+›
+Killington ›
+Summit 4,241 ft · Vermont · forecast · cams
+Next 5 days
+0″
+likely 0″
+Next 10 days
+1.5″
+likely 0.1″–8.9″
+0″
+19°F
+Today
+0″
+13°F
+0″
+25°F
+3 Sun
+0″
+22°F
+0″
+33°F
+4 Mon
+0″
+27°F
+0″
+38°F
+5 Tue
+0″
+19°F
+0″
+32°F
+6 Wed
+0″
+27°F
+0″
+34°F
+7 Thu
+0″
+0–1″
+29°F
+0.1″
+35°F
+8 Fri
+0.2″
+0–1″
+30°F
+0.2″
+0–1″
+35°F
+9 Sat
+0.1″
+0–1″
+21°F
+0.3″
+0–1″
+26°F
+10 Sun
+0.2″
+0–1″
+20°F
+0.1″
+0–1″
+26°F
+11 Mon
+0.2″
+0–3″
+16°F
+›
+Stowe ›
+Summit 3,625 ft · Vermont · forecast · cams
+Next 5 days
+0″
+likely 0″–0.2″
+Next 10 days
+2.8″
+likely 0.4″–11″
+0″
+13°F
+Today
+0″
+12°F
+0″
+26°F
+3 Sun
+0″
+20°F
+0″
+32°F
+4 Mon
+0″
+26°F
+0″
+37°F
+5 Tue
+0″
+17°F
+0″
+32°F
+6 Wed
+0″
+25°F
+0″
+33°F
+7 Thu
+0.2″
+0–1″
+29°F
+0.1″
+0–1″
+32°F
+8 Fri
+0.4″
+0–1″
+29°F
+0.4″
+0–1″
+32°F
+9 Sat
+0.4″
+0–1″
+21°F
+0.5″
+0–2″
+25°F
+10 Sun
+0.4″
+0–2″
+20°F
+0.1″
+0–1″
+26°F
+11 Mon
+0.2″
+0–2″
+17°F
+›
+Gunstock ›
+Summit 2,267 ft · New Hampshire · forecast · cams
+Next 5 days
+0″
+likely 0″
+Next 10 days
+0.4″
+likely 0″–4.8″
+0″
+29°F
+Today
+0″
+18°F
+0″
+30°F
+3 Sun
+0″
+19°F
+0″
+31°F
+4 Mon
+0″
+22°F
+0″
+31°F
+5 Tue
+0″
+24°F
+0″
+37°F
+6 Wed
+0″
+29°F
+0″
+39°F
+7 Thu
+0″
+33°F
+0″
+40°F
+8 Fri
+0″
+35°F
+0″
+40°F
+9 Sat
+0″
+26°F
+0.1″
+0–1″
+33°F
+10 Sun
+0.1″
+25°F
+0.2″
+0–1″
+32°F
+11 Mon
+0″
+0–1″
+23°F
+›
+Bromley ›
+Summit 3,284 ft · Vermont · forecast · cams
+Next 5 days
+0″
+likely 0″
+Next 10 days
+0.8″
+likely 0″–5.0″
+0″
+22°F
+Today
+0″
+10°F
+0″
+23°F
+3 Sun
+0″
+12°F
+0″
+30°F
+4 Mon
+0″
+16°F
+0″
+32°F
+5 Tue
+0″
+19°F
+0″
+35°F
+6 Wed
+0″
+28°F
+0″
+36°F
+7 Thu
+0″
+31°F
+0″
+36°F
+8 Fri
+0.1″
+32°F
+0.1″
+36°F
+9 Sat
+0″
+0–1″
+24°F
+0.2″
+0–1″
+30°F
+10 Sun
+0.1″
+23°F
+0″
+30°F
+11 Mon
+0.2″
+0–1″
+20°F
+›
+Jay Peak ›
+Summit 3,862 ft · Vermont · forecast · cams
+Next 5 days
+0″
+likely 0″–0.3″
+Next 10 days
+2.9″
+likely 0.7″–9.2″
+0″
+14°F
+Today
+0″
+12°F
+0″
+24°F
+3 Sun
+0″
+19°F
+0″
+31°F
+4 Mon
+0″
+25°F
+0″
+37°F
+5 Tue
+0″
+17°F
+0″
+35°F
+6 Wed
+0″
+27°F
+0″
+0–1″
+35°F
+7 Thu
+0.3″
+0–1″
+31°F
+0.2″
+0–1″
+34°F
+8 Fri
+0.4″
+0–1″
+29°F
+0.5″
+0–1″
+34°F
+9 Sat
+0.3″
+0–1″
+19°F
+0.4″
+0–2″
+24°F
+10 Sun
+0.7″
+0–2″
+18°F
+0.1″
+0–1″
+24°F
+11 Mon
+0.1″
+0–2″
+14°F
+›
+Loon ›
+Summit 3,050 ft · New Hampshire · forecast · cams
+Next 5 days
+0″
+likely 0″
+Next 10 days
+1.0″
+likely 0″–7.2″
+0″
+23°F
+Today
+0″
+9°F
+0″
+28°F
+3 Sun
+0″
+15°F
+0″
+32°F
+4 Mon
+0″
+16°F
+0″
+33°F
+5 Tue
+0″
+22°F
+0″
+39°F
+6 Wed
+0″
+28°F
+0″
+38°F
+7 Thu
+0″
+31°F
+0″
+36°F
+8 Fri
+0″
+30°F
+0.1″
+36°F
+9 Sat
+0.1″
+25°F
+0.2″
+0–2″
+31°F
+10 Sun
+0.1″
+0–1″
+23°F
+0.1″
+0–1″
+30°F
+11 Mon
+0.3″
+0–2″
+19°F
+›
+Sunday River ›
+Summit 3,140 ft · Maine · forecast · cams
+Next 5 days
+0″
+likely 0″
+Next 10 days
+0.8″
+likely 0.1″–5.9″
+0″
+23°F
+Today
+0″
+11°F
+0″
+26°F
+3 Sun
+0″
+12°F
+0″
+29°F
+4 Mon
+0″
+15°F
+0″
+30°F
+5 Tue
+0″
+18°F
+0″
+37°F
+6 Wed
+0″
+25°F
+0″
+37°F
+7 Thu
+0″
+30°F
+0″
+36°F
+8 Fri
+0.1″
+30°F
+0.1″
+35°F
+9 Sat
+0″
+24°F
+0.1″
+0–1″
+28°F
+10 Sun
+0.2″
+0–2″
+20°F
+0.2″
+0–1″
+27°F
+11 Mon
+0″
+0–1″
+17°F
+›
+Sugarloaf ›
+Summit 4,237 ft · Maine · forecast · cams
+Next 5 days
+0″
+likely 0″
+Next 10 days
+1.1″
+likely 0.1″–6.7″
+0″
+17°F
+Today
+0″
+9°F
+0″
+21°F
+3 Sun
+0″
+10°F
+0″
+24°F
+4 Mon
+0″
+12°F
+0″
+28°F
+5 Tue
+0″
+18°F
+0″
+36°F
+6 Wed
+0″
+26°F
+0″
+34°F
+7 Thu
+0″
+30°F
+0″
+34°F
+8 Fri
+0.1″
+30°F
+0.1″
+33°F
+9 Sat
+0.1″
+19°F
+0.1″
+0–1″
+23°F
+10 Sun
+0.3″
+0–1″
+16°F
+0.3″
+0–1″
+22°F
+11 Mon
+0″
+0–1″
+12°F
+›
+Wachusett ›
+Summit 2,006 ft · Massachusetts · forecast · cams
+Next 5 days
+0″
+likely 0″
+Next 10 days
+0″
+likely 0″–2.9″
+0″
+32°F
+Today
+0″
+21°F
+0″
+32°F
+3 Sun
+0″
+23°F
+0″
+33°F
+4 Mon
+0″
+23°F
+0″
+36°F
+5 Tue
+0″
+25°F
+0″
+40°F
+6 Wed
+0″
+32°F
+0″
+43°F
+7 Thu
+0″
+34°F
+0″
+44°F
+8 Fri
+0″
+35°F
+0″
+45°F
+9 Sat
+0″
+28°F
+0″
+36°F
+10 Sun
+0″
+29°F
+0″
+36°F
+11 Mon
+0″
+25°F
+›
+Ski Sundown ›
+Summit 1,075 ft · Connecticut · forecast · cams
+Next 5 days
+0″
+likely 0″
+Next 10 days
+0″
+likely 0″–0.8″
+0″
+36°F
+Today
+0″
+22°F
+0″
+36°F
+3 Sun
+0″
+25°F
+0″
+38°F
+4 Mon
+0″
+24°F
+0″
+40°F
+5 Tue
+0″
+26°F
+0″
+43°F
+6 Wed
+0″
+33°F
+0″
+46°F
+7 Thu
+0″
+35°F
+0″
+47°F
+8 Fri
+0″
+35°F
+0″
+48°F
+9 Sat
+0″
+33°F
+0″
+41°F
+10 Sun
+0″
+34°F
+0″
+40°F
+11 Mon
+0″
+30°F
+›
+Mohawk Mountain ›
+Summit 1,600 ft · Connecticut · forecast · cams
+Next 5 days
+0″
+likely 0″
+Next 10 days
+0″
+likely 0″–0.9″
+0″
+34°F
+Today
+0″
+19°F
+0″
+33°F
+3 Sun
+0″
+22°F
+0″
+38°F
+4 Mon
+0″
+24°F
+0″
+38°F
+5 Tue
+0″
+27°F
+0″
+41°F
+6 Wed
+0″
+34°F
+0″
+44°F
+7 Thu
+0″
+35°F
+0″
+46°F
+8 Fri
+0″
+36°F
+0″
+46°F
+9 Sat
+0″
+31°F
+0″
+40°F
+10 Sun
+0″
+32°F
+0″
+39°F
+11 Mon
+0″
+29°F
+›
+
+New snow at each summit in each 12-hour period (6am–6pm and 6pm–6am): the middle outcome above the bar, the likely range below it, then the summit high or low temperature. NWS forecast through Tuesday; after that (lighter, striped bars) the median of the GEFS and ECMWF ensembles. Ranges are the 10th–90th percentile of the ensemble runs, scaled to match NWS over its days. Each mountain's name opens its Snow forecast, which uses these same numbers. Highlighted: most snow in the next 5 days. Orange bars: 6″ or more expected.

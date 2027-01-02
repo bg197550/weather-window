@@ -1,0 +1,206 @@
+Weather Window page text, captured 2027-01-02T17:35:40.093Z
+
+Canyons Resort
+▾
+
+Utah · Ski area — snow by day and night, every model run, and the snow level
+
+●
+Winter Weather Advisory
+until Sun, 5:00 AM MST
+Snow forecast · next 10 days
+
+Summit 9,990 ft · base 6,800 ft · forecast for the summit
+
+Weather forecast ›
+Mountain profile ›
+Compare all Utah mountains ›
+Next 5 days · through Wed
+13″
+likely 9.6″–19″
+Next 10 days · through Mon
+24″
+likely 17″–37″
+Next 15 days · through Sat
+39″
+likely 27″–54″
+Sat
+1/2
+9.0″
+6.4″
+D
+2.6″
+N
+Sun
+1/3
+3.6″
+0.2″
+D
+3.4″
+N
+Mon
+1/4
+0.3″
+0.3″
+D
+N
+Tue
+1/5
+0″
+D
+N
+Wed
+1/6
+0.1″
+D
+0.1″
+N
+Thu
+1/7
+3.6″
+1.2″
+D
+2.4″
+N
+Fri
+1/8
+0.3″
+0.3″
+D
+N
+Sat
+1/9
+0″
+D
+N
+Sun
+1/10
+1.6″
+0.5″
+D
+1.1″
+N
+Mon
+1/11
+5.3″
+2.2″
+D
+3.1″
+N
+
+NWS forecast
+Models (after the NWS forecast ends) · D = 6am–6pm, N = 6pm–6am · numbers are the middle outcome; hover or tap a bar for its range. “Likely” is the 10th–90th percentile of the model runs.
+
+Forecast range
+
+Every ensemble run, and how far apart they are
+
+5 days
+10 days
+15 days
+10-day total 24″ likely 17″–37″
+82 ensemble runs
+NWS forecast
+Models
+0″
+10″
+20″
+30″
+40″
+50″
+3 Sun
+4 Mon
+5 Tue
+6 Wed
+7 Thu
+8 Fri
+9 Sat
+10 Sun
+11 Mon
+12 Tue
+GEM 33″ · to Mon
+ICON 30″ · to Fri
+NBM 25″
+GFS 25″
+Forecast 24″
+ECMWF 20″
+HRRR 19″ · to Mon
+
+Forecast (NWS, then the ensemble median)
+Likely range (10th–90th percentile)
+Each run (31 GEFS, 51 ECMWF ENS) · Labeled lines: single models, each with its own dash pattern. About 1 run in 5 lands outside the likely range, so a model can too.
+
+Snow level
+
+Elevation where rain turns to snow
+
+5 days
+10 days
+15 days
+Snow level now 6,700 ft (range 5,400 ft–7,200 ft)
+87 model runs
+0
+2,000
+4,000
+6,000
+8,000
+10,000
+12,000
+3 Sun
+4 Mon
+5 Tue
+6 Wed
+7 Thu
+8 Fri
+9 Sat
+10 Sun
+11 Mon
+12 Tue
+SNOW ↑
+MIX
+RAIN ↓
+Summit 9,990′
+Base 6,800′
+Median 5,200 ft
+0%
+50%
+100%
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+Precip
+chance
+
+Model runs
+Median
+Lowest–highest
+Summit and base · Zones: snow above, mix (hatched, ~500 ft), rain below (dotted)
+
+Bars:
+S = snow
+M = mix
+R = rain at the summit · bar height = chance of precipitation · light shading behind = cloud cover
+
+How this is worked out: the NWS gridded forecast (its grid square sits at 9,570 ft) sets the forecast for its first ~7 days; after that, the median of 82 GEFS and ECMWF ensemble runs is added, ×1.09 for this mountain's terrain (the coarse ensembles can't resolve it; this is how NWS compares with them here, this run and in earlier runs). The likely range comes from those runs, scaled ×1.1 to match NWS over its days. Each run's rain counts as snow when its snow level is below the summit, using a snow ratio from its temperature (about 8:1 near 32°F, 16:1 in the teens). The All mountains list and map, and Insights, use these same numbers. Updated 2 h ago · Data: NWS, Open-Meteo.

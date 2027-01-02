@@ -1,0 +1,526 @@
+{
+  "Deer Valley": {
+    "url": "https://www.deervalley.com/explore-the-mountain/mountain-report",
+    "official_status": "ok",
+    "lifts": "25 / 32",
+    "trails": "116 / 209",
+    "snow": "2\"",
+    "season": "54\"",
+    "updates": [
+      {
+        "text": "Snowmaking at Deer Valley: Behind the Scenes",
+        "url": "https://www.youtube.com/watch?v=Ahkt5Kx1vAE"
+      }
+    ],
+    "sources": {
+      "lifts": "https://www.deervalley.com/explore-the-mountain/mountain-report",
+      "trails": "https://www.deervalley.com/explore-the-mountain/mountain-report",
+      "snow": "https://www.deervalley.com/explore-the-mountain/mountain-report",
+      "season": "https://www.deervalley.com/explore-the-mountain/mountain-report",
+      "snow48": "https://www.deervalley.com/explore-the-mountain/mountain-report",
+      "base": "https://www.deervalley.com/explore-the-mountain/mountain-report",
+      "groomed": "https://www.deervalley.com/explore-the-mountain/mountain-report"
+    },
+    "snow_period": "24h",
+    "snow48": "20\"",
+    "base": "47\"",
+    "groomed": "63 / 209",
+    "report": {
+      "text": "High winds and snow expected throughout the day with 5-6 inches of snow expected by last chair. For real-time updates including terrain and chairlift openings, we encourage guests to download the Ikon Pass App or explore the Mountain Report on our website.",
+      "updated": null,
+      "url": "https://www.deervalley.com/explore-the-mountain/mountain-report"
+    },
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  },
+  "Park City": {
+    "url": "https://www.parkcitymountain.com/the-mountain/mountain-conditions/weather-report.aspx",
+    "official_status": "ok",
+    "lifts": "38 / 41",
+    "trails": "211 / 349",
+    "snow": "6\"",
+    "season": "122\"",
+    "updates": [],
+    "sources": {
+      "snow": "https://www.parkcitymountain.com/the-mountain/mountain-conditions/weather-report.aspx",
+      "season": "https://www.parkcitymountain.com/the-mountain/mountain-conditions/weather-report.aspx",
+      "snow48": "https://www.parkcitymountain.com/the-mountain/mountain-conditions/weather-report.aspx",
+      "snow7d": "https://www.parkcitymountain.com/the-mountain/mountain-conditions/weather-report.aspx",
+      "base": "https://www.parkcitymountain.com/the-mountain/mountain-conditions/weather-report.aspx",
+      "lifts": "https://www.onthesnow.com/utah/skireport",
+      "trails": "https://www.onthesnow.com/utah/skireport"
+    },
+    "snow_period": "24h",
+    "snow48": "19\"",
+    "snow7d": "19\"",
+    "base": "42\"",
+    "report": {
+      "text": "Groomer picks of the day are Hidden Splendor & Keystone at the Mountain Village and Another World & Kokopelli at the Canyons Village.",
+      "updated": null,
+      "url": "https://www.parkcitymountain.com/the-mountain/mountain-conditions/weather-report.aspx"
+    },
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  },
+  "Alta": {
+    "url": "https://www.alta.com/weather",
+    "official_status": "ok",
+    "lifts": "5 / 8",
+    "trails": "95 / 118",
+    "snow": "4.0\"",
+    "season": "186\"",
+    "updates": [],
+    "sources": {
+      "season": "https://www.alta.com/weather",
+      "base": "https://www.alta.com/weather",
+      "lifts": "https://www.onthesnow.com/utah/skireport",
+      "trails": "https://www.onthesnow.com/utah/skireport"
+    },
+    "base": "72\"",
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  },
+  "Snowbird": {
+    "url": "https://www.snowbird.com/the-mountain/mountain-report/current-conditions-weather/",
+    "official_status": "ok",
+    "lifts": "14 / 14",
+    "trails": "140 / 149",
+    "snow": "0\"",
+    "season": "177\"",
+    "updates": [],
+    "sources": {
+      "snow": "https://www.snowbird.com/the-mountain/mountain-report/current-conditions-weather/",
+      "season": "https://www.snowbird.com/the-mountain/mountain-report/current-conditions-weather/",
+      "snow48": "https://www.snowbird.com/the-mountain/mountain-report/current-conditions-weather/",
+      "snow7d": "https://www.snowbird.com/the-mountain/mountain-report/current-conditions-weather/",
+      "base": "https://www.snowbird.com/the-mountain/mountain-report/current-conditions-weather/",
+      "lifts": "https://www.onthesnow.com/utah/skireport",
+      "trails": "https://www.onthesnow.com/utah/skireport"
+    },
+    "snow_period": "24h",
+    "snow48": "14\"",
+    "snow7d": "16\"",
+    "base": "78\"",
+    "report": {
+      "text": "Good morning, Birders. Yesterday was all-time as we enjoyed the spoils from the first half of the storm. Mother nature is keeping the party going with another 8 to12 inches on its way today. Snow will come down heavy starting around 10 am and continuously refresh the snowpack between laps. We're looking at dropping temperatures through the day, and a low of 14 degrees, so the getting should be good, light and smoky. If that doesn't quite excite you, 3 to 5 inches more are in the forecast for tonight. We’re starting 2027 off with an exclamation point and no intention of calming down. Totals from this storm are starting to add up and we're nowhere near finished. We've had 15 inches…",
+      "updated": null,
+      "url": "https://www.snowbird.com/the-mountain/mountain-report/current-conditions-weather/"
+    },
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  },
+  "Solitude": {
+    "url": "https://www.solitudemountain.com/mountain-and-village/conditions-and-maps",
+    "official_status": "ok",
+    "lifts": "6 / 9",
+    "trails": "46 / 82",
+    "snow": "1\"",
+    "season": "134\"",
+    "updates": [],
+    "sources": {
+      "lifts": "https://www.solitudemountain.com/mountain-and-village/conditions-and-maps",
+      "trails": "https://www.solitudemountain.com/mountain-and-village/conditions-and-maps",
+      "snow": "https://www.solitudemountain.com/mountain-and-village/conditions-and-maps",
+      "season": "https://www.solitudemountain.com/mountain-and-village/conditions-and-maps",
+      "snow48": "https://www.solitudemountain.com/mountain-and-village/conditions-and-maps",
+      "base": "https://www.solitudemountain.com/mountain-and-village/conditions-and-maps",
+      "groomed": "https://www.solitudemountain.com/mountain-and-village/conditions-and-maps"
+    },
+    "snow_period": "24h",
+    "snow48": "14\"",
+    "base": "50\"",
+    "groomed": "9 / 82",
+    "report": {
+      "text": "Halftime is over and the storm is back for more! The atmospheric river resumes today with 8 to 12 inches of snow expected during daylight hours. Another 2 to 4 inches are on tap for tonight. The incoming “river snow” remains on the heavy side, providing great coverage and surfy turns. The groomers are riding soft and so are the bumps. Weather-related holds and early closures are possible for some lifts and terrain due to blizzard conditions. Honeycomb Canyon will not open today. Traction law is currently in effect and will most likely continue through the weekend. To help reduce holiday traffic, please consider carpooling or riding the UTA Ski Bus.",
+      "updated": "January 2, 2027 at 5:15 a.m.",
+      "url": "https://www.solitudemountain.com/mountain-and-village/conditions-and-maps"
+    },
+    "road": {
+      "label": "Big Cottonwood Canyon (SR-190)",
+      "closed": false,
+      "events": [],
+      "conditions": [
+        "Unknown · Unknown · Unknown"
+      ],
+      "updated": "Saturday 03:24 AM",
+      "url": "https://www.brightonresort.com/conditions",
+      "source": "Brighton report"
+    },
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  },
+  "Brighton": {
+    "url": "https://www.brightonresort.com/conditions",
+    "official_status": "ok",
+    "lifts": "8 / 8",
+    "trails": "72 / 76",
+    "snow": "1\"",
+    "season": "191\"",
+    "updates": [],
+    "sources": {
+      "lifts": "https://www.brightonresort.com/conditions",
+      "trails": "https://www.brightonresort.com/conditions",
+      "snow": "https://www.brightonresort.com/conditions",
+      "season": "https://www.brightonresort.com/conditions",
+      "snow7d": "https://www.brightonresort.com/conditions",
+      "base": "https://www.brightonresort.com/conditions"
+    },
+    "snow_period": "24h",
+    "snow7d": "34\"",
+    "base": "62\"",
+    "road": {
+      "label": "Big Cottonwood Canyon (SR-190)",
+      "closed": false,
+      "events": [],
+      "conditions": [
+        "Unknown · Unknown · Unknown"
+      ],
+      "updated": "Saturday 03:24 AM",
+      "url": "https://www.brightonresort.com/conditions",
+      "source": "Brighton report"
+    },
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  },
+  "Snowbasin": {
+    "url": "https://www.snowbasin.com/the-mountain/mountain-report/",
+    "official_status": "ok",
+    "lifts": "12 / 13",
+    "trails": "105 / 115",
+    "snow": "0\"",
+    "season": "107\"",
+    "updates": [],
+    "sources": {
+      "snow": "https://www.snowbasin.com/the-mountain/mountain-report/",
+      "season": "https://www.snowbasin.com/the-mountain/mountain-report/",
+      "snow7d": "https://www.snowbasin.com/the-mountain/mountain-report/",
+      "base": "https://www.snowbasin.com/the-mountain/mountain-report/"
+    },
+    "snow_period": "24h",
+    "snow7d": "16\"",
+    "base": "45\"",
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  },
+  "Sundance": {
+    "url": "https://www.sundanceresort.com/mountain-report/",
+    "official_status": "ok",
+    "lifts": "9 / 10",
+    "trails": "47 / 85",
+    "snow": "0\"",
+    "season": "54\"",
+    "updates": [
+      {
+        "text": "Looks like Mother Nature has a few fresh turns in store for us! Come chase the fresh snow and carve out a great day on the slopes.",
+        "url": "https://www.sundanceresort.com/mountain-report/"
+      }
+    ],
+    "sources": {
+      "snow": "https://www.sundanceresort.com/mountain-report/",
+      "season": "https://www.sundanceresort.com/mountain-report/",
+      "snow48": "https://www.sundanceresort.com/mountain-report/",
+      "base": "https://www.sundanceresort.com/mountain-report/"
+    },
+    "snow_period": "24h",
+    "snow48": "5\"",
+    "base": "21\"",
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  },
+  "Killington": {
+    "url": "https://killington.com/mountain-report",
+    "official_status": "ok",
+    "lifts": "15 / 19",
+    "trails": "80 / 155",
+    "snow": "0\"",
+    "season": "43\"",
+    "report": {
+      "text": "With 71 trails open across the mountain, we've got plenty of terrain waiting for you today! I'll keep the intro short and sweet so you can get to the good stuff. Here's what you need to know before heading out: We'll see partly sunny skies across the mountain today, with temperatures averaging 26°F at the base and 20°F at the summit. Winds will be out of the north at 15–25 mph across higher elevations. Skyeship Gondola Stage I is now open for additional parking only,with the last ride down at 3:45 p.m. Once you reach the mid-station, you'll unload from Stage I and need to hop aboard Stage II, Needle’s Eye Express Quad, or Northbrook Quad to continue your day. Please note that…",
+      "updated": "January 2, 2027 10:07 AM",
+      "url": "https://killington.com/mountain-report"
+    },
+    "updates": [
+      {
+        "text": "Over a Foot of Fresh Snow & 50+ Trails Open",
+        "url": "https://www.youtube.com/watch?v=CM9MLi7TpEc"
+      },
+      {
+        "text": "Mouse Run Terrain Park Opens on Wednesday, Dec. 23!",
+        "url": "https://www.youtube.com/watch?v=VDmkhsoBVfo"
+      },
+      {
+        "text": "With 71 trails open across the mountain, we've got plenty of terrain waiting for you today! I'll keep the intro short and sweet so you can get to the good stuff. Here's what you need to know before heading out:",
+        "url": "https://killington.com/mountain-report"
+      }
+    ],
+    "sources": {
+      "lifts": "https://killington.com/mountain-report",
+      "trails": "https://killington.com/mountain-report",
+      "snow": "https://killington.com/mountain-report",
+      "season": "https://killington.com/mountain-report",
+      "snow48": "https://killington.com/mountain-report",
+      "snow7d": "https://killington.com/mountain-report",
+      "groomed": "https://killington.com/mountain-report"
+    },
+    "snow_period": "24h",
+    "snow48": "0\"",
+    "snow7d": "17\"",
+    "groomed": "33 / 80",
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  },
+  "Stratton": {
+    "url": "https://www.stratton.com/the-mountain/mountain-report",
+    "official_status": "ok",
+    "lifts": "11 / 14",
+    "trails": "41 / 99",
+    "snow": "0\"",
+    "season": "27\"",
+    "updates": [],
+    "sources": {
+      "lifts": "https://www.stratton.com/the-mountain/mountain-report",
+      "trails": "https://www.stratton.com/the-mountain/mountain-report",
+      "snow": "https://www.stratton.com/the-mountain/mountain-report",
+      "season": "https://www.stratton.com/the-mountain/mountain-report",
+      "snow48": "https://www.stratton.com/the-mountain/mountain-report",
+      "base": "https://www.stratton.com/the-mountain/mountain-report",
+      "groomed": "https://www.stratton.com/the-mountain/mountain-report"
+    },
+    "snow_period": "24h",
+    "snow48": "0\"",
+    "base": "12\"",
+    "groomed": "33 / 99",
+    "report": {
+      "text": "January 2nd - Updated at 8:20 AM I hope you are ready to ski or ride because it’s shaping up to be a great day on the mountain! Temperatures are forecasted to reach 30°F at the base and 22°F at the summit. With mostly sunny skies and light winds, it should be a perfect day to get outside, hang out with friends, and take a couple of runs. The snowmaking and grooming teams were planning to open Upper Tamarack and Bear Bottom today, but after working all night, they have determined they need an additional day to get these two trails groomed out. The opening of Upper Tamarack and Bear Bottom has been postponed until tomorrow. Despite this, the grooming team had a busy night as they…",
+      "updated": null,
+      "url": "https://www.stratton.com/the-mountain/mountain-report"
+    },
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  },
+  "Stowe": {
+    "url": "https://www.stowe.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx",
+    "official_status": "ok",
+    "lifts": "11 / 12",
+    "trails": "32 / 126",
+    "snow": "0\"",
+    "season": "42\"",
+    "updates": [],
+    "sources": {
+      "snow": "https://www.stowe.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx",
+      "season": "https://www.stowe.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx",
+      "snow48": "https://www.stowe.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx",
+      "snow7d": "https://www.stowe.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx",
+      "base": "https://www.stowe.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx",
+      "lifts": "https://www.onthesnow.com/new-england/skireport",
+      "trails": "https://www.onthesnow.com/new-england/skireport"
+    },
+    "snow_period": "24h",
+    "snow48": "0\"",
+    "snow7d": "11\"",
+    "base": "12\"",
+    "report": {
+      "text": "Here at the mountain this morning we are under clear skies and the promise of alpenglow is on the horizon. No new snow to report, 3 inches in the last 3 days, 11 inches in the last week. 42 inch current season snowfall total. Today’s National Weather Service forecast for Mount Mansfield calls for a beautiful day in the mountains with mostly sunny skies this morning then increasing clouds. Temperatures currently range from 15 degrees at the top of the FourRunner Quad to 18 degrees at the base. Those temperatures are forecast to rise to 16 degrees at the summit and 24 degrees in the base by noon. Summit winds are flowing out of the north at 15-25 miles per hour and winds of those…",
+      "updated": "Saturday, January 2nd at 6 AM",
+      "url": "https://www.stowe.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx"
+    },
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  },
+  "Jay Peak": {
+    "url": "https://jaypeakresort.com/skiing-riding/snow-report-maps/snow-report",
+    "official_status": "unparsed",
+    "lifts": "8 / 9",
+    "trails": "25 / 82",
+    "snow": "12\"",
+    "season": null,
+    "updates": [],
+    "sources": {
+      "lifts": "https://www.onthesnow.com/new-england/skireport",
+      "trails": "https://www.onthesnow.com/new-england/skireport",
+      "snow": "https://www.onthesnow.com/new-england/skireport"
+    },
+    "snow_period": "72h",
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  },
+  "Bromley": {
+    "url": "https://bromley.com/snow-report",
+    "official_status": "ok",
+    "lifts": "3 / 8",
+    "trails": "7 / 48",
+    "snow": "0\"",
+    "season": "22\"",
+    "report": {
+      "text": "Happy 90TH Birthday, Bromley!We're kicking off our birthday celebration with more terrain, freshly groomed cord on 5 trails overnight and a beautiful bluebird forecast! 7 trails and 3 lifts scheduled to spin 8:30AM-4PM And, YAY! Kirby's Carpet and the Learning Zone are OPEN! A big birthday-weekend shoutout to our snowmaking and grooming crew for making it happen! The forecast is calling for full sunshine today! Temperatures will reach a high of 30°F at the base and …",
+      "url": "https://bromley.com/snow-report"
+    },
+    "updates": [],
+    "base": "22\"",
+    "sources": {
+      "base": "https://bromley.com/snow-report",
+      "snow": "https://www.onthesnow.com/new-england/skireport"
+    },
+    "snow_period": "72h",
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  },
+  "Gunstock": {
+    "url": "https://www.gunstock.com/winter/snow-report/",
+    "official_status": "unavailable",
+    "lifts": "4 / 8",
+    "sources": {
+      "lifts": "https://www.onthesnow.com/new-england/skireport",
+      "trails": "https://www.onthesnow.com/new-england/skireport",
+      "snow": "https://www.onthesnow.com/new-england/skireport"
+    },
+    "trails": "7 / 44",
+    "snow": "0\"",
+    "snow_period": "72h",
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  },
+  "Loon": {
+    "url": "https://www.loonmtn.com/mountain-report",
+    "official_status": "ok",
+    "lifts": "9 / 13",
+    "trails": "30 / 73",
+    "snow": "0\"",
+    "season": null,
+    "updates": [],
+    "sources": {
+      "lifts": "https://www.loonmtn.com/mountain-report",
+      "trails": "https://www.loonmtn.com/mountain-report",
+      "snow": "https://www.loonmtn.com/mountain-report",
+      "snow7d": "https://www.loonmtn.com/mountain-report"
+    },
+    "snow_period": "24h",
+    "snow7d": "1\"",
+    "report": {
+      "text": "Good morning. Temperatures are cold, and the snow guns are running across Loon Peak, North Peak, the West Basin, and South Peak this morning. Join us for a day of skiing and riding on the most open terrain in New Hampshire. Forecasts call for a mostly sunny day with calm winds. Temperatures are currently 19 degrees at the base and 18 degrees at the top of Loon Peak, with an expected high of 27 degrees...",
+      "updated": "Saturday 10:18 AM",
+      "url": "https://www.loonmtn.com/mountain-report"
+    },
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  },
+  "Sunday River": {
+    "url": "https://www.sundayriver.com/mountain-report",
+    "official_status": "ok",
+    "lifts": "13 / 19",
+    "trails": "44 / 140",
+    "snow": "0\"",
+    "season": "23\"",
+    "updates": [],
+    "sources": {
+      "lifts": "https://www.sundayriver.com/mountain-report",
+      "trails": "https://www.sundayriver.com/mountain-report",
+      "snow": "https://www.sundayriver.com/mountain-report",
+      "season": "https://www.sundayriver.com/mountain-report",
+      "snow48": "https://www.sundayriver.com/mountain-report",
+      "snow7d": "https://www.sundayriver.com/mountain-report",
+      "base": "https://www.sundayriver.com/mountain-report",
+      "groomed": "https://www.sundayriver.com/mountain-report"
+    },
+    "snow_period": "24h",
+    "snow48": "0\"",
+    "snow7d": "3\"",
+    "base": "20\"",
+    "groomed": "39 / 140",
+    "report": {
+      "text": "The first weekend of 2027 is here, and we've got nearly 300 acres of terrain across 8 peaks with your name on it. Today's forecast calls for calm blue skies, with temps hovering right around 20°F through the morning and peaking at 23°F this afternoon. If you haven't made your way to the Iglu yet, now's the time. It opened Thursday, and the craftsmanship...",
+      "updated": "1/2/27 | 6:41AM",
+      "url": "https://www.sundayriver.com/mountain-report"
+    },
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  },
+  "Sugarloaf": {
+    "url": "https://www.sugarloaf.com/mountain-report",
+    "official_status": "ok",
+    "lifts": "8 / 15",
+    "trails": "42 / 176",
+    "snow": "0\"",
+    "season": "25\"",
+    "updates": [],
+    "sources": {
+      "lifts": "https://www.sugarloaf.com/mountain-report",
+      "trails": "https://www.sugarloaf.com/mountain-report",
+      "snow": "https://www.sugarloaf.com/mountain-report",
+      "season": "https://www.sugarloaf.com/mountain-report",
+      "snow48": "https://www.sugarloaf.com/mountain-report",
+      "snow7d": "https://www.sugarloaf.com/mountain-report"
+    },
+    "snow_period": "24h",
+    "snow48": "0\"",
+    "snow7d": "8\"",
+    "report": {
+      "text": "Goooooood morning, Loafers, Mother Nature is cooking up some more cold weather for us today. Temps are going to be in the mid-20s at the base and mid-teens at the summit. Forecasts show slower wind speeds across the mountain today. Expect partly cloudy skies with some sun poking out. These cold temps aren't always a bad thing. With it being so cold, the snow can dry out a little bit, leaving...",
+      "updated": "7:14 AM",
+      "url": "https://www.sugarloaf.com/mountain-report"
+    },
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  },
+  "Wachusett": {
+    "url": "https://www.wachusett.com/the-mountain/your-visit/snow-report/",
+    "official_status": "ok",
+    "lifts": "6 / 8",
+    "trails": "7 / 27",
+    "snow": "0\"",
+    "season": null,
+    "updates": [],
+    "sources": {
+      "lifts": "https://www.wachusett.com/the-mountain/your-visit/snow-report/",
+      "trails": "https://www.wachusett.com/the-mountain/your-visit/snow-report/",
+      "snow": "https://www.wachusett.com/the-mountain/your-visit/snow-report/"
+    },
+    "snow_period": "24h",
+    "report": {
+      "text": "We are kicking off the first weekend of 2027 with five trails open for skiing and riding: Ralph's Run, Ollie's Carpet, Indian Summer, and Upper and Lower Conifer. We will also be adding Sundowner to the mix today with a delayed opening! Sundowner is now OPEN! For today's forecast, we're starting off the morning with cloudy skies and temperatures in the Upper 20s. Throughout the day, temperatures will climb into the upper 30s, with some sunshine making its way into the forecast this afternoon. Shout out to the snowmaking team who have working around the clock to make as much snow as possible with these cold temperatures to add coverage on to the slopes and get you enjoying new terrain!",
+      "updated": null,
+      "url": "https://www.wachusett.com/the-mountain/your-visit/snow-report/"
+    },
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  },
+  "Ski Sundown": {
+    "url": "https://skisundown.com/the-mountain/mountain-information/conditions-report/",
+    "official_status": "ok",
+    "report": {
+      "text": "Terrain status – 0% Open",
+      "updated": "January 1, 2027",
+      "url": "https://skisundown.com/the-mountain/mountain-information/conditions-report/"
+    },
+    "lifts": "0 / 5",
+    "sources": {
+      "lifts": "https://www.onthesnow.com/new-england/skireport",
+      "trails": "https://www.onthesnow.com/new-england/skireport",
+      "snow": "https://www.onthesnow.com/new-england/skireport"
+    },
+    "trails": "0 / 17",
+    "snow": "0\"",
+    "snow_period": "72h",
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  },
+  "Mohawk Mountain": {
+    "url": "https://www.mohawkmtn.com/",
+    "official_status": "ok",
+    "lifts": "2 / 9",
+    "trails": "3 / 27",
+    "snow": "0\"",
+    "season": null,
+    "report": {
+      "text": "Today is Opening Day! We will be open from 8:30AM-9:30PM",
+      "url": "https://www.mohawkmtn.com/"
+    },
+    "updates": [],
+    "sources": {
+      "snow": "https://www.onthesnow.com/new-england/skireport"
+    },
+    "snow_period": "72h",
+    "checked": "2027-01-02T16:37:55.660426+00:00",
+    "status": "ok"
+  }
+}

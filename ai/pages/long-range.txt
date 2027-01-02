@@ -1,0 +1,62 @@
+Weather Window page text, captured 2027-01-02T17:35:40.093Z
+
+Long range outlook
+
+NOAA Climate Prediction Center · probabilities relative to normal
+
+Temperature
+Precipitation
+6–10 days
+Updated daily
+Temperature probability
+NOAA outlook ↗
+8–14 days
+Updated daily
+Temperature probability
+NOAA outlook ↗
+Weeks 3–4
+Updated Fridays
+Temperature probability
+NOAA outlook ↗
+
+Outlook colors show which category is favored, not a specific temperature or snowfall amount. “Equal chances” means no category is clearly favored. The weeks 3–4 precipitation outlook is experimental.
+
+Snowfall outlook
+
+NOAA / WPC winter storm probabilities · national coverage
+
+Days 1–4 · Winter storm outlook
+Day 1
+Probability of winter storm warning snowfall
+NOAA source ↗
+Day 2
+Probability of winter storm warning snowfall
+NOAA source ↗
+Day 3
+Probability of winter storm warning snowfall
+NOAA source ↗
+Day 4
+Probability of winter storm warning snowfall
+NOAA source ↗
+
+Probability of exceeding local winter storm warning snowfall criteria; not forecast inches. Each map covers the 24 hours ending at the time in its title (12Z is 5 AM MST / 7 AM EST). Official maps and legend ↗
+
+Days 4–7 · Extended winter weather
+Day 4
+Probability of 0.25 in. liquid-equivalent snow/sleet
+NOAA source ↗
+Day 5
+Probability of 0.25 in. liquid-equivalent snow/sleet
+NOAA source ↗
+Day 6
+Probability of 0.25 in. liquid-equivalent snow/sleet
+NOAA source ↗
+Day 7
+Probability of 0.25 in. liquid-equivalent snow/sleet
+NOAA source ↗
+Days 8–14 · Heavy snow risk
+Week 2
+Experimental heavy snow risk
+NOAA source ↗
+
+Beyond week 2, use the temperature and precipitation outlooks above; these are not snowfall forecasts.

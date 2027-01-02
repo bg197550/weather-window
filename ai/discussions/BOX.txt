@@ -1,0 +1,339 @@
+NWS Area Forecast Discussion · BOX · issued 2027-01-02T17:11:00+00:00
+
+
+000
+FXUS61 KBOX 021711
+AFDBOX
+
+Area Forecast Discussion
+National Weather Service Boston/Norton MA
+1211 PM EST Sat Jan 2 2027
+
+.WHAT HAS CHANGED...
+Little change to the overall forecast thinking, though confidence 
+continues to increase in a mainly dry weekend for much of southern 
+New England. Gale Watches have been upgraded to Gale Warnings.
+
+&&
+
+.KEY MESSAGES...
+
+- River flooding continues to slowly subside, though select  
+  rivers will remain above flood stage into early next week.
+
+- Mainly dry and seasonably cool this weekend. Gusty NNE winds  
+  and ocean-effect clouds across eastern MA Sunday, though a few
+  light rain and/or snow showers remain possible.
+
+- Dry and seasonably mild conditions expected through the 
+  middle of next week. Low chance for some rain showers late- 
+  week.
+
+&&
+
+.DISCUSSION...
+KEY MESSAGE 1...River flooding continues to slowly subside, though 
+select rivers will remain above flood stage into early next week.
+
+Six river forecast points remain in minor to moderate flood stage 
+across southern New England early this morning. Minor flooding 
+continues along the Pawcatuck River at Westerly and Wood River 
+Junction, the Taunton River at Bridgewater, and the Concord River at 
+Lowell, with moderate flooding along the Charles River at Dover. 
+These rivers will be rather slow to recede and are forecast to 
+remain above flood stage for another 2-3 days. Meanwhile, the 
+Sudbury River at Saxonville is forecast to fall below flood stage 
+late this evening.
+
+Fortunately, mainly dry weather is anticipated over the next several 
+days, allowing river levels to continue to recede. Continue to heed 
+the advice of local officials regarding road closures. For the 
+latest river observations and forecasts, visit water.noaa.gov.
+
+KEY MESSAGE 2...Mainly dry and seasonably cool this weekend. Gusty 
+NNE winds and ocean-effect clouds across eastern MA Sunday, though a 
+few light rain and/or snow showers remain possible.
+
+Not a whole lot to discuss in terms of sensible weather this 
+weekend. A weak clipper system is moving southeast across the Great 
+Lakes towards Pennsylvania early this morning. Regional radar shows 
+an area of light snow across Pennsylvania extending eastward into 
+the lower Hudson Valley of NY. The latest SPC mesoanalysis shows 
+rather meager PWATs around 0.3 inches, with the better forcing 
+remaining well southwest of southern New England.
+
+The 00z HRRR does show some modest deepening of the surface low as 
+it approaches the coast this morning, from roughly 1020 mb to 1014 
+mb, with the system becoming a bit more organized. Cannot entirely 
+rule out a rogue rain and/or snow shower along and south of a 
+Hartford to Providence to Taunton line this morning, though the vast 
+majority of southern New England will remain dry. The latest 00z 
+REFS shows a considerable decrease in the probabilities of 
+measurable snowfall across western MA and CT compared to last 
+night's guidance, with probabilities now generally less than 10 
+percent.
+
+As discussed last night, the surface low deepens considerably as it 
+moves well offshore, some 300 miles SSE of Nantucket. The tightening 
+pressure gradient will result in increasing NNE flow across eastern 
+MA tonight into Sunday. Rather steep low-level lapse rates develop 
+with temperatures falling from +2C near the surface to -6C at 950 
+mb. However, a pronounced inversion near 850 mb will limit the depth 
+of convection. Forecast soundings from both the HRRR and ECMWF, even 
+as far east as the outer Cape, show rather shallow low-level 
+moisture well below the DGZ. Suspect there will be more in the way 
+of ocean-effect clouds than precipitation across eastern MA. The 00z 
+REFS supports this thinking, with probabilities of measurable 
+snowfall (0.1 inch) peaking at 20-30 percent across portions of 
+interior southeastern MA before decreasing to 10-20 percent 
+thereafter. While a few light rain and/or snow showers remain 
+possible, little to no snow accumulation is anticipated.
+
+Otherwise, a breezy day Sunday across eastern MA, with the strongest 
+NNE wind gusts of 30-40 mph across the Cape and Islands. The 00z 
+REFS indicates an 80-100 percent chance of wind gusts exceeding 35 
+mph across portions of the Islands around midday Sunday, with 
+considerably lower probabilities across mainland eastern MA. A 
+rather different day farther inland with lighter winds and more in 
+the way of sunshine.
+
+Despite the prolonged period of NNE winds and the potential for 
+around a foot of storm surge along the eastern MA coastline, 
+astronomical tides are considerably lower than they were around 
+Christmas, precluding concerns for coastal flooding. However, seas 
+of 7-11 ft across the outer waters with wave periods of 10-11 
+seconds may result in some beach erosion along exposed beaches.
+
+Seasonably cool both today and Sunday with highs in the mid 30s to 
+lower 40s. Gusty NNE winds persist across eastern MA Sunday night 
+given the rather tight pressure gradient between a 1040 mb high 
+northeast of Quebec City and a sub-990 mb low northwest of Bermuda. 
+This, coupled with lingering ocean-effect clouds, will keep 
+overnight lows in the lower 30s across portions of eastern MA. 
+Farther inland, clear skies and light winds will allow for more 
+efficient radiational cooling, with lows in the teens and 20s.
+
+KEY MESSAGE 3...Dry and seasonably mild conditions expected 
+through the middle of next week. Low chance for some rain 
+showers late-week.
+
+Strong, gusty winds may linger into Monday morning over the southern 
+waters and the Islands as the strong coastal low that strengthens 
+off to our SE continues its track further out to sea and strong 
+surface high pressure builds in directly overhead in New England 
+(and much of the East Coast of North America as a whole). The 
+southern waters and Islands will likely fall under the tight 
+pressure gradient between these two systems; thus, winds may remain 
+elevated for a bit longer there. This comes to an end heading into 
+Monday night, though, and the aforementioned high pressure 
+associated with strong ridging aloft builds in. This will keep the 
+region dry and generally sunny. Light NE winds continue through the 
+first part of the weak, becoming even calmer going into 
+Tuesday/Tuesday night. With light to calm winds, especially in the 
+overnight hours, and mostly clear skies (exception being any ocean 
+effect clouds that could develop over the Cape and Islands given the 
+NE flow aloft through at least Monday), some radiational cooling 
+nights are likely to start the week. Temperatures aloft generally 
+settle around 0C at 925 mb and just above that at 850 mb for the 
+start of the week, keeping temperatures generally seasonable. As 
+high pressure continues east and eventually shifts offshore sometime 
+midweek, the flow aloft shifts more to the SW, which will lend 
+itself more towards temperatures just above seasonable (into the low 
+50s) by Wednesday/Thursday.
+
+A series of shortwave troughs start to make their way toward the 
+region later in the week and the early-week ridging aloft shifts 
+offshore. As noted by the previous forecaster, the trough associated 
+with rain chances towards Thursday is not very robust; guidance has 
+continued to trend drier as of the 00z runs, too, though some 
+moisture moving in aloft should at least bring in some increased 
+cloud cover. Any showers that may end up developing would likely 
+come in the form of rain, given the more mild temperatures.&&
+
+.AVIATION /07Z SATURDAY THROUGH WEDNESDAY/...
+Forecaster Confidence Levels...
+
+Low - less than 30 percent.
+Moderate - 30 to 60 percent.
+High - greater than 60 percent.
+
+TAF Update: 18z
+
+Today...High confidence.
+
+Mainly VFR with cigs generally 4-7 kft, though brief periods of MVFR 
+are possible. N winds 5-10 kt, closer to 15 kt across the Islands. 
+
+Tonight...High confidence.
+
+VFR with mainly clear skies across the interior, though low-end VFR 
+cigs of 3-4 kft develop across southeastern MA, including the Cape 
+and Islands. Low chance (less than 30 percent) of an isolated -
+SHRASN. Increasing NNE winds across eastern MA at 10-15 kt with 
+gusts of 20-25 kt. N winds less than 10 kt farther inland.
+
+Sunday...High confidence.
+
+VFR across the interior, with VFR to MVFR cigs of 2-4 kft across 
+southeastern MA, including the Cape and Islands. Low chance (less 
+than 20 percent) of an ocean-effect -SHRASN. Gusty NNE winds with 
+gusts of 25-30 kt across southeastern MA, including the Cape and 
+Islands, and 15-20 kt farther inland.
+
+KBOS Terminal...High confidence in TAF.
+
+KBDL Terminal...High confidence in TAF.
+
+Outlook /Sunday Night through Wednesday/...
+
+Sunday Night: VFR. Windy with gusts up to 30 kt. 
+
+Monday: VFR. Windy with local gusts up to 30 kt. 
+
+Monday Night: VFR. Breezy. 
+
+Tuesday through Wednesday: VFR.
+
+&&
+
+.MARINE...
+Forecaster Confidence Levels...
+
+Low - less than 30 percent.
+Moderate - 30 to 60 percent.
+High - greater than 60 percent.
+
+Through Sunday night...High confidence.
+
+Relatively quiet boating conditions today with light winds and seas 
+generally 2-4 ft. A few rain and/or snow showers possible across the 
+southern waters, though mainly dry weather prevails.
+
+Boating conditions deteriorate this evening and overnight as an area 
+of low pressure deepens well southeast of Nantucket. The tightening 
+pressure gradient between the offshore low and high pressure 
+building to the north will result in increasing NNE winds and 
+building seas.
+
+Opted to upgrade the Gale Watches to Gale Warnings for the offshore 
+waters, as well as upgrade the Small Craft Advisories to Gale 
+Warnings for the nearshore waters adjacent to Cape Cod. NNE wind 
+gusts of 35-40 kt anticipated across these waters, with gusts of 25-
+30 kt elsewhere. Seas build to 7-11 ft across the outer waters 
+Sunday, with the highest seas across the southern waters.
+
+Gusty NNE winds persist Sunday night into early Monday morning given 
+the rather tight pressure gradient between a 1040 mb high northeast 
+of Quebec City and a sub-990 mb low northwest of Bermuda. A few 
+ocean-effect rain and/or snow showers may briefly reduce vsbys, 
+though the bulk of the precipitation remains well offshore.
+
+Outlook /Sunday Night through Wednesday/...
+
+Sunday Night: Moderate risk for gale force winds with local
+gusts up to 45 kt. Rough seas up to 15 ft. 
+
+Monday: Strong winds with gusts up to 35 kt. Rough seas up to
+13 ft. 
+
+Monday Night: Low risk for Small Craft Advisory winds with
+gusts up to 25 kt. Rough seas up to 10 ft. 
+
+Tuesday: Winds less than 25 kt. Areas of rough seas. 
+
+Tuesday Night: Winds less than 25 kt. Seas up to 5 ft. 
+
+Wednesday: Winds less than 25 kt. Areas of seas approaching
+5 ft.
+
+&&
+
+.CLIMATE...
+December 2026 was exceptionally warm and wet across southern 
+New England. All four primary climate sites recorded their 
+second warmest December on record, behind 2015, with average 
+monthly temperatures roughly 8 degrees above normal. 
+Additionally, all four sites ranked among their top 10 wettest 
+Decembers on record, with Providence recording its wettest 
+December on record.
+
+December 2026 Average Temperatures...
+
+Site   Avg Temp   Departure   Rank
+BOS      43.6F      +7.9F     2nd Warmest
+BDL      40.4F      +7.8F     2nd Warmest
+PVD      43.1F      +7.6F     2nd Warmest
+ORH      38.6F      +8.1F     2nd Warmest
+
+December 2026 Total Precipitation...
+
+Site   Total      Departure   Rank
+BOS     6.86"      +2.56"     9th Wettest
+BDL     7.21"      +3.13"     5th Wettest
+PVD    10.97"      +6.32"     Wettest
+ORH     9.16"      +4.88"     2nd Wettest
+
+Providence surpassed its previous December precipitation record
+of 10.75 inches set in 1969. Worcester fell short of its 
+December precipitation record of 9.83 inches set in 1973.
+
+Looking back at 2026 as a whole, it was another warmer than normal 
+year across southern New England, with three of the four primary 
+climate sites ranking among their top 10 warmest years on record. 
+Despite the rather wet end to the year, Boston finished with below 
+normal precipitation, while Hartford, Worcester, and Providence 
+finished above normal.
+
+2026 Annual Average Temperatures...
+
+Site   Avg Temp   Departure   Rank
+BOS      53.7F      +1.8F     6th Warmest
+BDL      52.1F      +1.1F     17th Warmest
+PVD      53.3F      +1.2F     8th Warmest
+ORH      49.9F      +1.8F     9th Warmest
+
+2026 Annual Precipitation and Snowfall...
+
+Site   Precip   Departure   Snow    Departure
+BOS    38.97"     -4.62"    58.5"     +9.3"
+BDL    49.43"     +2.38"    44.1"     -7.6"
+PVD    60.63"    +13.09"    64.0"    +27.4"
+ORH    52.95"     +4.69"    68.9"     -4.0"
+
+Perhaps most noteworthy was Providence, which recorded its 8th 
+warmest, 5th wettest, and 9th snowiest calendar year on record. 
+Despite the lack of snowfall to close out 2026, Providence finished 
+the calendar year with 64.0 inches of snow, nearly 175 percent of 
+normal. Of that, 37.9 inches fell during the February 21-22 
+blizzard, accounting for nearly 60 percent of the annual snowfall 
+and exceeding the normal annual snowfall of 36.6 inches in a single 
+storm.
+
+&&
+
+.BOX WATCHES/WARNINGS/ADVISORIES...
+CT...None.
+MA...None.
+RI...None.
+MARINE...Small Craft Advisory from 5 AM to 7 PM EST Sunday for ANZ230-
+     236.
+     Gale Warning from 1 AM Sunday to 4 AM EST Monday for 
+     ANZ231>233-254.
+     Small Craft Advisory from 1 AM Sunday to 7 AM EST Monday for 
+     ANZ234-235-237-250-251.
+     Gale Warning from 1 AM Sunday to 7 AM EST Monday for ANZ255-
+     256.
+     Gale Warning from 1 PM Sunday to 4 AM EST Monday for ANZ280.
+     Gale Warning from 1 AM Sunday to 1 PM EST Monday for ANZ281.
+     Gale Warning from 7 PM this evening to 1 PM EST Monday for 
+     ANZ282-283.
+
+&&
+
+$$
+
+DISCUSSION...Dooley/Hrencecin
+AVIATION...Dooley/Hrencecin/FT
+MARINE...Dooley/Hrencecin
+CLIMATE...Dooley
+

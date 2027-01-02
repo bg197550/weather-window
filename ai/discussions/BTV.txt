@@ -1,0 +1,101 @@
+NWS Area Forecast Discussion · BTV · issued 2027-01-02T11:44:00+00:00
+
+
+000
+FXUS61 KBTV 021144
+AFDBTV
+
+Area Forecast Discussion
+National Weather Service Burlington VT
+644 AM EST Sat Jan 2 2027
+
+.WHAT HAS CHANGED...
+As of 150 AM EST Saturday...
+
+No significant changes.
+
+&&
+
+.KEY MESSAGES...
+As of 150 AM EST Saturday...
+
+1. A seasonably cold stretch continues through the weekend 
+before a warming trend next week. 
+
+2.Large high pressure remaining in control early next week with
+above average temperatures steadily warming into the late week.
+
+&&
+
+.DISCUSSION...
+As of 150 AM EST Saturday...
+
+KEY MESSAGE 1: Large scale troughing and cyclonic flow will 
+dominate heading through the weekend, but no large storm systems
+are expected. As winds turn northerly later in the day today 
+and this evening, there could be just enough low-level moisture 
+for a few flurries off Lake Champlain in southern Chittenden and
+northern Addison counties. However, given the shallow depth of 
+the moisture, significant accumulations are not expected. 
+Surface high pressure becomes established for the beginning of 
+next week, and while the upper levels moderate quickly, the 
+colder air will linger longer at the surface. A stark inversion 
+will be in place by Monday and Tuesday, with temperatures at 
+summit level likely rising above freezing, with some valley 
+locations remaining below. However, the airmass aloft will be 
+incredibly dry and any melting in the mountains would be 
+extremely limited.
+
+KEY MESSAGE 2: Surface and upper level ridges will remain in 
+control of our weather for Tuesday and Wednesday. Temperatures 
+will run a bit warmer than normal for early January. Will 
+continue to monitor the persistence of a large, strong inversion
+and lack of flow heading into next week with stagnant patterns 
+sometimes causing air quality concerns. Model guidance diverges 
+headed into the end of the week. Some guidance has the high 
+pressure breaking down and moving east late next week, resulting
+in a low pressure moving through and bringing precipitation. 
+However, model consensus is still poor, with perhaps 20-40% 
+chance of precipitation Wednesday night through next Friday 
+night. Regardless, temperatures continue to look mild with 
+widespread highs in the 40s and lows in the lower to mid 30s, 
+all of which are 10-15 degrees above seasonal normals. Should 
+these temperatures occur, most places won't see temperatures 
+below freezing Thursday through next Friday, even at night.
+
+&&
+
+.AVIATION /12Z SATURDAY THROUGH WEDNESDAY/...
+Through 12Z Sunday...Moisture has settled under an inversion as
+winds trended light northerly overnight and through the day 
+today. Areas that have cleared out have also had some fog 
+formation. Majority of the terminals remain IFR or lower this 
+morning except for KPBG and KSLK. Sites should improve to VFR in
+the next couple hours. Winds light and variable will trend N 
+4-8 kt after 15z. Fog formation will be again be possible 
+overnight. 
+
+Outlook...
+
+Sunday: VFR. NO SIG WX.
+Sunday Night: VFR. NO SIG WX.
+Monday: VFR. NO SIG WX.
+Monday Night: VFR. NO SIG WX.
+Tuesday: VFR. NO SIG WX.
+Tuesday Night: VFR. NO SIG WX.
+Wednesday: VFR. NO SIG WX.
+
+&&
+
+.BTV WATCHES/WARNINGS/ADVISORIES...
+VT...None.
+NY...None.
+
+&&
+
+$$
+
+WHAT HAS CHANGED...Myskowski
+DISCUSSION...Myskowski/Neiles
+AVIATION...Neiles
+

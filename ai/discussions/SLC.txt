@@ -1,0 +1,191 @@
+NWS Area Forecast Discussion · SLC · issued 2027-01-02T11:40:00+00:00
+
+
+000
+FXUS65 KSLC 021140
+AFDSLC
+
+Area Forecast Discussion
+National Weather Service Salt Lake City UT
+440 AM MST Sat Jan 2 2027
+
+.KEY MESSAGES...
+
+- Mountain snow will to continue to accumulate through much of 
+  the day today, gradually diminishing through late this evening.
+
+- Winter driving conditions will continue on all mountain routes.
+  Travelers should be prepared for traction restrictions and
+  monitor for any closures, especially across the southern
+  mountains through this evening.
+
+- Accumulating snow will also impact many of the routes across the
+  southern mountain valleys including US-89 particularly from
+  Panguitch south and SR-12 through much of southern Utah. 
+
+- Winter Storm Warnings remain in effect for the southern
+  mountains and the Bryce Canyon area, with winter weather
+  advisories in effect for the remainder of the Utah mountains and
+  the upper Sevier River valleys. 
+
+- Periods of snow will also occur across northern and central Utah
+  valleys behind a cold front this afternoon. Light snow
+  accumulations will occur.
+
+&&
+
+.DISCUSSION, Issued 917 PM MST Fri Jan 1 2027...
+A large scale moisture rich trough is continuing to shift inland 
+this evening. This system is expected to bring a period of 
+impactful weather to the area, with impacts including substantial 
+widespread mountain snow, areas of accumulating low elevation snow
+and heavy low elevation rain, and strong localized wind gusts. 
+Weather impacts associated with this system will persist into 
+early Sunday before the trough finally departs the region.
+
+Strong winds have already been observed in portions of southwest 
+Utah through Friday afternoon and evening, especially where winds 
+have been able to downslope along area terrain. The general area 
+of highest concern has been the I-15 corridor roughly from around 
+La Verkin to Beaver, and especially from around Cedar City though 
+Paragonah. Frequent gusts in excess of 50 mph have been reported, 
+with some isolated gusts in excess of 70 mph more recently. Given 
+the deep south to southeast flow, these gusts will continue to 
+result in potentially hazardous crosswinds to motorists driving 
+through the area (especially for higher profile vehicles). High 
+resolution CAM guidance had hinted at the strengthening trend that
+appears ongoing at this time, as well as gusts propagating a bit 
+further out from the terrain. Opted to upgrade to a High Wind 
+Warning accordingly. REFS which seemingly has handled this best 
+shows winds should start to decrease after around midnight, and 
+more substantially after around 2 AM.
+
+Mountain snow will continue to increase across Utah's southern 
+mountains overnight, with substantial accumulation and significant
+winter impacts expected in some areas. The highest impact 
+locations include the Duck Creek Village area, Brian Head area 
+mountains, and generally other places above 8000 feet. For 
+example, the 25th-75th percentile 1 hour snow rates in such 
+locations is roughly 2-3" per hour, with some spots even locally 
+exceeding 3" per hour rates. With high elevation wind gusts around
+30-50 mph, localized periods of blizzard conditions will be 
+possible. Travel in such locations will become extremely hazardous
+and difficult, if not nearly impossible. Winds will start to 
+decrease a bit through the day Saturday, with snowfall rates then 
+gradually decreasing through late Saturday afternoon. Light snow 
+will then finally taper off overnight into early Sunday morning. 
+Total snow amounts have not changed much with this forecast cycle.
+Southern mountain storm total accumulations remain around 1-2 
+feet above 8000 feet elevation, and 6-12" below that. Localized 
+amounts of up to around 30" will be possible in some of those 
+aforementioned higher impact areas.
+
+Impactful snow will also effect some lower elevation areas of 
+southern Utah, including the Upper Sevier River Valley and Bryce 
+Canyon area. Timing and duration will more or less be similar to 
+the southern mountains, including the higher rate period overnight
+into Saturday. For the Upper Sevier, forecast maintains around 
+2-5" near the US-89 corridor from around Panguitch to Hatch, 
+decreasing to around up to 2" at areas further north up to around 
+Marysvale. For the Bryce Canyon area, total snow amounts will be 
+higher, generally around 6-12". Winter driving conditions and 
+travel impacts can be anticipated accordingly.
+
+Moderate to at times heavy rainfall will impact further lower 
+elevation areas of south central to southwest Utah overnight into 
+Saturday. 25th-75th percentile rain rates are generally 
+0.10"-0.20" per hour, though any areas can become more convective 
+in nature, rates would be more likely to exceed that. Total 
+forecast rainfall amounts remain around 0.50"-1.00". Area washes, 
+streams, rivers, etc. are expected see rises and faster flows.
+
+For the central and northern mountains, will see snow gradually 
+increase in coverage and intensity through Saturday morning, peak 
+Saturday afternoon into the evening, and gradually taper off 
+overnight into Sunday morning. Peak snowfall rates will be more on
+the order of 1-1.5" per hour for most areas in this terrain. That
+said, REFS 75th percentile does pick up on some potential for 
+localized areas of around 2-2.5" per hour on some of the higher 
+terrain, and places like the upper Cottonwoods. In general, still 
+anticipating fairly broad amounts of 6-12". More locally, some of 
+the higher portions of the central mountains could push up to 14" 
+or so, with up to 20" possible for the Upper Cottonwoods. Winter 
+driving conditions are expected, and travel could become 
+especially hazardous and difficult during higher rate periods.
+
+Colder air will start to shift into the region with the core of 
+the broad system before it finally departs. Snow levels will drop 
+below valley flood elevation Saturday night, and enough moisture 
+will linger across portions of central to northern Utah to allow a
+transition to light snow. This period also looks to be around 
+when southwest Wyoming will see a bit more snow potential. Overall
+accumulations remain fairly unsubstantial, generally on the order
+of a T-0.5" or so, and maybe up to 1" at areas further north such
+as the Cache Valley. Some light road snow or slush will be 
+possible in turn.
+
+The large impactful system will finally shift east of the area 
+Sunday, allowing a weak and quick moving ridge to shift in behind 
+it. This will bring a period of drier weather. This will be short 
+lived however, as another quick moving northern stream system 
+grazes by along the UT/ID border Sunday night into early Monday. 
+This generally is expected to impact central to northern Utah and 
+southwest Wyoming, with more limited precip chances noted across 
+southern Utah. Given limited moisture and the quick nature of the 
+system, additional central and northern mountain snow accumulation
+on the order of 2-5" remains forecast. With snow levels remaining
+lowered, most central/northern valleys and southwest WY will see 
+more around a T-1" or so. At areas further north closer the ID 
+border (Cache Valley, Bear River Valley, northern Box Elder 
+County), some locations may see closer to 1-2". Depending on exact
+timing, this may result in impacts to the Monday morning commute.
+
+Pattern evolution onward into the following week remains a bit 
+murky. In general, pattern supports warming temperatures, with an 
+active northern stream maintaining potential for transient grazing
+type systems, primarily bringing any limited impacts to the 
+northern portions of the forecast region. For now still do not see
+the signal suggesting anything too substantial, but rather 
+potential for some periods of light mountain snow and valley rain.
+
+
+
+&&
+
+.AVIATION...
+
+KSLC...Gusty southerly winds will continue at the SLC terminal as
+rain moves into the area. A cold front will cross the terminal
+near 21z, shifting winds to the northwest and bringing a period of
+snow, resulting in MVFR to brief IFR conditions through around 
+00z. Light snow accumulations under 2 inches may occur, especially
+on cold, elevated surfaces. 
+
+REST OF UTAH AND SOUTHWEST WYOMING...Precipitation will gradually
+shift north and east this morning, bringing valley rain to much of
+northern Utah. A cold front will cross northern Utah around
+19-21Z, shifting most northern and central terminals to snow until
+about 00-02Z. Precipitation will become showery after 00Z and
+generally end across most location by 06Z.
+
+&&
+
+.SLC WATCHES/WARNINGS/ADVISORIES...
+UT...Winter Weather Advisory until 5 AM MST Sunday for UTZ110>113.
+
+     Winter Weather Advisory until 2 AM MST Sunday for UTZ117.
+
+     Winter Storm Warning until 11 PM MST this evening for UTZ125-127.
+
+     Winter Weather Advisory until 11 PM MST this evening for UTZ126.
+
+WY...None.
+&&
+
+$$
+
+Warthen/Kruse
+
+For more information from NOAA's National Weather Service 
+visit... http://weather.gov/saltlakecity
+

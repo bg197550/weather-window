@@ -1,0 +1,237 @@
+Weather Window page text, captured 2027-01-02T17:35:40.093Z
+
+US & Western Canada snow outlook next 7 days
+
+Biggest storm: California, about 61″ at Mt. Shasta Ski Park. Next: Pacific Northwest, about 47″ at Crystal Mountain.
+
+Sat Jan 2 – Fri Jan 8 · updated Sat, Jan 2, 12:01 AM
+
+Where the snow falls
+7-day total
+Sat 2
+Sun 3
+Mon 4
+Tue 5
+Wed 6
+Thu 7
+Fri 8
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+1″
+1″
+1″
+2″
+2″
+3″
+3″
+CAT
+3″
+3″
+CAT
+4″
+CAT
+4″
+4″
+4″
+6″
+6″
+CAT
+6″
+7″
+7″
+CAT
+7″
+7″
+7″
+CAT
+9″
+9″
+10″
+11″
+11″
+12″
+12″
+14″
+15″
+CAT
+17″
+18″
+18″
+21″
+24″
+24″
+25″
+27″
+27″
+27″
+27″
+27″
+28″
+30″
+33″
+35″
+38″
+40″
+42″
+42″
+42″
+43″
+47″
+60″
+61″
++
+−
+ Leaflet | Basemap © Esri · Forecast NWS and Open-Meteo
+
+Each bubble is a ski area's forecast snowfall in inches, matching Forecast range in Utah and New England. Tap a bubble for the day-by-day numbers.
+
+Biggest storms
+
+The biggest storm hits California, mostly Sat–Mon. Mt. Shasta Ski Park is in line for about 61″ of snow, with Kirkwood 60″ and Palisades Tahoe 40″ close behind. A second storm brings up to 47″ to the Pacific Northwest Sun–Tue, led by Crystal Mountain.
+
+Cat-ski watch
+Operator	Ski area to follow	Season to date	Base	Next 7 days	Biggest day	Models	Notes
+K3 and Mustang	Revelstoke (upper)	175″ 445 cm	57″ 146 cm	7″	2″ Wed	5″–9″	Watch the upper-mountain base and new-snow totals, not the village figures.
+Chatter Creek	Kicking Horse	106″ 269 cm	41″ 104 cm	3″	1″ Wed	2″–5″	Near Golden.
+Skeena	Shames Mountain	Not reported	–	7″	2″ Fri	6″–8″	Near Terrace. Ask Skeena which ski area they consider closest.
+Skeena	Hudson Bay Mountain	88″ 223 cm	–	3″	1″ Wed	2″–3″	Near Smithers. Ask Skeena which ski area they consider closest.
+Flowline	Big White	75″ 190 cm	47″ 119 cm	6″	1″ Sun	4″–7″	Southern Monashees in general. Ask Flowline where they stage; that decides the better match.
+Flowline	Silver Star	76″ 194 cm	42″ 107 cm	4″	1″ Sun	1″–5″	Southern Monashees in general. Ask Flowline where they stage; that decides the better match.
+Baldface and Retallack	Whitewater	133″ 339 cm	61″ 155 cm	15″	5″ Wed	12″–21″	Near Nelson.
+
+The nearest ski area stands in for each operator's terrain; these areas are marked CAT on the map and in the table below. Revelstoke (upper) is forecast at about 2,100 m, near the top of the lifts. Season-to-date snowfall and base depth come from each mountain's own snow report (via SnowSeekers), as of its latest morning report; Shames doesn't publish a season total.
+
+NOAA maps
+Snow ≥ 4″ odds: Day 1
+Snow ≥ 4″ odds: Day 2
+Snow ≥ 4″ odds: Day 3
+Precipitation: 7-day total
+Precipitation: Days 1–3
+Forecast chart: Day 1
+Forecast chart: Day 2
+Forecast chart: Day 3
+Snow ≥ 4″ odds · Day 1 · NOAA WPC
+What NOAA's forecasters are saying
+Next 2–3 days
+A High Risk of Excessive Rainfall, in addition to severe storms, is valid through New Year's Day for coastal southern California into the Transverse Ranges
+An additional couple of feet of snow is possible across the Sierra Nevada on New Year's day; threat for heavy snow shifts eastward into higher terrain of the Great Basin and Rockies for the weekend
+The chance for strong storms and locally heavy rainfall returns to the Plains on Sunday
+Furthermore, extreme snowfall will continue to make weather headlines for the Sierra, with an additional 1-3 feet of snow possible.
+High snowfall rates with the next atmospheric river moisture surge and strong winds in excess of 60 mph will support Blizzard conditions over high terrain in the Sierra Nevada.
+
+Issued Fri, Jan 1, 12:13 PM · full discussion
+
+Days 3–7
+A very wet pattern continues for the Pacific Northwest/northern California through next week
+Heavy rain and flooding are expected while some mountain snow is likely as well.
+While snow levels will be higher than the ongoing AR event, heavy snow is possible in the higher elevations of the Cascades and Sierra Nevada.
+
+Issued Fri, Jan 1, 12:37 PM · full discussion
+
+Every ski area, day by day
+Ski area	Sat
+2	Sun
+3	Mon
+4	Tue
+5	Wed
+6	Thu
+7	Fri
+8	7 days	Range
+Western Canada
+Mt. Washington, BC	1″	9″	6″	7″	1″	4″	8″	35″	23″–51″
+Whistler Blackcomb, BC	0	4″	2″	7″	7″	6″	4″	30″	21″–37″
+Whitewater, BC CAT	0	1″	1″	3″	5″	2″	2″	15″	12″–21″
+Fernie, BC	1″	1″	1″	3″	3″	1″	1″	11″	5″–19″
+Red Mountain, BC	0	2″	1″	4″	1″	1″	1″	10″	3″–15″
+Revelstoke (upper), BC CAT	0	1″	1″	1″	2″	2″	1″	7″	5″–9″
+Revelstoke, BC	0	1″	1″	1″	2″	1″	1″	7″	5″–9″
+Shames Mountain, BC CAT	0	0	0	1″	2″	1″	2″	7″	6″–8″
+Sun Peaks, BC	0	1″	1″	1″	1″	2″	0	6″	6″–6″
+Big White, BC CAT	0	1″	1″	1″	1″	1″	1″	6″	4″–7″
+Silver Star, BC CAT	0	1″	1″	1″	0	1″	0	4″	1″–5″
+Kicking Horse, BC CAT	0	0	0	1″	1″	1″	0	3″	2″–5″
+Sunshine Village, AB	0	0	0	0	0	1″	0	3″	1″–5″
+Hudson Bay Mountain, BC CAT	0	0	0	0	1″	1″	0	3″	2″–3″
+Lake Louise, AB	0	0	1″	0	0	0	0	2″	1″–4″
+Marmot Basin, AB	0	0	0	0	1″	0	0	1″	0–2″
+Pacific Northwest
+Crystal Mountain, WA	3″	4″	13″	7″	5″	8″	7″	47″	NWS
+Mt. Baker, WA	1″	8″	7″	7″	4″	8″	8″	43″	NWS
+Stevens Pass, WA	1″	3″	10″	11″	4″	7″	7″	42″	NWS
+Mt. Hood Meadows, OR	5″	5″	13″	2″	3″	8″	7″	42″	NWS
+Mt. Bachelor, OR	6″	5″	8″	6″	7″	6″	4″	42″	NWS
+White Pass, WA	1″	3″	10″	5″	5″	7″	6″	38″	NWS
+Alpental, WA	1″	3″	10″	5″	0	2″	6″	27″	NWS
+Timberline, OR	4″	4″	10″	1″	0	4″	4″	27″	NWS
+Anthony Lakes, OR	1″	4″	6″	5″	3″	4″	2″	24″	NWS
+California
+Mt. Shasta Ski Park, CA	12″	14″	19″	2″	0	8″	7″	61″	NWS
+Kirkwood, CA	4″	18″	4″	6″	15″	9″	3″	60″	NWS
+Palisades Tahoe, CA	4″	18″	4″	1″	4″	7″	3″	40″	NWS
+Mammoth Mountain, CA	2″	12″	1″	0	3″	3″	0	21″	NWS
+Heavenly, CA	2″	7″	1″	2″	4″	3″	0	18″	NWS
+Northern Rockies
+Grand Targhee, WY	4″	3″	3″	7″	4″	8″	3″	33″	NWS
+Brundage, ID	1″	6″	6″	8″	1″	4″	3″	28″	NWS
+Schweitzer, ID	1″	3″	4″	9″	4″	5″	3″	27″	NWS
+Sun Valley, ID	3″	5″	4″	6″	5″	4″	0	25″	NWS
+Jackson Hole, WY	3″	3″	3″	5″	3″	6″	2″	24″	NWS
+Whitefish, MT	2″	1″	1″	4″	1″	1″	1″	11″	NWS
+Big Sky, MT	2″	1″	0	0	0	1″	0	4″	NWS
+Bridger Bowl, MT	1″	1″	0	0	0	1″	0	3″	NWS
+Utah
+Alta, UT	13″	6″	0	0	0	7″	1″	27″	20″–37″
+Snowbird, UT	13″	6″	0	0	0	7″	1″	27″	20″–37″
+Park City, UT	9″	4″	0	0	0	4″	0	18″	13″–26″
+Snowbasin, UT	10″	3″	0	1″	0	4″	0	17″	10″–23″
+Deer Valley, UT	6″	3″	0	0	0	2″	0	12″	9″–18″
+Brian Head, UT	8″	0	0	0	0	1″	0	9″	NWS
+Colorado
+Wolf Creek, CO	14″	0	0	0	0	0	0	14″	NWS
+Steamboat, CO	4″	2″	1″	0	0	3″	2″	12″	NWS
+Telluride, CO	7″	0	0	0	0	1″	1″	9″	NWS
+Vail, CO	4″	1″	0	0	0	1″	0	6″	NWS
+Winter Park, CO	3″	1″	0	0	0	1″	0	4″	NWS
+Aspen Snowmass, CO	3″	0	0	0	0	0	0	4″	NWS
+Breckenridge, CO	2″	0	0	0	0	0	0	2″	NWS
+Southwest
+Taos, NM	7″	0	0	0	0	0	0	7″	NWS
+Arizona Snowbowl, AZ	6″	0	0	0	0	0	0	7″	NWS
+Upper Midwest
+Lutsen, MN	0	0	0	0	0	0	0	0	NWS
+Mount Bohemia, MI	0	0	0	0	0	0	0	0	NWS
+Boyne Mountain, MI	0	0	0	0	0	0	0	0	NWS
+New England
+Jay Peak, VT	0	0	0	0	0	0	1″	1″	0–4″
+Stowe, VT	0	0	0	0	0	0	1″	1″	0–3″
+Killington, VT	0	0	0	0	0	0	0	0	0–2″
+Stratton, VT	0	0	0	0	0	0	0	0	0–1″
+Sugarloaf, ME	0	0	0	0	0	0	0	0	0–1″
+Sunday River, ME	0	0	0	0	0	0	0	0	0–1″
+Loon, NH	0	0	0	0	0	0	0	0	0–1″
+Wachusett, MA	0	0	0	0	0	0	0	0	0–0
+New York
+Whiteface, NY	0	0	0	0	0	0	0	0	NWS
+Gore, NY	0	0	0	0	0	0	0	0	NWS
+Holiday Valley, NY	0	0	0	0	0	0	0	0	NWS
+Mid-Atlantic
+Blue Mountain, PA	0	0	0	0	0	0	0	0	NWS
+Snowshoe, WV	0	0	0	0	0	0	0	0	NWS
+Seven Springs, PA	0	0	0	0	0	0	0	0	NWS
+Wintergreen, VA	0	0	0	0	0	0	0	0	NWS
+
+Utah and New England: the same summit forecast as Forecast range (National Weather Service, then the ensemble median), with its likely range; Brian Head uses the National Weather Service only. Other US areas: National Weather Service snowfall for as many days as the local office covers, then NOAA's National Blend of Models. Those days run 6am to 6am. Canada: mean of ECMWF, GFS and GEM daily snowfall from Open-Meteo at each ski area's mid-mountain elevation; the range is the lowest and highest model. Bold gold = 6″ or more in a day. The model average uses a fixed snow-to-liquid ratio, so light, cold snow can run deeper than shown.

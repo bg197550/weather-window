@@ -1,0 +1,530 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2027-01-02T17:35:40.093Z",
+  "capturedAt": "2027-01-02T17:35:40.093Z",
+  "forecastUpdatedAt": "2027-01-02T15:28:51.493Z",
+  "howToRead": "Start with ai/summary.md for every place in a few lines. Each place has ai/locations/<id>.md (readable: alerts, conditions, every NWS period, snow and each model by window, day and storm, then the page text) and ai/locations/<id>.json (the same, structured). NWS discussions are ai/discussions/<OFFICE>.txt. Check capturedAt and the issue times before calling anything current; carriedOver lists sections shown from an earlier run.",
+  "summary": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/summary.md",
+  "locations": [
+    {
+      "id": "alta",
+      "name": "Alta",
+      "region": "utah",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/alta.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/alta.md",
+      "capturedAt": "2027-01-02T17:32:23.401Z",
+      "nwsIssued": "2027-01-02T10:51:16+00:00",
+      "outlookBuilt": "2027-01-02T15:31:07.096Z",
+      "carriedOver": []
+    },
+    {
+      "id": "brighton",
+      "name": "Brighton",
+      "region": "utah",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/brighton.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/brighton.md",
+      "capturedAt": "2027-01-02T17:32:50.215Z",
+      "nwsIssued": "2027-01-02T10:51:16+00:00",
+      "outlookBuilt": "2027-01-02T15:32:46.745Z",
+      "carriedOver": []
+    },
+    {
+      "id": "canyons-resort",
+      "name": "Canyons Resort",
+      "region": "utah",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/canyons-resort.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/canyons-resort.md",
+      "capturedAt": "2027-01-02T17:32:16.239Z",
+      "nwsIssued": "2027-01-02T10:51:16+00:00",
+      "outlookBuilt": "2027-01-02T15:30:38.846Z",
+      "carriedOver": []
+    },
+    {
+      "id": "deer-valley",
+      "name": "Deer Valley",
+      "region": "utah",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/deer-valley.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/deer-valley.md",
+      "capturedAt": "2027-01-02T17:32:09.521Z",
+      "nwsIssued": "2027-01-02T10:51:16+00:00",
+      "outlookBuilt": "2027-01-02T15:30:23.092Z",
+      "carriedOver": []
+    },
+    {
+      "id": "park-city-mountain",
+      "name": "Park City Mountain",
+      "region": "utah",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/park-city-mountain.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/park-city-mountain.md",
+      "capturedAt": "2027-01-02T17:32:00.706Z",
+      "nwsIssued": "2027-01-02T10:51:16+00:00",
+      "outlookBuilt": "2027-01-02T15:29:39.279Z",
+      "carriedOver": []
+    },
+    {
+      "id": "park-city",
+      "name": "Park City",
+      "region": "utah",
+      "type": "town",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/park-city.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/park-city.md",
+      "capturedAt": "2027-01-02T17:31:55.046Z",
+      "nwsIssued": "2027-01-02T10:51:16+00:00",
+      "outlookBuilt": "2027-01-02T17:31:58.057Z",
+      "carriedOver": []
+    },
+    {
+      "id": "snowbasin",
+      "name": "Snowbasin",
+      "region": "utah",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/snowbasin.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/snowbasin.md",
+      "capturedAt": "2027-01-02T17:32:55.947Z",
+      "nwsIssued": "2027-01-02T10:51:16+00:00",
+      "outlookBuilt": "2027-01-02T15:33:30.499Z",
+      "carriedOver": []
+    },
+    {
+      "id": "snowbird",
+      "name": "Snowbird",
+      "region": "utah",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/snowbird.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/snowbird.md",
+      "capturedAt": "2027-01-02T17:32:38.531Z",
+      "nwsIssued": "2027-01-02T10:51:16+00:00",
+      "outlookBuilt": "2027-01-02T15:31:35.348Z",
+      "carriedOver": []
+    },
+    {
+      "id": "snyderville",
+      "name": "Snyderville",
+      "region": "utah",
+      "type": "town",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/snyderville.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/snyderville.md",
+      "capturedAt": "2027-01-02T17:31:50.423Z",
+      "nwsIssued": "2027-01-02T10:51:16+00:00",
+      "outlookBuilt": "2027-01-02T17:31:52.805Z",
+      "carriedOver": []
+    },
+    {
+      "id": "solitude",
+      "name": "Solitude",
+      "region": "utah",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/solitude.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/solitude.md",
+      "capturedAt": "2027-01-02T17:32:44.130Z",
+      "nwsIssued": "2027-01-02T10:51:16+00:00",
+      "outlookBuilt": "2027-01-02T15:32:18.935Z",
+      "carriedOver": []
+    },
+    {
+      "id": "avon-ct",
+      "name": "Avon, CT",
+      "region": "ne",
+      "type": "town",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/avon-ct.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/avon-ct.md",
+      "capturedAt": "2027-01-02T17:33:14.083Z",
+      "nwsIssued": "2027-01-02T17:10:15+00:00",
+      "outlookBuilt": "2027-01-02T17:33:16.982Z",
+      "carriedOver": []
+    },
+    {
+      "id": "boston",
+      "name": "Boston",
+      "region": "ne",
+      "type": "town",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/boston.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/boston.md",
+      "capturedAt": "2027-01-02T17:33:03.338Z",
+      "nwsIssued": "2027-01-02T17:10:15+00:00",
+      "outlookBuilt": "2027-01-02T17:33:06.375Z",
+      "carriedOver": []
+    },
+    {
+      "id": "bromley",
+      "name": "Bromley",
+      "region": "ne",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/bromley.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/bromley.md",
+      "capturedAt": "2027-01-02T17:33:48.757Z",
+      "nwsIssued": "2027-01-02T12:36:18+00:00",
+      "outlookBuilt": "2027-01-02T15:36:14.557Z",
+      "carriedOver": []
+    },
+    {
+      "id": "brookline-ma",
+      "name": "Brookline, MA",
+      "region": "ne",
+      "type": "town",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/brookline-ma.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/brookline-ma.md",
+      "capturedAt": "2027-01-02T17:33:08.913Z",
+      "nwsIssued": "2027-01-02T17:10:15+00:00",
+      "outlookBuilt": "2027-01-02T17:33:11.921Z",
+      "carriedOver": []
+    },
+    {
+      "id": "gunstock",
+      "name": "Gunstock",
+      "region": "ne",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/gunstock.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/gunstock.md",
+      "capturedAt": "2027-01-02T17:33:44.184Z",
+      "nwsIssued": "2027-01-02T11:10:33+00:00",
+      "outlookBuilt": "2027-01-02T15:35:58.870Z",
+      "carriedOver": []
+    },
+    {
+      "id": "jay-peak",
+      "name": "Jay Peak",
+      "region": "ne",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/jay-peak.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/jay-peak.md",
+      "capturedAt": "2027-01-02T17:33:54.356Z",
+      "nwsIssued": "2027-01-02T06:11:06+00:00",
+      "outlookBuilt": "2027-01-02T15:37:18.615Z",
+      "carriedOver": []
+    },
+    {
+      "id": "killington",
+      "name": "Killington",
+      "region": "ne",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/killington.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/killington.md",
+      "capturedAt": "2027-01-02T17:33:34.505Z",
+      "nwsIssued": "2027-01-02T06:11:06+00:00",
+      "outlookBuilt": "2027-01-02T15:34:26.459Z",
+      "carriedOver": []
+    },
+    {
+      "id": "loon",
+      "name": "Loon",
+      "region": "ne",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/loon.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/loon.md",
+      "capturedAt": "2027-01-02T17:33:59.933Z",
+      "nwsIssued": "2027-01-02T11:10:33+00:00",
+      "outlookBuilt": "2027-01-02T15:38:22.898Z",
+      "carriedOver": []
+    },
+    {
+      "id": "mohawk-mountain",
+      "name": "Mohawk Mountain",
+      "region": "ne",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/mohawk-mountain.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/mohawk-mountain.md",
+      "capturedAt": "2027-01-02T17:34:26.871Z",
+      "nwsIssued": "2027-01-02T12:36:18+00:00",
+      "outlookBuilt": "2027-01-02T15:42:19.163Z",
+      "carriedOver": []
+    },
+    {
+      "id": "newport-ri",
+      "name": "Newport, RI",
+      "region": "ne",
+      "type": "town",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/newport-ri.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/newport-ri.md",
+      "capturedAt": "2027-01-02T17:33:24.821Z",
+      "nwsIssued": "2027-01-02T17:10:15+00:00",
+      "outlookBuilt": "2027-01-02T17:33:27.888Z",
+      "carriedOver": []
+    },
+    {
+      "id": "nh-seacoast",
+      "name": "NH Seacoast",
+      "region": "ne",
+      "type": "town",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/nh-seacoast.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/nh-seacoast.md",
+      "capturedAt": "2027-01-02T17:34:31.443Z",
+      "nwsIssued": "2027-01-02T11:10:33+00:00",
+      "outlookBuilt": "2027-01-02T17:34:34.471Z",
+      "carriedOver": []
+    },
+    {
+      "id": "portland-me",
+      "name": "Portland, ME",
+      "region": "ne",
+      "type": "town",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/portland-me.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/portland-me.md",
+      "capturedAt": "2027-01-02T17:34:37.041Z",
+      "nwsIssued": "2027-01-02T11:10:33+00:00",
+      "outlookBuilt": "2027-01-02T17:34:39.946Z",
+      "carriedOver": []
+    },
+    {
+      "id": "portsmouth-nh",
+      "name": "Portsmouth, NH",
+      "region": "ne",
+      "type": "town",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/portsmouth-nh.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/portsmouth-nh.md",
+      "capturedAt": "2027-01-02T17:33:19.656Z",
+      "nwsIssued": "2027-01-02T11:10:33+00:00",
+      "outlookBuilt": "2027-01-02T17:33:22.672Z",
+      "carriedOver": []
+    },
+    {
+      "id": "ski-sundown",
+      "name": "Ski Sundown",
+      "region": "ne",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/ski-sundown.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/ski-sundown.md",
+      "capturedAt": "2027-01-02T17:34:22.274Z",
+      "nwsIssued": "2027-01-02T17:10:15+00:00",
+      "outlookBuilt": "2027-01-02T15:41:15.081Z",
+      "carriedOver": []
+    },
+    {
+      "id": "stowe",
+      "name": "Stowe",
+      "region": "ne",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/stowe.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/stowe.md",
+      "capturedAt": "2027-01-02T17:33:39.581Z",
+      "nwsIssued": "2027-01-02T06:11:06+00:00",
+      "outlookBuilt": "2027-01-02T15:34:54.656Z",
+      "carriedOver": []
+    },
+    {
+      "id": "stratton-mountain",
+      "name": "Stratton Mountain",
+      "region": "ne",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/stratton-mountain.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/stratton-mountain.md",
+      "capturedAt": "2027-01-02T17:33:29.906Z",
+      "nwsIssued": "2027-01-02T12:36:18+00:00",
+      "outlookBuilt": "2027-01-02T15:33:58.182Z",
+      "carriedOver": []
+    },
+    {
+      "id": "sugarloaf",
+      "name": "Sugarloaf",
+      "region": "ne",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/sugarloaf.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/sugarloaf.md",
+      "capturedAt": "2027-01-02T17:34:11.105Z",
+      "nwsIssued": "2027-01-02T11:10:33+00:00",
+      "outlookBuilt": "2027-01-02T15:39:55.162Z",
+      "carriedOver": []
+    },
+    {
+      "id": "sunday-river",
+      "name": "Sunday River",
+      "region": "ne",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/sunday-river.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/sunday-river.md",
+      "capturedAt": "2027-01-02T17:34:05.531Z",
+      "nwsIssued": "2027-01-02T11:10:33+00:00",
+      "outlookBuilt": "2027-01-02T15:38:50.945Z",
+      "carriedOver": []
+    },
+    {
+      "id": "wachusett",
+      "name": "Wachusett",
+      "region": "ne",
+      "type": "ski-area",
+      "json": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/wachusett.json",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/locations/wachusett.md",
+      "capturedAt": "2027-01-02T17:34:16.699Z",
+      "nwsIssued": "2027-01-02T17:10:15+00:00",
+      "outlookBuilt": "2027-01-02T15:40:10.871Z",
+      "carriedOver": []
+    }
+  ],
+  "discussions": [
+    {
+      "office": "ALY",
+      "issued": "2027-01-02T17:08:00+00:00",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/discussions/ALY.txt",
+      "carriedOver": false
+    },
+    {
+      "office": "BOX",
+      "issued": "2027-01-02T17:11:00+00:00",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/discussions/BOX.txt",
+      "carriedOver": false
+    },
+    {
+      "office": "BTV",
+      "issued": "2027-01-02T11:44:00+00:00",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/discussions/BTV.txt",
+      "carriedOver": false
+    },
+    {
+      "office": "GYX",
+      "issued": "2027-01-02T11:14:00+00:00",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/discussions/GYX.txt",
+      "carriedOver": false
+    },
+    {
+      "office": "SLC",
+      "issued": "2027-01-02T11:40:00+00:00",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/discussions/SLC.txt",
+      "carriedOver": false
+    }
+  ],
+  "pages": [
+    {
+      "name": "long-range",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/long-range.txt"
+    },
+    {
+      "name": "snow-alta",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-alta.txt"
+    },
+    {
+      "name": "snow-brighton",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-brighton.txt"
+    },
+    {
+      "name": "snow-bromley",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-bromley.txt"
+    },
+    {
+      "name": "snow-canyons-resort",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-canyons-resort.txt"
+    },
+    {
+      "name": "snow-deer-valley",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-deer-valley.txt"
+    },
+    {
+      "name": "snow-gunstock",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-gunstock.txt"
+    },
+    {
+      "name": "snow-jay-peak",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-jay-peak.txt"
+    },
+    {
+      "name": "snow-killington",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-killington.txt"
+    },
+    {
+      "name": "snow-loon",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-loon.txt"
+    },
+    {
+      "name": "snow-mohawk-mountain",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-mohawk-mountain.txt"
+    },
+    {
+      "name": "snow-new-england",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-new-england.txt"
+    },
+    {
+      "name": "snow-park-city-mountain",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-park-city-mountain.txt"
+    },
+    {
+      "name": "snow-ski-sundown",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-ski-sundown.txt"
+    },
+    {
+      "name": "snow-snowbasin",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-snowbasin.txt"
+    },
+    {
+      "name": "snow-snowbird",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-snowbird.txt"
+    },
+    {
+      "name": "snow-solitude",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-solitude.txt"
+    },
+    {
+      "name": "snow-stowe",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-stowe.txt"
+    },
+    {
+      "name": "snow-stratton-mountain",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-stratton-mountain.txt"
+    },
+    {
+      "name": "snow-sugarloaf",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-sugarloaf.txt"
+    },
+    {
+      "name": "snow-sunday-river",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-sunday-river.txt"
+    },
+    {
+      "name": "snow-utah",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-utah.txt"
+    },
+    {
+      "name": "snow-wachusett",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snow-wachusett.txt"
+    },
+    {
+      "name": "snowpack",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/snowpack.txt"
+    },
+    {
+      "name": "us-snow",
+      "text": "https://raw.githubusercontent.com/bg197550/weather-window/data/ai/pages/us-snow.txt"
+    }
+  ],
+  "sections": {
+    "forecast": {
+      "status": "available",
+      "description": "NWS point forecast for every place and point, current observation and the next 48 hours"
+    },
+    "snow": {
+      "status": "available",
+      "url": "https://raw.githubusercontent.com/bg197550/weather-window/data/outlook/summary.json"
+    },
+    "models": {
+      "status": "available",
+      "description": "Each model and ensemble by window, day and storm, in each place's file",
+      "urlTemplate": "https://raw.githubusercontent.com/bg197550/weather-window/data/outlook/{locationId}.json"
+    },
+    "insights": {
+      "status": "available",
+      "description": "The Insights page text (forecast story, storms, model comparison) in each place's file"
+    },
+    "discussion": {
+      "status": "available"
+    },
+    "longRange": {
+      "status": "available",
+      "url": "https://raw.githubusercontent.com/bg197550/weather-window/data/long-range.json",
+      "updatedAt": "2027-01-02T13:37:36.841Z"
+    },
+    "usSnow": {
+      "status": "available",
+      "url": "https://raw.githubusercontent.com/bg197550/weather-window/data/us-snow.json",
+      "updatedAt": "2027-01-02T07:01:45.938Z"
+    },
+    "radar": {
+      "status": "not-exported",
+      "description": "Radar, maps and webcams are pictures and video"
+    }
+  },
+  "source": "Weather Window",
+  "notes": "Read-only copy of what the dashboard shows. Data are public. Do not present stale forecasts as current."
+}
